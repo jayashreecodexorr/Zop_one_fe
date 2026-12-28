@@ -1,0 +1,57 @@
+import { baseApi } from '@/services/base-api';
+import type {
+  ConversationList,
+  ConversationListArgs,
+  MessageEvent,
+  MessageList,
+  MessageListArgs,
+  MessageTemplate,
+  SendMessageArgs,
+} from './conversations.types';
+import { CONVERSATION_PAGE_SIZE } from './conversations.constants';
+
+const messagesPath = (conversationId: string): string =>
+  `/conversations/${encodeURIComponent(conversationId)}/messages`;
+
+const conversationsApi = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    getConversations: build.query<ConversationList, ConversationListArgs>({
+      query: (params) => ({
+        url: '/conversations',
+        params: { ...params, page: 1, limit: CONVERSATION_PAGE_SIZE },
+      }),
+      providesTags: ['Conversation'],
+    }),
+    getMessages: build.query<MessageList, MessageListArgs>({
+      query: ({ conversation_id: conversationId, channel }) => ({
+        url: messagesPath(conversationId),
+        params: { channel, page: 1, limit: CONVERSATION_PAGE_SIZE },
+      }),
+      providesTags: (_result, _error, { conversation_id: conversationId }) => [
+        { type: 'Message', id: conversationId },
+      ],
+    }),
+    sendMessage: build.mutation<MessageEvent, SendMessageArgs>({
+      query: ({ conversation_id: conversationId, channel, text, files, send_as: sendAs }) => {
+        const body = new FormData();
+        body.append('channel', channel);
+        body.append('text', text);
+        body.append('send_as', sendAs);
+        for (const file of files) body.append('files', file);
+        return { url: messagesPath(conversationId), method: 'POST', body };
+      },
+      invalidatesTags: (result, _error, { conversation_id: conversationId }) =>
+        result ? ['Conversation', { type: 'Message', id: conversationId }] : [],
+    }),
+    getMessageTemplates: build.query<MessageTemplate[], void>({
+      query: () => '/message-templates',
+    }),
+  }),
+});
+
+export const {
+  useGetConversationsQuery,
+  useGetMessagesQuery,
+  useSendMessageMutation,
+  useGetMessageTemplatesQuery,
+} = conversationsApi;

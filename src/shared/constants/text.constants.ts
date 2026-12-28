@@ -1,0 +1,54 @@
+export const APP_NAME = 'zopone';
+
+export const COMMON_TEXT = {
+  ADD: 'Add',
+  CLEAR: 'Clear',
+  NO_RESULTS: 'No results',
+  ERROR_TITLE: 'Something went wrong',
+  RETRY: 'Try again',
+  CLOSE: 'Close',
+  CANCEL: 'Cancel',
+  SHOW_PASSWORD: 'Show password',
+  HIDE_PASSWORD: 'Hide password',
+  LOADING: 'Loading',
+  NETWORK_ERROR: 'The server could not be reached.',
+  DOWNLOAD: 'Download',
+  DELETE: 'Delete',
+  FILE_ACTIONS: 'File actions',
+  NONE: 'None',
+  NOTE: 'Note',
+  SAVE: 'Save',
+} as const;
+
+export const MESSAGE_STATUS_TEXT = {
+  sending: 'Sending',
+  sent: 'Sent',
+  delivered: 'Delivered',
+  read: 'Read',
+  failed: 'Not sent',
+} as const;
+
+export const LAYOUT_TEXT = {
+  CALL: 'Call log',
+  ACCOUNT: 'Account',
+  LOG_OUT: 'Sign out',
+  CHANGE_PASSWORD: 'Change password',
+  MY_PROFILE: 'My profile',
+  READ_ONLY: 'Viewing',
+  READ_ONLY_AS: 'as Super Admin (read-only)',
+  READ_ONLY_HINT: 'You see what its users see. Changes are not saved.',
+  EXIT_VIEW: 'Exit view',
+  OPEN_MENU: 'Open menu',
+  NAVIGATION: 'Main navigation',
+  BREADCRUMB: 'Breadcrumb',
+} as const;
+
+export const PAGINATION_TEXT = {
+  SHOWING: 'Showing',
+  OF: 'of',
+  PAGE: 'Page',
+  PAGES: 'Pages',
+  PREVIOUS: 'Previous page',
+  NEXT: 'Next page',
+  ROWS_PER_PAGE: 'Rows per page',
+} as const;

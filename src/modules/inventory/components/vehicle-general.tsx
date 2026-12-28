@@ -1,0 +1,83 @@
+import { BadgeDollarSign, CarFront } from 'lucide-react';
+import { Card } from '@/shared/components/ui/card';
+import { formatCurrency, formatNumber } from '@/shared/utils/format-currency';
+import { formatDay } from '@/shared/utils/format-date';
+import { INVENTORY_TEXT, VEHICLE_STATUSES } from '../inventory.constants';
+import type { FieldListProps, VehicleSectionProps } from '../inventory.types';
+
+export const yesNo = (value: boolean): string => (value ? INVENTORY_TEXT.YES : INVENTORY_TEXT.NO);
+
+/** Label on the left, value on the right, as in the ZOP form; read only. */
+export function FieldList({ rows }: FieldListProps) {
+  return (
+    <dl className="divide-line divide-y text-sm">
+      {rows.map(({ label, value }) => (
+        <div key={label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-1">
+          <dt className="text-muted font-medium">{label}</dt>
+          <dd className="truncate font-medium">{value || INVENTORY_TEXT.NONE}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Vehicle details in two columns, and pricing beside them. */
+export function VehicleGeneral({ vehicle }: VehicleSectionProps) {
+  const { spec, pricing } = vehicle;
+  const left = [
+    { label: INVENTORY_TEXT.VIN, value: vehicle.vin },
+    { label: INVENTORY_TEXT.STOCK, value: vehicle.stock_number },
+    { label: INVENTORY_TEXT.STATUS, value: VEHICLE_STATUSES[vehicle.availability].label },
+    { label: INVENTORY_TEXT.SUB_STATUS, value: vehicle.sub_status },
+    { label: INVENTORY_TEXT.VEHICLE_TYPE, value: spec.vehicle_type },
+    { label: INVENTORY_TEXT.YEAR, value: String(vehicle.year) },
+    { label: INVENTORY_TEXT.MAKE, value: vehicle.make },
+    { label: INVENTORY_TEXT.MODEL, value: vehicle.model },
+    { label: INVENTORY_TEXT.TRIM, value: vehicle.trim },
+    { label: INVENTORY_TEXT.EXTERIOR, value: vehicle.exterior_colour },
+    { label: INVENTORY_TEXT.INTERIOR, value: spec.interior },
+  ];
+  const right = [
+    { label: INVENTORY_TEXT.STOCK_DATE, value: formatDay(`${vehicle.stocked_at}T12:00`) },
+    { label: INVENTORY_TEXT.BODY, value: spec.body },
+    { label: INVENTORY_TEXT.DOORS, value: String(spec.doors) },
+    { label: INVENTORY_TEXT.DISPLACEMENT, value: `${spec.displacement} ${INVENTORY_TEXT.LITRES}` },
+    { label: INVENTORY_TEXT.CYLINDERS, value: String(spec.cylinders) },
+    { label: INVENTORY_TEXT.ENGINE, value: spec.engine },
+    { label: INVENTORY_TEXT.TRANSMISSION, value: spec.transmission },
+    { label: INVENTORY_TEXT.DRIVETRAIN, value: spec.drivetrain },
+    { label: INVENTORY_TEXT.PASSENGERS, value: String(spec.passengers) },
+    { label: INVENTORY_TEXT.FUEL, value: spec.fuel },
+    {
+      label: INVENTORY_TEXT.ODOMETER,
+      value: `${formatNumber(vehicle.odometer_km)} ${INVENTORY_TEXT.KM}`,
+    },
+    { label: INVENTORY_TEXT.LOCATION, value: spec.location },
+  ];
+  const money = [
+    {
+      label: INVENTORY_TEXT.SPECIAL_PRICE,
+      value: pricing.special_price === null ? '' : formatCurrency(pricing.special_price),
+    },
+    { label: INVENTORY_TEXT.HIDE_PRICE, value: yesNo(pricing.is_price_hidden) },
+    { label: INVENTORY_TEXT.FINANCING, value: yesNo(pricing.has_financing) },
+    { label: INVENTORY_TEXT.FINANCING_SPECIAL, value: yesNo(pricing.has_financing_special) },
+  ];
+
+  return (
+    <div className="grid items-start gap-2 lg:grid-cols-[2fr_1fr]">
+      <Card title={INVENTORY_TEXT.DETAILS} icon={CarFront}>
+        <div className="grid gap-x-8 md:grid-cols-2">
+          <FieldList rows={left} />
+          <FieldList rows={right} />
+        </div>
+      </Card>
+      <Card title={INVENTORY_TEXT.PRICING} icon={BadgeDollarSign}>
+        <p className="text-muted text-xs">{INVENTORY_TEXT.PRICE}</p>
+        <p className="mb-2 text-2xl font-bold">{formatCurrency(vehicle.advertised_price)}</p>
+        <FieldList rows={money} />
+        <p className="text-muted mt-3 text-xs">{INVENTORY_TEXT.READ_ONLY}</p>
+      </Card>
+    </div>
+  );
+}

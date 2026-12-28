@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-heading: 16px;
+  --text-heading--line-height: 24px;
+
+  /* The loading line above the header: fast at first, then slower, never quite full */
+  --animate-route-progress: route-progress 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  @keyframes route-progress {
+    from {
+      width: 0;
+    }
+    to {
+      width: 90%;
+    }
+  }
+
+  --spacing-header: 52px;
+  /* Height of a page below the header */
+  --spacing-fitted: calc(100dvh - 52px);
+
+  --color-sidebar: #ffffff;
+  /* Background behind the cards of every page */
+  --color-canvas: #eef1f8;
+  --color-primary: #5b3df5;
+  --color-primary-hover: #4c2fe0;
+  --color-tint: #ede9fe;
+  --color-nav-active: #f3f0ff;
+  --color-nav-active-ink: #6d28d9;
+  --color-page: #f8fafc;
+  --color-line: #e5e7eb;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-success: #16a34a;
+  --color-success-soft: #dcfce7;
+  --color-warning: #ea580c;
+  --color-warning-soft: #ffedd5;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-info: #2563eb;
+  --color-info-soft: #dbeafe;
+  /* Message bubble of our own side */
+  --color-sent: #efebff;
+  --color-note: #fffbeb;
+
+  /* Small corners everywhere: cards, boxes, inputs and buttons */
+  --radius-card: 6px;
+  --radius-xl: 6px;
+  --radius-lg: 6px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
+}
+
+@layer base {
+  body {
+    @apply text-ink bg-canvas text-sm antialiased;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Edge adds its own eye to password fields; TextField already has one */
+input::-ms-reveal {
+  display: none;
+}

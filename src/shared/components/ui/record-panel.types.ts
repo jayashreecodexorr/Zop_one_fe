@@ -1,0 +1,56 @@
+import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import type { NoteItem, StoredFile, Tone } from '../../types/common.types';
+import type { SelectProps } from './ui.types';
+
+/** A section of a record panel: an icon on the left, a title and its content. */
+export interface InfoBlockProps {
+  icon: LucideIcon;
+  title: string;
+  /** Next to the title, for example a badge. */
+  badge?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}
+
+interface DetailItem {
+  label: string;
+  value: ReactNode;
+}
+
+export interface DetailGridProps {
+  items: readonly DetailItem[];
+  columns?: 2 | 3 | 4 | 5 | 6;
+}
+
+export interface FileRowProps {
+  file: StoredFile;
+  onDelete: () => void;
+}
+
+/** A status list shown as a coloured pill. */
+export interface ToneSelectProps<T extends string> extends Omit<
+  SelectProps<T>,
+  'isPlain' | 'hasDot'
+> {
+  tone: Tone;
+  isBusy?: boolean;
+}
+
+export interface NotesBlockProps {
+  icon: LucideIcon;
+  title: string;
+  addLabel: string;
+  emptyText: string;
+  notes: readonly NoteItem[];
+  error: { message?: string } | undefined;
+  isSaving: boolean;
+  /** Resolves true when the note was saved, which closes the dialog. */
+  onAdd: (body: string) => Promise<boolean>;
+}
+
+export interface PhotoGalleryProps {
+  /** The first photo shows big. */
+  photos: readonly string[];
+  alt: string;
+}

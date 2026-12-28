@@ -1,0 +1,214 @@
+import type { NoteItem, StoredFile } from '@/shared/types/common.types';
+
+/** Codes of the client's field dictionary (page 13); Draft is the default. */
+export type CreditStatus =
+  | 'draft'
+  | 'requested'
+  | 'received'
+  | 'in_review'
+  | 'missing_information'
+  | 'pre_qualified'
+  | 'submitted'
+  | 'conditional'
+  | 'approved'
+  | 'declined'
+  | 'withdrawn'
+  | 'expired';
+
+/** Worked out by the backend from the required amount and the verified receipts (page 13). */
+export type DownPaymentStatus = 'unknown' | 'not_required' | 'pending' | 'partial' | 'complete';
+
+export type ApplicantRole = 'primary' | 'co_applicant' | 'co_signer';
+export type Relationship =
+  'spouse' | 'partner' | 'parent' | 'child' | 'sibling' | 'friend' | 'other';
+export type MaritalStatus =
+  'single' | 'married' | 'common_law' | 'separated' | 'divorced' | 'widowed' | 'other';
+export type HousingStatus = 'rent' | 'own' | 'mortgage' | 'live_with_family' | 'other';
+export type AddressType = 'current_home' | 'previous_home' | 'employer';
+type EmploymentPeriod = 'current' | 'previous';
+export type EmploymentType =
+  | 'full_time'
+  | 'part_time'
+  | 'contract'
+  | 'seasonal'
+  | 'self_employed'
+  | 'retired'
+  | 'unemployed'
+  | 'other';
+type PayFrequency = 'weekly' | 'bi_weekly' | 'semi_monthly' | 'monthly';
+type IncomeVerification = 'unverified' | 'pending' | 'verified' | 'unable_to_verify';
+export type CreditCondition =
+  'down_payment' | 'proof_of_income' | 'job_letter' | 'statements' | 'co_signer' | 'other';
+/** The two fields a user with credit.viewSensitive can show in full. */
+export type SensitiveField = 'licence_number' | 'sin';
+
+/** One home of the applicant; employer addresses come later. */
+interface ApplicantAddress {
+  id: string;
+  address_type: AddressType;
+  street_address: string;
+  unit_number: string | null;
+  city: string;
+  /** AB … YT for Canada. */
+  province: string;
+  /** A1A 1A1 for Canada. */
+  postal_code: string;
+  /** Years and months as total months. */
+  duration_months: number;
+}
+
+interface Employment {
+  id: string;
+  period: EmploymentPeriod;
+  employer_name: string;
+  occupation: string | null;
+  employment_type: EmploymentType;
+  duration_months: number;
+  employer_phone: string | null;
+}
+
+/** The fields of an applicant that Edit application changes. */
+interface ApplicantFields {
+  first_name: string;
+  middle_name: string | null;
+  last_name: string;
+  /** YYYY-MM-DD, in the past. */
+  date_of_birth: string | null;
+  marital_status: MaritalStatus | null;
+  licence_province: string | null;
+  licence_expiry: string | null;
+  housing_status: HousingStatus | null;
+  /** Current home only; 0 is no payment, null is not known. */
+  monthly_housing_payment: number | null;
+  gross_monthly_income: number | null;
+  pay_frequency: PayFrequency | null;
+  other_monthly_income: number | null;
+  /** Needed when other income is above 0. */
+  other_income_description: string | null;
+  income_verification: IncomeVerification;
+}
+
+export interface CreditApplicant extends ApplicantFields {
+  id: string;
+  role: ApplicantRole;
+  /** Null for the primary applicant. */
+  relationship: Relationship | null;
+  customer_id: string | null;
+  /** Masked by the backend, for example "•••• 1234"; null when not given. */
+  licence_number: string | null;
+  sin: string | null;
+  /** Gross plus other income; null while gross is not known. */
+  total_monthly_income: number | null;
+  /** Current home first. */
+  addresses: ApplicantAddress[];
+  /** Current job first. */
+  employment: Employment[];
+}
+
+type CreditDocument = StoredFile;
+
+/** Finance notes: only finance staff see them; never on the sales timeline. */
+type FinanceNote = NoteItem;
+
+/** The lender's answer; all null until there is one. */
+interface CreditDecision {
+  lender_id: string | null;
+  lender_name: string | null;
+  decision_date: string | null;
+  /** Required on approval. */
+  approved_amount: number | null;
+  interest_rate_pct: number | null;
+  term_months: number | null;
+  estimated_payment: number | null;
+  payment_frequency: PayFrequency | null;
+  /** Required when the status is conditional. */
+  conditions: CreditCondition[];
+  decision_notes: string | null;
+  approval_expiry: string | null;
+}
+
+/** GET /leads/:id/credit-application: one application per lead, with any co-applicant on it. */
+export interface CreditApplication extends CreditDecision {
+  id: string;
+  lead_id: string;
+  status: CreditStatus;
+  /** Set when the form is received; kept on later edits. */
+  application_date: string | null;
+  updated_at: string;
+  updated_by: string;
+  /** The primary applicant first. */
+  applicants: CreditApplicant[];
+  /** A Down payment condition needs a positive amount; 0 is waived, null is no decision yet. */
+  down_payment_required: number | null;
+  /** Verified receipts less refunds. */
+  down_payment_received: number;
+  down_payment_status: DownPaymentStatus;
+  /** Required less received, at least 0; null while required is null. */
+  down_payment_outstanding: number | null;
+  documents: CreditDocument[];
+  /** Newest first. */
+  notes: FinanceNote[];
+}
+
+export interface Lender {
+  id: string;
+  name: string;
+}
+
+/** Body of PATCH /leads/:id/credit-application: send only what changes. */
+export interface UpdateCreditDto extends Partial<Omit<CreditDecision, 'lender_name'>> {
+  status?: CreditStatus;
+  down_payment_required?: number | null;
+}
+
+/** Body of POST .../applicants (a co-applicant or co-signer) and PATCH .../applicants/:applicant_id. */
+export interface ApplicantDto extends Partial<ApplicantFields> {
+  role?: Exclude<ApplicantRole, 'primary'>;
+  relationship?: Relationship;
+}
+
+export interface CreditArgs {
+  lead_id: string;
+}
+
+export interface UpdateCreditArgs extends CreditArgs {
+  body: UpdateCreditDto;
+}
+
+export interface ApplicantArgs extends CreditArgs {
+  /** Missing adds a co-applicant. */
+  applicant_id?: string;
+  body: ApplicantDto;
+}
+
+export interface RevealArgs extends CreditArgs {
+  applicant_id: string;
+  field: SensitiveField;
+}
+
+/** Body of POST .../applicants/:applicant_id/reveal; needs credit.viewSensitive. */
+export interface RevealDto {
+  field: SensitiveField;
+}
+
+/** Body of POST .../notes: 1 to 1000 characters. */
+export interface FinanceNoteDto {
+  body: string;
+}
+
+/** Response of POST .../applicants/:applicant_id/reveal; logged by the backend. */
+export interface RevealedValue {
+  value: string;
+}
+
+export interface UploadCreditArgs extends CreditArgs {
+  file: File;
+}
+
+export interface DocumentArgs extends CreditArgs {
+  document_id: string;
+}
+
+export interface FinanceNoteArgs extends CreditArgs {
+  body: string;
+}
