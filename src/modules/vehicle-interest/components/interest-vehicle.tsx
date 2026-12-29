@@ -32,7 +32,7 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
     );
 
   return (
-    <div className="grid gap-6 pb-4 @lg:grid-cols-[minmax(0,53fr)_minmax(0,47fr)]">
+    <div className="grid gap-6 pb-4 @lg:grid-cols-[min(53%,var(--spacing-photo))_minmax(0,1fr)]">
       <VehiclePhotos vehicle={vehicle} />
       <div className="flex min-w-0 flex-col gap-2.5">
         <h3 className="truncate text-xl font-bold" title={vehicle.name}>
@@ -76,7 +76,7 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
             )}
           </p>
         </div>
-        <div className="[&_dd]:mt-0 [&_dd]:font-semibold">
+        <div className="max-w-specs [&_dd]:mt-0 [&_dd]:font-semibold">
           <DetailGrid
             items={[
               {

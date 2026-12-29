@@ -127,6 +127,9 @@
   /* The sidebar after a click on its arrow: icons only */
   --spacing-sidebar-small: 60px;
   --spacing-header: 54px;
+  /* Vehicles tab of a lead: widest main photo, and the block of specs beside it */
+  --spacing-photo: 340px;
+  --spacing-specs: 290px;
   /* Height of a page below the header */
   --spacing-fitted: calc(100dvh - 54px);
 

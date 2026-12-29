@@ -18,10 +18,15 @@ import { DocumentsCard } from './documents-card';
 import { DownPaymentCard } from './down-payment-card';
 import { FinanceNotesCard } from './finance-notes-card';
 
-const PANEL = 'rounded-card min-h-0 overflow-y-auto';
+/** Scrolls without a bar, only when the screen is too low for the application. */
+const PANEL = 'rounded-card min-h-0 overflow-y-auto [scrollbar-width:none]';
 /** Less space around the sections and values, so the application fits a laptop screen. */
 const COMPACT =
   '@container flex flex-col px-4 py-3 [&_dd]:mt-0 [&_dl]:gap-y-1.5 [&_section]:py-2 [&_section>div]:gap-1.5 [&_section_header_button]:h-7';
+
+/** The application itself is the longer side, so it is tighter still. */
+const TIGHT =
+  '@container flex flex-col px-4 py-2 [&_dd]:mt-0 [&_dl]:gap-y-1 [&_section]:py-[5px] [&_section>div]:gap-1 [&_section_header_button]:h-7';
 
 /** One credit application per lead: applicants on the left, decision and files on the right. */
 export function CreditTab({ leadId }: CreditTabProps) {
@@ -58,9 +63,9 @@ export function CreditTab({ leadId }: CreditTabProps) {
   const primary = application.applicants.find(({ role }) => role === 'primary');
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_480px]">
-      <section className={`${PANEL} ${COMPACT}`}>
+      <section className={`${PANEL} ${TIGHT}`}>
         {/* The first section below draws the line under this title */}
-        <header className="flex flex-wrap items-center gap-3 pb-2">
+        <header className="flex flex-wrap items-center gap-3 pb-1">
           <FileText size={20} className="shrink-0" />
           <h2 className="text-heading font-bold">{CREDIT_TEXT.TITLE}</h2>
           <p className="text-muted mr-auto text-xs">

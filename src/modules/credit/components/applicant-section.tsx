@@ -104,9 +104,9 @@ export function ApplicantSection({
                 <p className="text-muted text-xs">{ADDRESS_TYPES[address.address_type]}</p>
                 <p>{[address.unit_number, address.street_address].filter(Boolean).join('-')}</p>
                 <p>
-                  {address.city}, {address.province} {address.postal_code} ·{' '}
-                  {formatMonths(address.duration_months)}
+                  {address.city}, {address.province} {address.postal_code}
                 </p>
+                <p>{formatMonths(address.duration_months)}</p>
               </div>
             ))}
           </div>

@@ -86,7 +86,7 @@ export interface CreatedTenant {
   initial_password: string | null;
 }
 
-/** Body of PATCH /admin/tenants/:id/status. `delete` is for good and refused while active (409). */
+/** Body of PATCH /admin/tenants/:id/status. `delete` is for good and works in any status. */
 export interface TenantStatusDto {
   action: 'deactivate' | 'activate' | 'delete';
 }
@@ -178,6 +178,17 @@ export interface LogoFieldProps {
   name: string;
   value: string | null;
   onChange: (logoUrl: string | null) => void;
+}
+
+export interface DealershipSwitcherProps {
+  /** The dealership being viewed. */
+  tenant: Pick<TenantListItem, 'id' | 'name'>;
+}
+
+export interface DealershipOptionsProps {
+  currentId: string;
+  isDisabled: boolean;
+  onPick: (id: string) => void;
 }
 
 export interface TenantDialogsProps {

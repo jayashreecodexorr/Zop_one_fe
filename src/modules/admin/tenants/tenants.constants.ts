@@ -1,4 +1,4 @@
-import { Eye, Mail, Pencil, Power, PowerOff, Trash2, type LucideIcon } from 'lucide-react';
+import { Eye, Pencil, Trash2, type LucideIcon } from 'lucide-react';
 import type { TableHeader } from '@/shared/components/ui/ui.types';
 import type { LabelledTone, SelectOption } from '@/shared/types/common.types';
 import type {
@@ -35,19 +35,19 @@ export const STATUS_OPTIONS: readonly SelectOption<TenantStatus>[] = [
   { value: 'SUSPENDED', label: 'Deactivated' },
 ];
 
-/** The row icons of each status. An active dealership is deactivated before it can be deleted. */
+/** The row actions of each status. */
 export const ACTIONS_OF: Readonly<Record<TenantStatus, readonly TenantAction[]>> = {
   INVITED: ['View in CRM', 'Edit', 'Resend invite', 'Delete'],
-  ACTIVE: ['View in CRM', 'Edit', 'Deactivate', 'Delete'],
+  // 'Deactivate' is hidden for now; add it before 'Delete' to show the button again
+  // ACTIVE: ['View in CRM', 'Edit', 'Deactivate', 'Delete'],
+  ACTIVE: ['View in CRM', 'Edit', 'Delete'],
   SUSPENDED: ['View in CRM', 'Edit', 'Activate', 'Delete'],
 };
 
-export const ACTION_ICONS: Readonly<Record<TenantAction, LucideIcon>> = {
+/** The actions shown as an icon; the others are buttons with their name. */
+export const ACTION_ICONS: Readonly<Partial<Record<TenantAction, LucideIcon>>> = {
   'View in CRM': Eye,
   Edit: Pencil,
-  'Resend invite': Mail,
-  Deactivate: PowerOff,
-  Activate: Power,
   Delete: Trash2,
 };
 
@@ -76,6 +76,9 @@ export const CONFIRM_COPY: Readonly<Record<ConfirmedAction, ConfirmCopy>> = {
   },
 };
 
+/** Dealerships shown at once in the sidebar switcher; the search finds the others. */
+export const SWITCHER_LIMIT = 20;
+
 export const TENANTS_TEXT = {
   TITLE: 'Dealerships',
   STAT_TOTAL: 'Dealerships',
@@ -83,6 +86,10 @@ export const TENANTS_TEXT = {
   STAT_INVITED: 'Invited',
   STAT_DEACTIVATED: 'Deactivated',
   SEARCH: 'Search dealerships',
+  SEARCH_SHORT: 'Search',
+  SWITCH: 'Switch dealership',
+  LOADING: 'Loading...',
+  MORE: 'Search to find more dealerships.',
   SEARCH_PLACEHOLDER: 'Search by dealership, owner, email or phone',
   STATUS: 'Status',
   UNIT: 'dealerships',
@@ -94,7 +101,6 @@ export const TENANTS_TEXT = {
   REMOVE_LOGO: 'Remove logo',
   LOGO_INVALID: 'Choose a PNG, JPG or WebP image up to 2 MB.',
   EDIT: 'Edit Dealership',
-  DELETE_LOCKED: 'Deactivate the dealership before you delete it',
   NAME: 'Dealership name',
   OWNER: 'Owner',
   OWNER_NAME: 'Name of the person',

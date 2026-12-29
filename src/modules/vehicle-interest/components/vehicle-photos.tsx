@@ -17,7 +17,11 @@ export function VehiclePhotos({ vehicle: { photos } }: InterestSectionProps) {
       <div className="aspect-[12/7] w-full overflow-hidden rounded-lg bg-slate-100">
         {main && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={main} alt={VEHICLE_INTEREST_TEXT.PHOTO_OF} className="size-full object-cover" />
+          <img
+            src={main}
+            alt={VEHICLE_INTEREST_TEXT.PHOTO_OF}
+            className="size-full object-contain"
+          />
         )}
       </div>
       <div className="grid grid-cols-5 gap-1.5">
@@ -30,7 +34,7 @@ export function VehiclePhotos({ vehicle: { photos } }: InterestSectionProps) {
             className="aspect-[4/3] overflow-hidden rounded-md bg-slate-100"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="" className="size-full object-cover" />
+            <img src={photo} alt="" className="size-full object-contain" />
           </button>
         ))}
         {more > 0 && (
