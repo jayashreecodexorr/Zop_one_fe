@@ -1,4 +1,5 @@
 import { ClipboardCheck, History } from 'lucide-react';
+import { useState } from 'react';
 import { Badge } from '@/shared/components/ui/badge';
 import { DetailGrid } from '@/shared/components/ui/detail-grid';
 import { InfoBlock } from '@/shared/components/ui/info-block';
@@ -14,17 +15,22 @@ import {
   STATUS_OPTIONS,
   TYPE_OPTIONS,
 } from '../appraisals.constants';
-import type { AppraisalStatus } from '../appraisals.types';
+import type { AppraisalStatus, OfferResponse } from '../appraisals.types';
 import type { AppraisalSectionProps } from './appraisal-props.types';
+import { OfferDialog } from './offer-dialog';
 
 /** Status, who appraised it, and every offer made to the customer. */
 export function AppraisalStatusCard({ appraisal }: AppraisalSectionProps) {
   const [update, { isLoading }] = useUpdateAppraisalMutation();
+  const [offerAnswer, setOfferAnswer] = useState<OfferResponse>();
   const status = appraisal.status_code ?? 'new_request';
   const accepted = appraisal.offers.find(({ response }) => response === 'accepted');
   const expiry = (accepted ?? appraisal.offers.at(-1))?.expires_on ?? null;
 
   const changeStatus = (next: AppraisalStatus) => {
+    // These two need the amount, asked in the dialog; saving the offer changes the status
+    if (next === 'accepted' && !accepted) return setOfferAnswer('accepted');
+    if (next === 'offer_given' && appraisal.offers.length === 0) return setOfferAnswer('pending');
     void update({ id: appraisal.id, body: { status_code: next } }).then(({ error }) =>
       error ? notify.error(error.message) : notify.success(APPRAISAL_TEXT.SAVED),
     );
@@ -75,6 +81,13 @@ export function AppraisalStatusCard({ appraisal }: AppraisalSectionProps) {
           </ul>
         )}
       </InfoBlock>
+      {offerAnswer && (
+        <OfferDialog
+          appraisal={appraisal}
+          response={offerAnswer}
+          onClose={() => setOfferAnswer(undefined)}
+        />
+      )}
     </>
   );
 }

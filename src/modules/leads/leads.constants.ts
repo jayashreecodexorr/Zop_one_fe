@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { TableHeader } from '@/shared/components/ui/ui.types';
-import type { LabelledTone, SelectOption } from '@/shared/types/common.types';
+import type { SelectOption, Tone } from '@/shared/types/common.types';
 import type { LeadStatConfig, LeadTabConfig } from './components/list/lead-list.types';
 import type {
   FollowUp,
@@ -24,21 +24,38 @@ import type {
   NextActionType,
 } from './leads.types';
 
-/** Rows per page at first; the user may pick 10 to 100. */
-
-export const LEAD_STATUSES: Readonly<Record<LeadStatus, LabelledTone>> = {
-  open: { label: 'Open', tone: 'success' },
-  working: { label: 'Working', tone: 'info' },
-  nurture: { label: 'Nurture', tone: 'primary' },
-  sold: { label: 'Sold', tone: 'success' },
-  lost: { label: 'Lost', tone: 'danger' },
-  junk: { label: 'Junk', tone: 'neutral' },
+/** Only the colour of each badge; the names and the choices come from GET /leads/statuses. */
+export const LEAD_STATUS_TONES: Readonly<Record<LeadStatus, Tone>> = {
+  not_contacted: 'success',
+  follow_up_required: 'warning',
+  returning_later: 'primary',
+  attempted_1: 'warning',
+  attempted_2: 'warning',
+  attempted_3: 'warning',
+  attempted_4: 'warning',
+  working: 'info',
+  junk_lead: 'neutral',
+  vehicle_not_available: 'neutral',
+  budget_too_low: 'neutral',
+  in_finance: 'info',
+  pre_qualified: 'success',
+  not_qualified: 'danger',
+  bought_elsewhere: 'danger',
+  sold: 'success',
+  only_sell: 'primary',
+  acquired: 'success',
+  appointment_booked: 'info',
+  open: 'success',
+  nurture: 'primary',
+  lost: 'danger',
+  junk: 'neutral',
 };
 
 export const LEAD_TYPES: Readonly<Record<LeadType, string>> = {
   finance: 'Finance',
   lease: 'Lease',
   cash: 'Cash',
+  undecided: 'Undecided',
 };
 
 export const LEAD_SOURCES: Readonly<Record<LeadSource, string>> = {
@@ -48,21 +65,16 @@ export const LEAD_SOURCES: Readonly<Record<LeadSource, string>> = {
   walk_in: 'Walk-in',
   phone_up: 'Phone Up',
   referral: 'Referral',
+  autotrader: 'AutoTrader',
+  cargurus: 'CarGurus',
+  other: 'Other',
 };
-
-export const STATUS_OPTIONS: readonly SelectOption<LeadStatus>[] = [
-  { value: 'open', label: LEAD_STATUSES.open.label },
-  { value: 'working', label: LEAD_STATUSES.working.label },
-  { value: 'nurture', label: LEAD_STATUSES.nurture.label },
-  { value: 'sold', label: LEAD_STATUSES.sold.label },
-  { value: 'lost', label: LEAD_STATUSES.lost.label },
-  { value: 'junk', label: LEAD_STATUSES.junk.label },
-];
 
 export const TYPE_OPTIONS: readonly SelectOption<LeadType>[] = [
   { value: 'finance', label: LEAD_TYPES.finance },
   { value: 'lease', label: LEAD_TYPES.lease },
   { value: 'cash', label: LEAD_TYPES.cash },
+  { value: 'undecided', label: LEAD_TYPES.undecided },
 ];
 
 export const SOURCE_OPTIONS: readonly SelectOption<LeadSource>[] = [
@@ -72,6 +84,9 @@ export const SOURCE_OPTIONS: readonly SelectOption<LeadSource>[] = [
   { value: 'walk_in', label: LEAD_SOURCES.walk_in },
   { value: 'phone_up', label: LEAD_SOURCES.phone_up },
   { value: 'referral', label: LEAD_SOURCES.referral },
+  { value: 'autotrader', label: LEAD_SOURCES.autotrader },
+  { value: 'cargurus', label: LEAD_SOURCES.cargurus },
+  { value: 'other', label: LEAD_SOURCES.other },
 ];
 
 export const FOLLOW_UP_OPTIONS: readonly SelectOption<FollowUp>[] = [

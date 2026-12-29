@@ -10,7 +10,7 @@ import { FormError } from '@/shared/components/ui/form';
 import { leadPath, ROUTES } from '@/shared/constants/routes.constants';
 import { useForm } from '@/shared/hooks/use-form';
 import { notify } from '@/shared/utils/notify';
-import { amountOf } from '../../lead-profile.constants';
+import { amountOf, DEFAULT_FREQUENCY } from '../../lead-profile.constants';
 import { useCreateLeadMutation, useUpdateLeadMutation } from '../../leads.api';
 import type { LeadDetail } from '../../leads.types';
 import { BudgetTradeInSection } from './budget-trade-in-section';
@@ -48,7 +48,7 @@ const textOf = (amount: number | null | undefined): string =>
 /** The form values of a saved lead. */
 const toValues = (lead: LeadDetail): CreateLeadValues => {
   const [firstName = '', ...rest] = lead.name.split(' ');
-  const { profile, trade_in: tradeIn } = lead;
+  const { profile, trade_in: tradeIn, fields } = lead;
   return {
     ...EMPTY_LEAD,
     first_name: firstName,
@@ -66,11 +66,16 @@ const toValues = (lead: LeadDetail): CreateLeadValues => {
     payment_goal: textOf(profile.payment_goal),
     max_down_payment: textOf(profile.max_down_payment),
     timeframe: profile.purchase_timeframe ?? '',
+    payment_frequency: fields?.payment_frequency ?? DEFAULT_FREQUENCY,
     tradeVehicle: tradeIn?.vehicle ?? '',
     tradeValue: textOf(tradeIn?.trade_value),
     tradePayoff: textOf(tradeIn?.payoff_amount),
   };
 };
+
+/** The vehicles as the request sends them; also shows whether an edit changed them. */
+const choicesOf = (vehicles: readonly Vehicle[], primaryId: string | undefined) =>
+  vehicles.map(({ id }) => ({ inventory_vehicle_id: id, is_primary: id === primaryId }));
 
 /** The contact fields of a known customer. */
 const contactOf = ({ name, phone, email }: LinkedCustomer) => {
@@ -93,12 +98,12 @@ export function LeadForm({ lead, customer: known, defaults, onAddAnother }: Lead
   const [customer, setCustomer] = useState<LinkedCustomer | null>(known ?? null);
   const [isImporting, setIsImporting] = useState(false);
   // Vehicles come only from the inventory; one no longer in stock cannot be picked again
-  const [vehicles, setVehicles] = useState<Vehicle[]>(
-    lead?.vehicles.flatMap(({ inventory }) => (inventory ? [inventory] : [])) ?? [],
-  );
-  const [primaryId, setPrimaryId] = useState(
-    lead?.vehicles.find(({ is_primary: isPrimary }) => isPrimary)?.inventory?.id,
-  );
+  const savedVehicles =
+    lead?.vehicles.flatMap(({ inventory }) => (inventory ? [inventory] : [])) ?? [];
+  const savedPrimaryId = lead?.vehicles.find(({ is_primary: isPrimary }) => isPrimary)?.inventory
+    ?.id;
+  const [vehicles, setVehicles] = useState<Vehicle[]>(savedVehicles);
+  const [primaryId, setPrimaryId] = useState(savedPrimaryId);
   // A new lead starts at the sidebar location; a saved lead keeps its location
   const { locations, location } = useLocationFilter();
   const locationId = values.location_id || location?.id || locations[0]?.id || '';
@@ -121,25 +126,23 @@ export function LeadForm({ lead, customer: known, defaults, onAddAnother }: Lead
       owner_id: ownerId,
       bdc_agent_id: bdcAgentId,
     } = form;
+    const paymentGoal = amountOf(form.payment_goal);
+    const choices = choicesOf(vehicles, primaryId);
     const body = {
       source: form.source,
       campaign: form.campaign,
       owner_id: ownerId || null,
       bdc_agent_id: bdcAgentId || null,
-      journey_stage: form.journey_stage,
       purchase_type: form.type,
-      vehicles: vehicles.map(({ id }) => ({
-        inventory_vehicle_id: id,
-        is_primary: id === primaryId,
-      })),
       profile: {
         customer_kind: 'retail' as const,
         budget_min: amountOf(form.budget_min),
         budget_max: amountOf(form.budget_max),
-        payment_goal: amountOf(form.payment_goal),
+        payment_goal: paymentGoal,
         max_down_payment: amountOf(form.max_down_payment),
         purchase_timeframe: form.timeframe || null,
       },
+      ...(paymentGoal !== null && { payment_frequency: form.payment_frequency }),
       trade_in: hasTradeIn
         ? {
             vehicle: form.tradeVehicle.trim(),
@@ -147,12 +150,22 @@ export function LeadForm({ lead, customer: known, defaults, onAddAnother }: Lead
             payoff_amount: amountOf(form.tradePayoff) ?? 0,
           }
         : null,
-      note: form.note,
+    };
+    // Sent only when changed: a stage may be refused, a missing vehicle is removed, an empty note unpins
+    const changes = lead && {
+      ...(form.journey_stage !== lead.journey_stage && { journey_stage: form.journey_stage }),
+      ...(JSON.stringify(choices) !== JSON.stringify(choicesOf(savedVehicles, savedPrimaryId)) && {
+        vehicles: choices,
+      }),
+      ...(form.note.trim() && { note: form.note }),
     };
     const { data } = lead
-      ? await updateLead({ id: lead.id, body })
+      ? await updateLead({ id: lead.id, body: { ...body, ...changes } })
       : await createLead({
           ...body,
+          journey_stage: form.journey_stage,
+          vehicles: choices,
+          note: form.note,
           store_id: locationId,
           customer_id: customer?.id ?? null,
           first_name: firstName,

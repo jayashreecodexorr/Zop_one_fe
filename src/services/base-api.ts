@@ -48,8 +48,8 @@ const readAccessToken = (state: unknown): string | null =>
 
 /** The chosen location; without it the backend answers for all the user's locations. */
 const readLocationId = (state: unknown): string | null =>
-  isRecord(state) && isRecord(state.workspace) && typeof state.workspace.locationId === 'string'
-    ? state.workspace.locationId
+  isRecord(state) && isRecord(state.workspace) && typeof state.workspace.location_id === 'string'
+    ? state.workspace.location_id
     : null;
 
 const rawBaseQuery = fetchBaseQuery({
@@ -126,6 +126,7 @@ export const baseApi = createApi({
   tagTypes: [
     'Lead',
     'Credit',
+    'Lender',
     'Appraisal',
     'VehicleInterest',
     'Note',
@@ -144,6 +145,7 @@ export const baseApi = createApi({
     'Opportunity',
     'Deal',
     'Appointment',
+    'CalendarEvent',
     'Task',
     'Queue',
     'Team',

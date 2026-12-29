@@ -9,13 +9,8 @@ import { CHANNEL_LABELS } from '@/shared/constants/channels.constants';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime, formatShort } from '@/shared/utils/format-date';
-import {
-  LEAD_SOURCES,
-  LEAD_STATUSES,
-  LEADS_TEXT,
-  LIST_JOURNEY_STEPS,
-  WIDE_ONLY,
-} from '../../leads.constants';
+import { LEAD_SOURCES, LEADS_TEXT, LIST_JOURNEY_STEPS, WIDE_ONLY } from '../../leads.constants';
+import { LeadStatusBadge } from '../lead-status-badge';
 import { ContactIcons } from './contact-icons';
 import type { LeadRowProps } from './lead-list.types';
 import { NextActionCell } from './next-action-cell';
@@ -24,7 +19,6 @@ const CELL = 'px-1.5 py-0.5 leading-4';
 
 export const LeadRow = memo(function LeadRow({ lead, isSelected, onToggle }: LeadRowProps) {
   const router = useAppRouter();
-  const status = LEAD_STATUSES[lead.status_code];
   const { owner, appointment, last_activity: lastActivity, vehicles } = lead;
 
   return (
@@ -68,7 +62,7 @@ export const LeadRow = memo(function LeadRow({ lead, isSelected, onToggle }: Lea
         <span className="text-muted block">{lead.campaign}</span>
       </td>
       <td className={CELL}>
-        <Badge tone={status.tone}>{status.label}</Badge>
+        <LeadStatusBadge status={lead.status_code} />
       </td>
       <td className={CELL}>
         <Stepper steps={LIST_JOURNEY_STEPS} current={lead.journey_stage} variant="compact" />

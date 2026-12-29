@@ -6,6 +6,8 @@ import { notify } from '@/shared/utils/notify';
 import { useUpdateLeadMutation } from '../../leads.api';
 import {
   amountOf,
+  DEFAULT_FREQUENCY,
+  PAYMENT_PERIODS,
   PROFILE_AMOUNTS,
   PROFILE_TEXT,
   TIMEFRAME_OPTIONS,
@@ -15,6 +17,7 @@ import type { LeadFormDialogProps, LeadProfile, Timeframe } from '../../lead-pro
 export function ProfileDialog({ lead, onClose }: LeadFormDialogProps) {
   const [profile, setProfile] = useState<LeadProfile>(lead.profile);
   const [updateLead, { isLoading, error }] = useUpdateLeadMutation();
+  const frequency = lead.fields?.payment_frequency ?? DEFAULT_FREQUENCY;
   const change = (patch: Partial<LeadProfile>) =>
     setProfile((current) => ({ ...current, ...patch }));
 
@@ -26,7 +29,11 @@ export function ProfileDialog({ lead, onClose }: LeadFormDialogProps) {
       isDisabled={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
-        void updateLead({ id: lead.id, body: { profile } }).then(({ data }) => {
+        const body = {
+          profile,
+          ...(profile.payment_goal !== null && { payment_frequency: frequency }),
+        };
+        void updateLead({ id: lead.id, body }).then(({ data }) => {
           if (!data) return;
           notify.success(PROFILE_TEXT.SAVED);
           onClose();
@@ -45,7 +52,7 @@ export function ProfileDialog({ lead, onClose }: LeadFormDialogProps) {
         {PROFILE_AMOUNTS.map(({ key, label }) => (
           <TextField
             key={key}
-            label={label}
+            label={key === 'payment_goal' ? `${label} ${PAYMENT_PERIODS[frequency]}` : label}
             inputMode="numeric"
             value={profile[key] ?? ''}
             onChange={({ target }) => change({ [key]: amountOf(target.value) })}

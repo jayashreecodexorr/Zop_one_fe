@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ChannelIcon } from '@/shared/components/ui/channel-icon';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { SearchInput } from '@/shared/components/ui/search-input';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { ChatSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { useGetMeQuery } from '@/modules/auth';
 import { useCloseOutside } from '@/shared/hooks/use-close-outside';
@@ -112,7 +112,7 @@ export function ConversationPanel({
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         {error && <ErrorState message={error.message} onRetry={() => void refetch()} />}
-        {!error && !events && <Skeleton className="m-4 flex-1" />}
+        {!error && !events && <ChatSkeleton />}
         {!error && events?.length === 0 && (
           <EmptyState icon={MessageSquareText} title={CONVERSATION_TEXT.EMPTY} />
         )}

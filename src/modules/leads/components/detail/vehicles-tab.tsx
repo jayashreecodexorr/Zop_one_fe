@@ -1,6 +1,7 @@
 import { Car, ExternalLink, Plus, Star, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { coverOf } from '@/modules/inventory';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { editLeadPath, ROUTES } from '@/shared/constants/routes.constants';
@@ -50,18 +51,19 @@ export function VehiclesTab({ lead }: LeadSectionProps) {
       <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {lead.vehicles.map((vehicle) => {
           const { name, is_primary: isPrimary, inventory, quotes_count: quotesCount } = vehicle;
+          const cover = inventory && coverOf(inventory);
           const others = lead.vehicles.filter((item) => item !== vehicle);
           return (
             <li
-              key={name}
+              key={inventory?.id ?? name}
               className={cn(
                 'flex flex-col overflow-hidden rounded-md border bg-white text-xs',
                 isPrimary ? 'border-primary/40' : 'border-line',
               )}
             >
               <div className="bg-page text-muted relative flex h-32 items-center justify-center">
-                {inventory && inventory.photo_count > 0 ? (
-                  <Image src={inventory.image_url} alt="" fill className="object-contain" />
+                {cover ? (
+                  <Image src={cover} alt="" fill className="object-contain" />
                 ) : (
                   <Car size={32} />
                 )}

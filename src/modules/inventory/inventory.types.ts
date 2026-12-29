@@ -7,12 +7,12 @@ export type * from './inventory-filters.types';
 
 export type VehicleCondition = 'new' | 'used';
 
-export type VehicleStatus = 'in_stock' | 'in_transit' | 'sold';
+export type VehicleStatus = 'in_stock' | 'in_transit' | 'reserved' | 'sold' | 'unavailable';
 
 /** Tabs of the list; sold means sold and not delivered yet. */
 export type InventoryTab = VehicleStatus | 'all';
 
-/** A vehicle synced from ZOP DMS; the CRM only shows it. */
+/** A vehicle synced from the DMS; the CRM only shows it. Optional fields come once the DMS sends them. */
 export interface Vehicle {
   id: string;
   stock_number: string;
@@ -25,18 +25,27 @@ export interface Vehicle {
   condition: VehicleCondition;
   odometer_km: number;
   advertised_price: number;
+  /** Empty when there is no photo. */
   image_url: string;
+  /** Every photo in order, the cover first. */
+  photos?: string[];
   availability: VehicleStatus;
   /** For example "Available for sale" or "Arriving Dec 28"; trim is empty when the DMS has none. */
-  sub_status: string;
+  sub_status?: string | null;
   /** YYYY-MM-DD, the day it came into stock. */
   stocked_at: string;
   days_in_stock: number;
-  photo_count: number;
+  photo_count?: number;
   /** 0 to 100, from photos, price, inspection and website. */
-  readiness: number;
+  readiness?: number;
   /** The vehicle on the dealership website; null while it is not live there. */
-  website_url: string | null;
+  website_url?: string | null;
+  body_style?: string | null;
+  interior_colour?: string | null;
+  seats?: number | null;
+  transmission?: string | null;
+  drivetrain?: string | null;
+  fuel_type?: string | null;
   /** Open and closed leads that want this vehicle; updatedAt is the last change from ZOP. */
   lead_count: number;
   created_at: string;
@@ -75,7 +84,7 @@ export interface InventorySummary {
   sold_not_delivered: number;
   over60: number;
   over90: number;
-  /** False until the owner turns on ZOP DMS on the Integrations page. */
+  /** False until the owner turns on the DMS on the Integrations page. */
   is_connected: boolean;
 }
 
@@ -86,21 +95,22 @@ interface ReadinessChecks {
   is_live: boolean;
 }
 
+/** Null: not sent for this vehicle. */
 interface VehicleSpec {
-  /** For example "Certified" or "Demo"; empty when the DMS has none. */
-  vehicle_type: string;
-  body: string;
-  doors: number;
+  /** For example "Certified" or "Demo". */
+  vehicle_type: string | null;
+  body: string | null;
+  doors: number | null;
   /** Litres. */
-  displacement: number;
-  cylinders: number;
-  passengers: number;
-  fuel: string;
-  engine: string;
-  transmission: string;
-  drivetrain: string;
-  interior: string;
-  location: string;
+  displacement: number | null;
+  cylinders: number | null;
+  passengers: number | null;
+  fuel: string | null;
+  engine: string | null;
+  transmission: string | null;
+  drivetrain: string | null;
+  interior: string | null;
+  location: string | null;
 }
 
 interface VehiclePricing {
@@ -122,8 +132,7 @@ interface VehicleDisclosures {
 export interface VehicleLead {
   id: string;
   name: string;
-  /** Label of the journey stage, for example "Appt. Set". */
-  stage: string;
+  journey_stage: string;
   owner: UserSummary | null;
   last_activity_at: string | null;
 }
@@ -141,10 +150,11 @@ export interface TimelineEvent {
 export interface VehicleDetail extends Vehicle {
   /** Every photo ZOP has, first one is the cover. */
   photos: string[];
-  checks: ReadinessChecks;
-  spec: VehicleSpec;
-  pricing: VehiclePricing;
-  disclosures: VehicleDisclosures;
+  /** These four are null until the DMS sends them. */
+  checks: ReadinessChecks | null;
+  spec: VehicleSpec | null;
+  pricing: VehiclePricing | null;
+  disclosures: VehicleDisclosures | null;
   leads: VehicleLead[];
   timeline: TimelineEvent[];
   /** The Carfax report; null when there is none. */
@@ -193,7 +203,8 @@ export interface InventoryPaginationProps {
 }
 
 export interface ReadyRingProps {
-  value: number;
+  /** Missing when the DMS does not send it. */
+  value: number | undefined;
 }
 
 export interface DaysInStockBadgeProps {
@@ -229,7 +240,8 @@ export interface FieldRow {
 }
 
 export interface FieldListProps {
-  rows: readonly FieldRow[];
+  /** Without a value a row shows a dash. */
+  rows: readonly { label: string; value: string | null | undefined }[];
 }
 
 export interface VehiclePageProps {

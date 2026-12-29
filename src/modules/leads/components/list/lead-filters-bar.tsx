@@ -5,12 +5,12 @@ import { IconButton } from '@/shared/components/ui/icon-button';
 import { FilterSelect } from '@/shared/components/ui/select';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useLeadStatuses } from '../../hooks/use-lead-statuses';
 import {
   FOLLOW_UP_OPTIONS,
   JOURNEY_STEPS,
   LEADS_TEXT,
   SOURCE_OPTIONS,
-  STATUS_OPTIONS,
   TYPE_OPTIONS,
 } from '../../leads.constants';
 import { filterChanged, viewChanged } from '../../leads.slice';
@@ -20,6 +20,7 @@ import type { LeadFiltersBarProps } from './lead-list.types';
 export function LeadFiltersBar({ owners }: LeadFiltersBarProps) {
   const dispatch = useAppDispatch();
   const { filters, view } = useAppSelector((state) => state.leads);
+  const { filterOptions } = useLeadStatuses();
   const [isExpanded, setIsExpanded] = useState(false);
   const change = (patch: LeadFilters) => dispatch(filterChanged(patch));
 
@@ -27,7 +28,7 @@ export function LeadFiltersBar({ owners }: LeadFiltersBarProps) {
     <div className="flex shrink-0 flex-wrap items-center gap-2">
       <FilterSelect
         label={LEADS_TEXT.STATUS}
-        options={STATUS_OPTIONS}
+        options={filterOptions}
         value={filters.status_code}
         onChange={(status) => change({ status_code: status })}
       />

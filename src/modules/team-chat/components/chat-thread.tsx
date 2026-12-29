@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGetMeQuery } from '@/modules/auth';
 import { Button } from '@/shared/components/ui/button';
 import { SearchInput } from '@/shared/components/ui/search-input';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { ChatSkeleton } from '@/shared/components/ui/skeletons';
 import { usePendingMessages } from '@/shared/hooks/use-pending-messages';
 import { notify } from '@/shared/utils/notify';
 import {
@@ -124,7 +124,11 @@ export function ChatThread({ channel }: ChatThreadProps) {
         </div>
       )}
       <ul className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        {!shown && <Skeleton className="h-40" />}
+        {!shown && (
+          <li className="flex min-h-0 flex-1 flex-col">
+            <ChatSkeleton />
+          </li>
+        )}
         {messages?.length === 0 && <li className="text-muted text-center">{CHAT_TEXT.EMPTY}</li>}
         {query && shown?.length === 0 && (
           <li className="text-muted text-center">{CHAT_TEXT.NO_MATCH}</li>

@@ -2,8 +2,8 @@ import { bypass, http, HttpResponse, passthrough } from 'msw';
 import type { CurrentUser } from '@/modules/auth';
 import { isRecord } from '@/shared/utils/is-record';
 import { isKnownToken, rememberUser, tokenOf, userOf } from '../data/users.data';
-import { isLivePath } from '../live-api';
-import { apiUrl, failure } from '../mock-utils';
+import { isLivePath, isNotConnected, isRealId, isRealMessages } from '../live-api';
+import { apiUrl, failure, paginate, success } from '../mock-utils';
 
 const pathOf = (request: Request): string => {
   const { pathname } = new URL(request.url);
@@ -28,10 +28,22 @@ const checkToken = async (token: string) => {
   return undefined;
 };
 
+/** Tasks are live for a real lead; the lists of everyone's tasks still show the demo ones. */
+const isTaskOfRealLead = async (request: Request): Promise<boolean> => {
+  if (pathOf(request) !== '/tasks') return false;
+  if (request.method === 'GET') return isRealId(new URL(request.url).searchParams.get('lead_id'));
+  const body: unknown = await request.clone().json();
+  return isRecord(body) && isRealId(body.lead_id);
+};
+
+/** Said instead of pretending to save on a lead that is only in the backend. */
+const notConnected = () =>
+  failure('NOT_FOUND', 'This part of the lead is not connected to the backend yet');
+
 /** Come first: live paths go to the backend, and mocked ones need a real login. */
 export const liveHandlers = [
-  http.all(apiUrl('/*'), ({ request }) =>
-    isLivePath(pathOf(request)) ? passthrough() : undefined,
+  http.all(apiUrl('/*'), async ({ request }) =>
+    isLivePath(pathOf(request)) || (await isTaskOfRealLead(request)) ? passthrough() : undefined,
   ),
   http.all(apiUrl('/*'), async ({ request }) => {
     const token = tokenOf(request);
@@ -43,5 +55,13 @@ export const liveHandlers = [
     request.method !== 'GET' && userOf(request)?.is_read_only
       ? failure('FORBIDDEN', 'This is a read-only view. Changes are not saved')
       : undefined,
+  ),
+  http.get(apiUrl('/*'), ({ request }) =>
+    isRealMessages(pathOf(request))
+      ? success(paginate([], new URL(request.url).searchParams))
+      : undefined,
+  ),
+  http.all(apiUrl('/*'), ({ request }) =>
+    isNotConnected(pathOf(request)) ? notConnected() : undefined,
   ),
 ];

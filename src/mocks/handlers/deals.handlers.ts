@@ -92,6 +92,6 @@ export const dealsHandlers = [
   ),
   http.post(apiUrl('/deals/sync'), () => {
     syncDeals();
-    return success(null, 'Synced with ZOP DMS');
+    return success(null, 'Synced with the DMS');
   }),
 ];

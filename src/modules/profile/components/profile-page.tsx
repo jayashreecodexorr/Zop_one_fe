@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ChangePasswordForm, useGetMeQuery } from '@/modules/auth';
 import { Card } from '@/shared/components/ui/card';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { CardSkeleton, FieldsSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { PROFILE_TABS, PROFILE_TEXT } from '../profile.constants';
@@ -32,7 +32,11 @@ export function ProfilePage({ tab }: ProfilePageProps) {
             router.replace(next === 'password' ? ROUTES.PROFILE_PASSWORD : ROUTES.PROFILE)
           }
         />
-        {!user && <Skeleton className="h-64" />}
+        {!user && (
+          <CardSkeleton>
+            <FieldsSkeleton rows={3} columns={2} />
+          </CardSkeleton>
+        )}
         {user && shown === 'details' && <ProfileDetails user={user} />}
         {user && shown === 'password' && (
           <Card title={PROFILE_TEXT.PASSWORD}>

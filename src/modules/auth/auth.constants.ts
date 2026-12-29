@@ -5,6 +5,7 @@ import { newPassword } from '@/shared/utils/validation';
 import type { NewPasswordValues, StrengthLevel } from './auth.types';
 
 export const AUTH_TEXT = {
+  DEMO: 'Demo: log in as',
   LOGIN_TITLE: 'Log in',
   BRAND_TITLE: `${APP_NAME} CRM`,
   BRAND_TEXT: 'Leads, conversations and your sales team in one place.',

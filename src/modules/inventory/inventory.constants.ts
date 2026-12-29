@@ -20,14 +20,29 @@ export const READY_FULL = 100;
 export const VEHICLE_STATUSES: Readonly<Record<VehicleStatus, LabelledTone>> = {
   in_stock: { label: 'In stock', tone: 'success' },
   in_transit: { label: 'In transit', tone: 'warning' },
+  reserved: { label: 'Reserved', tone: 'primary' },
   sold: { label: 'Sold', tone: 'info' },
+  unavailable: { label: 'Unavailable', tone: 'neutral' },
+};
+
+/** Journey stages of the leads tab; the leads module depends on this one, so they are named here. */
+export const LEAD_STAGES: Readonly<Record<string, string>> = {
+  created: 'Created',
+  contacted: 'Contacted',
+  appointment: 'Appt.',
+  visit: 'Visit',
+  test_drive: 'Test Drive',
+  numbers: 'Numbers',
+  sold: 'Sold',
 };
 
 /** Dot colours of the status column. */
 export const STATUS_DOTS: Readonly<Record<VehicleStatus, string>> = {
   in_stock: 'bg-success',
   in_transit: 'bg-warning',
+  reserved: 'bg-primary',
   sold: 'bg-info',
+  unavailable: 'bg-muted',
 };
 
 export const SUMMARY_LOOKS: Readonly<Record<SummaryKey, SummaryLook>> = {
@@ -71,9 +86,7 @@ export const INVENTORY_TEXT = {
   SUMMARY: 'Inventory summary',
   IMPORT: 'Import',
   NO_IMPORT: 'Only users who manage integrations can import vehicles.',
-  NOT_CONNECTED: 'ZOP DMS is not connected',
-  NOT_CONNECTED_TEXT: 'Turn on ZOP DMS to see the vehicles in stock.',
-  CONNECT: 'Go to Integrations',
+  NO_INVENTORY: 'No inventory',
   EMPTY: 'No vehicles found',
   EMPTY_HINT: 'Vehicles show here once the DMS sends them.',
   KM: 'km',
@@ -152,7 +165,8 @@ export const INVENTORY_TEXT = {
   HIDE_PRICE: 'Hide price on website',
   FINANCING: 'Financing',
   FINANCING_SPECIAL: 'Financing special',
-  READ_ONLY: 'Changes are made in ZOP DMS.',
+  NOT_SENT: 'The DMS has not sent this for the vehicle yet.',
+  READ_ONLY: 'Changes are made in the DMS.',
 } as const;
 
 export const VEHICLE_TABS: readonly SelectOption<VehicleTab>[] = [

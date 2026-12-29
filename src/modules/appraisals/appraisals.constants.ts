@@ -185,6 +185,7 @@ export const APPRAISAL_TEXT = {
   OFFER_EXPIRY: 'Offer expiry',
   OFFERS_TITLE: 'Offer history',
   ADD_OFFER: 'Add offer',
+  NO_VEHICLE: 'Vehicle details not added yet',
   OFFER_SAVED: 'Offer saved',
   NO_OFFERS: 'No offers yet.',
   STAGE: 'Stage',

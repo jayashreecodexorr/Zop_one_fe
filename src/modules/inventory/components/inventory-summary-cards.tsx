@@ -1,4 +1,4 @@
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Bone, LoadingArea } from '@/shared/components/ui/skeletons';
 import { TONE_CLASSES } from '@/shared/constants/colors.constants';
 import { formatNumber } from '@/shared/utils/format-currency';
 import { cn } from '@/shared/utils/cn';
@@ -8,7 +8,21 @@ import { summaryItems } from '../inventory.utils';
 
 /** One card, six numbers; it only shows them (the filter button filters the table). */
 export function InventorySummaryCards({ summary }: InventorySummaryCardsProps) {
-  if (!summary) return <Skeleton className="h-17 shrink-0" />;
+  if (!summary) {
+    return (
+      <LoadingArea className="border-line rounded-card divide-line grid shrink-0 grid-cols-2 divide-x border bg-white md:grid-cols-3 xl:grid-cols-6">
+        {Object.keys(SUMMARY_LOOKS).map((key) => (
+          <span key={key} className="flex items-center gap-3 px-4 py-3">
+            <Bone className="size-[34px]" />
+            <span className="flex flex-col gap-2 py-1">
+              <Bone className="h-4 w-10" />
+              <Bone className="h-2.5 w-16" />
+            </span>
+          </span>
+        ))}
+      </LoadingArea>
+    );
+  }
 
   return (
     <section

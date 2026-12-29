@@ -16,7 +16,11 @@ const fileBody = (file: File): FormData => {
   return body;
 };
 
-/** Every change answers with the whole appraisal; the lead's list reloads. */
+/** Every change reloads the list, the trade-in on the Vehicles tab, and the lead with its activity. */
+const tagsOf = (result: Appraisal | undefined) =>
+  result ? (['Appraisal', 'VehicleInterest', { type: 'Lead', id: result.lead_id }] as const) : [];
+
+/** Every change answers with the whole appraisal. */
 const appraisalsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAppraisals: build.query<Appraisal[], string>({
@@ -29,15 +33,15 @@ const appraisalsApi = baseApi.injectEndpoints({
         method: 'POST',
         body,
       }),
-      invalidatesTags: (result) => (result ? ['Appraisal'] : []),
+      invalidatesTags: tagsOf,
     }),
     updateAppraisal: build.mutation<Appraisal, UpdateAppraisalArgs>({
       query: ({ id, body }) => ({ url: appraisalUrl(id), method: 'PATCH', body }),
-      invalidatesTags: (result) => (result ? ['Appraisal'] : []),
+      invalidatesTags: tagsOf,
     }),
     addOffer: build.mutation<Appraisal, OfferArgs>({
       query: ({ id, body }) => ({ url: `${appraisalUrl(id)}/offers`, method: 'POST', body }),
-      invalidatesTags: (result) => (result ? ['Appraisal'] : []),
+      invalidatesTags: tagsOf,
     }),
     addAppraisalPhoto: build.mutation<Appraisal, AppraisalFileArgs>({
       query: ({ id, file }) => ({
@@ -45,7 +49,7 @@ const appraisalsApi = baseApi.injectEndpoints({
         method: 'POST',
         body: fileBody(file),
       }),
-      invalidatesTags: (result) => (result ? ['Appraisal'] : []),
+      invalidatesTags: tagsOf,
     }),
     uploadAppraisalDocument: build.mutation<Appraisal, AppraisalFileArgs>({
       query: ({ id, file }) => ({
@@ -53,14 +57,14 @@ const appraisalsApi = baseApi.injectEndpoints({
         method: 'POST',
         body: fileBody(file),
       }),
-      invalidatesTags: (result) => (result ? ['Appraisal'] : []),
+      invalidatesTags: tagsOf,
     }),
     deleteAppraisalDocument: build.mutation<Appraisal, AppraisalDocumentArgs>({
       query: ({ id, document_id: documentId }) => ({
         url: `${appraisalUrl(id)}/documents/${encodeURIComponent(documentId)}`,
         method: 'DELETE',
       }),
-      invalidatesTags: (result) => (result ? ['Appraisal'] : []),
+      invalidatesTags: tagsOf,
     }),
     addAppraisalNote: build.mutation<Appraisal, AppraisalNoteArgs>({
       query: ({ id, body }) => ({
@@ -68,7 +72,7 @@ const appraisalsApi = baseApi.injectEndpoints({
         method: 'POST',
         body: { body },
       }),
-      invalidatesTags: (result) => (result ? ['Appraisal'] : []),
+      invalidatesTags: tagsOf,
     }),
   }),
 });

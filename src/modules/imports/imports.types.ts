@@ -23,6 +23,22 @@ type InventoryField =
   | 'availability'
   | 'odometer_km'
   | 'advertised_price'
+  | 'special_price'
+  | 'odometer_unit'
+  | 'stock_date'
+  | 'sub_status'
+  | 'interior_colour'
+  | 'body_style'
+  | 'seats'
+  | 'doors'
+  | 'engine'
+  | 'displacement'
+  | 'transmission'
+  | 'drivetrain'
+  | 'fuel_type'
+  | 'photos'
+  | 'description'
+  | 'features'
   /** Read but not used: one location per dealership. */
   | 'location';
 
@@ -84,8 +100,11 @@ export interface ValidateImportDto {
   mapping: Pick<ImportColumn, 'source' | 'field'>[];
 }
 
-/** Body of POST /imports: the same as the check; new leads go to the location of the account. */
-export type ImportDto = ValidateImportDto;
+/** Body of POST /imports: the same as the check, with the location of new leads. */
+export interface ImportDto extends ValidateImportDto {
+  /** Leads only; needed when the user has more than one location. */
+  store_id?: string;
+}
 
 /** Response of POST /imports. */
 export interface ImportResult {

@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import { changesFor, previewOf } from '../data/lead-activity.data';
 import { localDateTime } from '@/shared/utils/format-date';
-import type { CreateNoteDto, LeadInquiry, UpdateNoteDto } from '@/modules/leads';
+import type { CreateInquiryDto, CreateNoteDto, LeadInquiry, UpdateNoteDto } from '@/modules/leads';
 import { NOTES, noteOf, notesOf } from '../data/lead-notes.data';
 import { LEADS } from '../data/leads.data';
 import { MESSAGE_TEMPLATES } from '../data/message-templates.data';
@@ -41,19 +41,22 @@ const MICHAEL_INQUIRIES: LeadInquiry[] = [
   },
 ];
 
-const inquiriesOf = (lead: MockLead): LeadInquiry[] =>
-  lead.id === 'lead-1'
-    ? MICHAEL_INQUIRIES
-    : [
-        {
-          id: `${lead.id}-inquiry`,
-          source: lead.source,
-          channel: lead.source === 'phone_up' || lead.source === 'walk_in' ? 'call' : 'sms',
-          vehicle: lead.vehicles[0] ?? null,
-          message: '',
-          received_at: activityAt(lead),
-        },
-      ];
+/** Added in this visit, newest first. */
+const ADDED_INQUIRIES: Record<string, LeadInquiry[]> = {};
+
+const firstInquiryOf = (lead: MockLead): LeadInquiry => ({
+  id: `${lead.id}-inquiry`,
+  source: lead.source,
+  channel: lead.source === 'phone_up' || lead.source === 'walk_in' ? 'call' : 'sms',
+  vehicle: lead.vehicles[0] ?? null,
+  message: '',
+  received_at: activityAt(lead),
+});
+
+const inquiriesOf = (lead: MockLead): LeadInquiry[] => [
+  ...(ADDED_INQUIRIES[lead.id] ?? []),
+  ...(lead.id === 'lead-1' ? MICHAEL_INQUIRIES : [firstInquiryOf(lead)]),
+];
 
 const textError = (text: string | undefined): string | undefined => {
   if (text === undefined) return undefined;
@@ -127,5 +130,27 @@ export const leadNotesHandlers = [
     const lead = LEADS.find(({ id }) => id === params.id);
     return lead ? success(inquiriesOf(lead)) : notFound();
   }),
+  http.post<IdParams, CreateInquiryDto>(
+    apiUrl('/leads/:id/inquiries'),
+    async ({ params, request }) => {
+      const lead = LEADS.find(({ id }) => id === params.id);
+      if (!lead) return notFound();
+      if (!can(request, 'leads.update')) return failure('FORBIDDEN');
+      const body = await request.json();
+      const inquiry: LeadInquiry = {
+        id: crypto.randomUUID(),
+        source: body.source,
+        inquiry_type: body.inquiry_type,
+        message: body.message,
+        received_at: body.received_at,
+        channel: null,
+        vehicle: null,
+      };
+      ADDED_INQUIRIES[lead.id] = [inquiry, ...(ADDED_INQUIRIES[lead.id] ?? [])];
+      return created(inquiriesOf(lead), 'Inquiry added');
+    },
+  ),
+  // The log of a demo lead already has everything
+  http.get<IdParams>(apiUrl('/leads/:id/activity'), () => success([])),
   http.get(apiUrl('/message-templates'), () => success(MESSAGE_TEMPLATES)),
 ];

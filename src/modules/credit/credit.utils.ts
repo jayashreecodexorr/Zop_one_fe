@@ -1,6 +1,6 @@
 import { textOf } from '@/shared/utils/display-value';
-import { CREDIT_TEXT } from './credit.constants';
-import type { CreditApplicant, CreditApplication } from './credit.types';
+import { CREDIT_TEXT, DECIDED } from './credit.constants';
+import type { CreditApplicant, CreditApplication, CreditStatus } from './credit.types';
 import type { ApplicantForm, DecisionForm } from './components/credit-props.types';
 
 const MONTHS_IN_YEAR = 12;
@@ -15,6 +15,18 @@ export const formatMonths = (months: number): string => {
     (rest > 0 || years === 0) && unit(rest, CREDIT_TEXT.MONTH, CREDIT_TEXT.MONTHS),
   ];
   return parts.filter(Boolean).join(' ');
+};
+
+/** Whether the status needs lender details that are not filled in yet. */
+export const needsDecision = (application: CreditApplication, next: CreditStatus): boolean => {
+  if (next === 'submitted') return !application.lender_id;
+  if (!DECIDED.includes(next)) return false;
+  return (
+    !application.lender_id ||
+    !application.decision_date ||
+    (next === 'approved' && application.approved_amount === null) ||
+    (next === 'conditional' && application.conditions.length === 0)
+  );
 };
 
 export const applicantFormOf = (applicant: CreditApplicant | undefined): ApplicantForm => ({
@@ -39,4 +51,5 @@ export const decisionFormOf = (application: CreditApplication): DecisionForm => 
   term_months: textOf(application.term_months),
   down_payment_required: textOf(application.down_payment_required),
   conditions: application.conditions,
+  decision_notes: application.decision_notes ?? '',
 });

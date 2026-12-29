@@ -1,8 +1,6 @@
 import type { SelectOption } from '@/shared/types/common.types';
-import { STATUS_OPTIONS } from '../../leads.constants';
-import type { LeadDetail, OpenLeadStatus } from '../../leads.types';
+import type { InquiryType, LeadDetail } from '../../leads.types';
 import type { ClosedStatus, CloseLeadConfig, DetailTab, LeadAction } from './lead-detail.types';
-import { isOpenLead } from './lead-flow.constants';
 
 export const DETAIL_TABS: readonly SelectOption<DetailTab>[] = [
   { value: 'conversation', label: 'Conversation' },
@@ -60,12 +58,6 @@ export const DETAIL_TEXT = {
   SAVE: 'Save',
 } as const;
 
-/** "Open Lead", "Working Lead" and "Nurture Lead": the statuses a lead can move between while open. */
-export const HEADER_STATUS_OPTIONS: readonly SelectOption<OpenLeadStatus>[] =
-  STATUS_OPTIONS.flatMap(({ value, label }) =>
-    isOpenLead(value) ? [{ value, label: `${label} Lead` }] : [],
-  );
-
 /** A closed lead can only be edited; new interest of its customer becomes a new lead. */
 export const CLOSED_LEAD_ACTIONS: readonly LeadAction[] = ['Edit Lead'];
 
@@ -106,6 +98,38 @@ export const CLOSE_LEAD: Readonly<Record<ClosedStatus, CloseLeadConfig>> = {
 };
 
 export const NOTE_MAX_LENGTH = 1000;
+
+export const INQUIRY_TYPE_LABELS: Readonly<Record<InquiryType, string>> = {
+  availability: 'Availability',
+  price: 'Price',
+  finance: 'Finance',
+  trade: 'Trade-in',
+  only_sell: 'Sell only',
+  test_drive: 'Test drive',
+  general: 'General',
+};
+
+export const INQUIRY_TYPE_OPTIONS: readonly SelectOption<InquiryType>[] = [
+  { value: 'availability', label: INQUIRY_TYPE_LABELS.availability },
+  { value: 'price', label: INQUIRY_TYPE_LABELS.price },
+  { value: 'finance', label: INQUIRY_TYPE_LABELS.finance },
+  { value: 'trade', label: INQUIRY_TYPE_LABELS.trade },
+  { value: 'only_sell', label: INQUIRY_TYPE_LABELS.only_sell },
+  { value: 'test_drive', label: INQUIRY_TYPE_LABELS.test_drive },
+  { value: 'general', label: INQUIRY_TYPE_LABELS.general },
+];
+
+export const INQUIRY_TEXT = {
+  ADD: 'Add Inquiry',
+  SOURCE: 'Source',
+  TYPE: 'Asked about',
+  VEHICLE: 'Vehicle',
+  CHOOSE: 'Not given',
+  RECEIVED_AT: 'Received',
+  MESSAGE: 'Message',
+  PLACEHOLDER: 'What did the customer ask?',
+  ADDED: 'Inquiry added.',
+} as const;
 
 export const NOTES_TEXT = {
   NOTES: 'Notes',

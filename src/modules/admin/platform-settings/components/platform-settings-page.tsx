@@ -8,7 +8,7 @@ import { Badge } from '@/shared/components/ui/badge';
 import { ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Bone, LoadingArea, RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { formatShort } from '@/shared/utils/format-date';
 import { PLATFORM_SETTINGS_TEXT } from '../platform-settings.constants';
@@ -50,7 +50,7 @@ export function PlatformSettingsPage() {
               ))}
             </ul>
           ) : (
-            <Skeleton className="h-80" />
+            <RowsSkeleton rows={6} hasAvatar />
           )}
         </Card>
         <Card title={`${PLATFORM_SETTINGS_TEXT.CITIES}${cities ? ` (${cities.length})` : ''}`}>
@@ -68,7 +68,11 @@ export function PlatformSettingsPage() {
               ))}
             </ul>
           ) : (
-            <Skeleton className="h-40" />
+            <LoadingArea className="flex flex-wrap gap-1.5">
+              {Array.from({ length: 12 }, (_, index) => (
+                <Bone key={index} className="h-6 w-20 rounded-full!" />
+              ))}
+            </LoadingArea>
           )}
         </Card>
       </div>

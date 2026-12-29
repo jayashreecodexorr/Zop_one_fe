@@ -9,31 +9,35 @@ const NUMBER = new Intl.NumberFormat('en-CA');
 
 export function ApiStats() {
   const { data } = useGetPartnerStatsQuery();
-  if (!data) return <Skeleton className="h-14" />;
+  const loading = <Skeleton className="my-1 h-4 w-12" />;
+
+  const lastRequest = data?.last_request_at ? agoOf(data.last_request_at) : PARTNER_TEXT.NO_REQUEST;
 
   return (
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
       <StatCard
         label={PARTNER_TEXT.REQUESTS_TODAY}
-        value={NUMBER.format(data.requests_today)}
+        value={data ? NUMBER.format(data.requests_today) : loading}
         icon={Activity}
         tone="primary"
       />
       <StatCard
         label={PARTNER_TEXT.SUCCESS_RATE}
-        value={<span className="text-success">{data.success_rate}%</span>}
+        value={data ? <span className="text-success">{data.success_rate}%</span> : loading}
         icon={CircleCheck}
         tone="success"
       />
       <StatCard
         label={PARTNER_TEXT.FAILED}
-        value={<span className="text-danger">{NUMBER.format(data.failed_count)}</span>}
+        value={
+          data ? <span className="text-danger">{NUMBER.format(data.failed_count)}</span> : loading
+        }
         icon={CircleX}
         tone="danger"
       />
       <StatCard
         label={PARTNER_TEXT.LAST_REQUEST}
-        value={data.last_request_at ? agoOf(data.last_request_at) : PARTNER_TEXT.NO_REQUEST}
+        value={data ? lastRequest : loading}
         icon={Clock}
         tone="info"
       />

@@ -1,10 +1,9 @@
 import { Archive, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { LEAD_STATUSES } from '@/modules/leads';
-import { Badge } from '@/shared/components/ui/badge';
+import { LeadStatusBadge } from '@/modules/leads';
 import { ButtonLink } from '@/shared/components/ui/button';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { leadPath, newLeadPath } from '@/shared/constants/routes.constants';
 import { formatDay } from '@/shared/utils/format-date';
@@ -16,13 +15,12 @@ const CELL = 'px-1.5 py-1.5';
 /** Lost and junk leads; a customer who comes back starts a new lead. */
 export function LostTable() {
   const { data } = useGetLostOpportunitiesQuery();
-  if (!data) return <Skeleton className="h-64" />;
+  if (!data) return <TableSkeleton headers={LOST_HEADERS} />;
   if (data.length === 0) return <EmptyState icon={Archive} title={OPPORTUNITY_TEXT.NO_LOST} />;
 
   return (
     <Table headers={LOST_HEADERS} sort={undefined} onSort={() => undefined}>
       {data.map((lead) => {
-        const status = LEAD_STATUSES[lead.status_code];
         return (
           <tr key={lead.lead_id} className="hover:bg-slate-50">
             <td className={`${CELL} pl-3 font-medium`}>
@@ -32,7 +30,7 @@ export function LostTable() {
             </td>
             <td className={CELL}>{lead.vehicle}</td>
             <td className={CELL}>
-              <Badge tone={status.tone}>{status.label}</Badge>
+              <LeadStatusBadge status={lead.status_code} />
             </td>
             <td className={`${CELL} text-muted`}>{lead.reason ?? OPPORTUNITY_TEXT.NO_REASON}</td>
             <td className={CELL}>{formatDay(lead.lost_at)}</td>

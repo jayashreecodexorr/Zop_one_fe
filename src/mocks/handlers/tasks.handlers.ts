@@ -1,7 +1,17 @@
 import { http } from 'msw';
 import { logLead } from '../data/lead-activity.data';
 import { hasPermission } from '@/modules/auth';
-import type { CompleteTaskDto, CreateTaskDto, Task, TaskView } from '@/modules/tasks';
+import { toLocal, type NextActionDto } from '@/modules/leads';
+import {
+  actionOf,
+  TASK_TYPE_OF,
+  type CompleteTaskBody,
+  type CreateTaskBody,
+  type Task,
+  type TaskItem,
+  type TaskStepDto,
+  type TaskView,
+} from '@/modules/tasks';
 import { localDateTime } from '@/shared/utils/format-date';
 import { LEADS } from '../data/leads.data';
 import { locationIdsInView } from '../data/scope.data';
@@ -29,6 +39,25 @@ const tasksInView = (request: Request, view: TaskView): MockTask[] => {
   );
 };
 
+/** A task as the backend sends it. */
+const itemOf = ({ type, owner, done_at: doneAt, ...task }: MockTask): TaskItem => ({
+  id: task.id,
+  lead_id: task.lead_id,
+  customer: task.customer,
+  task_type: TASK_TYPE_OF[type],
+  title: task.title,
+  due_at: task.due_at,
+  assigned_to: owner.id,
+  assigned_to_name: owner.name,
+  completed_at: doneAt,
+});
+
+const stepOf = ({ task_type: type, title, due_at: dueAt }: TaskStepDto): NextActionDto => ({
+  type: actionOf(type),
+  title,
+  due_at: toLocal(dueAt),
+});
+
 const byDue = (a: Task, b: Task): number => a.due_at.localeCompare(b.due_at);
 
 export const tasksHandlers = [
@@ -40,7 +69,11 @@ export const tasksHandlers = [
     if (leadId) {
       // Every task of the lead, whoever owns it
       const ofLead = tasksInView(request, 'team').filter((task) => task.lead_id === leadId);
-      const inGroup = (key: string) => ofLead.filter((task) => groupOf(task) === key).sort(byDue);
+      const inGroup = (key: string) =>
+        ofLead
+          .filter((task) => groupOf(task) === key)
+          .sort(byDue)
+          .map(itemOf);
       return success({
         groups: {
           overdue: inGroup('overdue'),
@@ -55,22 +88,31 @@ export const tasksHandlers = [
     }
     const view: TaskView = params.get('view') === 'team' ? 'team' : 'mine';
     if (view === 'team' && !canViewTeam) return failure('FORBIDDEN');
-    const [type, owner, due] = ['type', 'owner', 'due'].map((key) => params.get(key));
+    const [type, owner, due] = ['task_type', 'assigned_to', 'due'].map((key) => params.get(key));
     const tasks = tasksInView(request, view);
     const shown = tasks.filter(
       (task) =>
-        (!type || task.type === type) &&
+        (!type || TASK_TYPE_OF[task.type] === type) &&
         (!owner || task.owner.id === owner) &&
         (!due || groupOf(task) === due || groupOf(task) === 'done'),
     );
     const done = shown.filter(
       (task) => groupOf(task) === 'done' && task.done_at?.startsWith(TODAY_DATE),
     );
-    const open = (key: string) => shown.filter((task) => groupOf(task) === key).sort(byDue);
+    const open = (key: string) =>
+      shown
+        .filter((task) => groupOf(task) === key)
+        .sort(byDue)
+        .map(itemOf);
     const ids = view === 'team' ? Object.keys(TASK_STATS) : [user.id];
     const stats: TaskStat[] = ids.map((id) => TASK_STATS[id] ?? [0, ON_TIME_DEFAULT]);
     return success({
-      groups: { overdue: open('overdue'), today: open('today'), upcoming: open('upcoming'), done },
+      groups: {
+        overdue: open('overdue'),
+        today: open('today'),
+        upcoming: open('upcoming'),
+        done: done.map(itemOf),
+      },
       tabs: {
         mine: tasksInView(request, 'mine').filter((task) => !task.done_at).length,
         team: canViewTeam
@@ -81,10 +123,11 @@ export const tasksHandlers = [
       on_time_rate: Math.round(stats.reduce((sum, [, rate]) => sum + rate, 0) / stats.length),
     });
   }),
-  http.post<IdParams, CompleteTaskDto>(
+  http.post<IdParams, CompleteTaskBody>(
     apiUrl('/tasks/:id/complete'),
     async ({ params, request }) => {
-      const { next } = await request.json();
+      const { next: step } = await request.json();
+      const next = step && stepOf(step);
       const task = TASKS.find((item) => item.id === params.id);
       if (!task) return notFound();
       if (task.done_at) return failure('INVALID_STATE', 'The task is already done');
@@ -97,11 +140,12 @@ export const tasksHandlers = [
       if (lead) lead.next_action = next && { ...next, is_overdue: false, for_appointment: false };
       logLead(task.lead_id, request, 'task_done', task.title);
       if (next) logLead(task.lead_id, request, 'task_added', next.title);
-      return success(task, 'Task done');
+      return success(itemOf(task), 'Task done');
     },
   ),
-  http.post<never, CreateTaskDto>(apiUrl('/tasks'), async ({ request }) => {
-    const { lead_id: leadId, ...step } = await request.json();
+  http.post<never, CreateTaskBody>(apiUrl('/tasks'), async ({ request }) => {
+    const { lead_id: leadId, ...body } = await request.json();
+    const step = stepOf(body);
     const lead = LEADS.find((item) => item.id === leadId);
     const user = crmUserOf(request);
     if (!lead || !step.title.trim()) return failure('VALIDATION_FAILED');
@@ -116,6 +160,6 @@ export const tasksHandlers = [
     };
     TASKS.push(task);
     logLead(leadId, request, 'task_added', task.title);
-    return created(task, 'Task added');
+    return created(itemOf(task), 'Task added');
   }),
 ];

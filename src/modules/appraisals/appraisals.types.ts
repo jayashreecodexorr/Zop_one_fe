@@ -69,7 +69,8 @@ export interface AppraisalFields {
   mechanical_condition: Condition | null;
   interior_condition: Condition | null;
   exterior_condition: Condition | null;
-  tire_condition: Condition | null;
+  /** A condition code, or free text of up to 10,000 characters. */
+  tire_condition: string | null;
   accident_history: AccidentHistory | null;
   recon_estimate: number | null;
   expected_price: number | null;

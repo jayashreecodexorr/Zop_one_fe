@@ -5,7 +5,7 @@ import { formatDay, formatTime } from '@/shared/utils/format-date';
 import { cn } from '@/shared/utils/cn';
 import { INVENTORY_TEXT } from '../inventory.constants';
 import type { DateCellProps, InventoryRowProps } from '../inventory.types';
-import { vehicleName } from '../inventory.utils';
+import { coverOf, photoCountOf, vehicleName } from '../inventory.utils';
 import { DaysInStockBadge } from './days-in-stock-badge';
 import { ReadyRing } from './ready-ring';
 import { LeadCount, VehicleStatus } from './vehicle-status';
@@ -23,24 +23,23 @@ function DateCell({ at, className }: DateCellProps) {
 
 export function InventoryRow({ vehicle, onOpen }: InventoryRowProps) {
   const {
-    photo_count: photoCount,
-    image_url: imageUrl,
     vin,
     stock_number: stockNumber,
     exterior_colour: color,
     odometer_km: kilometres,
   } = vehicle;
+  const cover = coverOf(vehicle);
   return (
     <tr onClick={onOpen} className="cursor-pointer hover:bg-slate-50">
       <td className={`${CELL} pl-3`}>
         <span className="bg-page relative flex h-13 w-19 items-center justify-center overflow-hidden rounded-md">
-          {photoCount > 0 ? (
-            <Image src={imageUrl} alt="" width={76} height={52} className="object-contain" />
+          {cover ? (
+            <Image src={cover} alt="" width={76} height={52} className="object-contain" />
           ) : (
             <Car size={22} className="text-muted" />
           )}
           <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/70 px-1 text-micro font-semibold text-white">
-            {photoCount > 0 ? photoCount : INVENTORY_TEXT.NO_PHOTOS}
+            {cover ? photoCountOf(vehicle) : INVENTORY_TEXT.NO_PHOTOS}
           </span>
         </span>
       </td>
@@ -60,7 +59,8 @@ export function InventoryRow({ vehicle, onOpen }: InventoryRowProps) {
           {stockNumber}
         </span>
         <span className="text-muted block text-caption">
-          {color} · {formatNumber(kilometres)} {INVENTORY_TEXT.KM}
+          {color && `${color} · `}
+          {formatNumber(kilometres)} {INVENTORY_TEXT.KM}
         </span>
       </td>
       <td className={CELL}>

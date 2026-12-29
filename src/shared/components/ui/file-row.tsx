@@ -18,6 +18,9 @@ export function FileRow({ file, onDelete }: FileRowProps) {
       <a
         href={file.url ?? undefined}
         download={file.name}
+        // A file on the backend's own address opens in a new tab instead of replacing the app
+        target="_blank"
+        rel="noreferrer"
         aria-label={COMMON_TEXT.DOWNLOAD}
         aria-disabled={!file.url}
         title={COMMON_TEXT.DOWNLOAD}

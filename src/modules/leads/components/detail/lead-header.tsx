@@ -6,22 +6,19 @@ import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { Select } from '@/shared/components/ui/select';
 import { Stepper } from '@/shared/components/ui/stepper';
 import { newLeadPath } from '@/shared/constants/routes.constants';
-import { JOURNEY_STEPS, LEAD_SOURCES, LEAD_STATUSES } from '../../leads.constants';
+import { useLeadStatuses } from '../../hooks/use-lead-statuses';
+import { JOURNEY_STEPS, LEAD_SOURCES, LEAD_STATUS_TONES } from '../../leads.constants';
 import { EngagementBadge } from '../profile/engagement-badge';
 import { LeadContact } from './lead-contact';
-import {
-  CLOSED_LEAD_ACTIONS,
-  DETAIL_TEXT,
-  HEADER_STATUS_OPTIONS,
-  LEAD_ACTIONS,
-} from './lead-detail.constants';
+import { CLOSED_LEAD_ACTIONS, DETAIL_TEXT, LEAD_ACTIONS } from './lead-detail.constants';
 import type { LeadHeaderProps } from './lead-detail.types';
 import { isOpenLead } from './lead-flow.constants';
 
-export function LeadHeader({ lead, hasJourney, onStatusChange, onAction }: LeadHeaderProps) {
+export function LeadHeader({ lead, onStatusChange, onAction }: LeadHeaderProps) {
   const { status_code: status } = lead;
   const isOpen = isOpenLead(status);
-  const { label, tone } = LEAD_STATUSES[status];
+  const { labelOf, openOptionsOf } = useLeadStatuses();
+  const label = labelOf(status);
 
   const origin = [
     lead.dealership,
@@ -45,17 +42,15 @@ export function LeadHeader({ lead, hasJourney, onStatusChange, onAction }: LeadH
           </p>
         </div>
       </div>
-      {hasJourney && (
-        <div className="max-xl:order-last max-xl:w-full xl:w-80 2xl:w-96">
-          <Stepper steps={JOURNEY_STEPS} current={lead.journey_stage} />
-        </div>
-      )}
+      <div className="max-xl:order-last max-xl:w-full xl:w-80 2xl:w-96">
+        <Stepper steps={JOURNEY_STEPS} current={lead.journey_stage} />
+      </div>
       <div className="flex items-center gap-2">
         {isOpen ? (
           <>
             <Select
               label={DETAIL_TEXT.HEADER_STATUS}
-              options={HEADER_STATUS_OPTIONS}
+              options={openOptionsOf(status)}
               value={status}
               onChange={onStatusChange}
             />
@@ -65,7 +60,9 @@ export function LeadHeader({ lead, hasJourney, onStatusChange, onAction }: LeadH
           </>
         ) : (
           <>
-            <Badge tone={tone}>{`${label} ${DETAIL_TEXT.LEAD}`}</Badge>
+            <Badge tone={LEAD_STATUS_TONES[status]}>
+              {status === 'junk_lead' ? label : `${label} ${DETAIL_TEXT.LEAD}`}
+            </Badge>
             <ButtonLink href={newLeadPath(lead.id)} variant="outline">
               <Plus size={16} />
               {DETAIL_TEXT.NEW_LEAD_FOR_CUSTOMER}

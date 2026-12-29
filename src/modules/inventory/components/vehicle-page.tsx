@@ -6,7 +6,6 @@ import { Breadcrumb } from '@/shared/components/layout/breadcrumb';
 import { Card } from '@/shared/components/ui/card';
 import { EmptyState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useGetVehicleQuery } from '../inventory.api';
@@ -17,10 +16,11 @@ import { VehicleDisclosures, VehicleInspection } from './vehicle-checks';
 import { VehicleGeneral } from './vehicle-general';
 import { VehicleHeader } from './vehicle-header';
 import { VehicleLeads } from './vehicle-leads';
+import { VehiclePageSkeleton } from './vehicle-page-skeleton';
 import { VehiclePhotos } from './vehicle-photos';
 import { VehicleTimeline } from './vehicle-timeline';
 
-/** One vehicle on its own page, laid out as in ZOP DMS; nothing is edited here. */
+/** One vehicle on its own page, laid out as in the DMS; nothing is edited here. */
 export function VehiclePage({ id }: VehiclePageProps) {
   const [tab, setTab] = useState<VehicleTab>('general');
   const { data: vehicle, error } = useGetVehicleQuery(id);
@@ -46,8 +46,7 @@ export function VehiclePage({ id }: VehiclePageProps) {
     return (
       <Page>
         {breadcrumb}
-        <Skeleton className="h-40" />
-        <Skeleton className="h-96" />
+        <VehiclePageSkeleton />
       </Page>
     );
   }

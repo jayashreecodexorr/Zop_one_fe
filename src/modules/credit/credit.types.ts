@@ -35,7 +35,8 @@ export type EmploymentType =
   | 'retired'
   | 'unemployed'
   | 'other';
-type PayFrequency = 'weekly' | 'bi_weekly' | 'semi_monthly' | 'monthly';
+type PaymentFrequency = 'weekly' | 'bi_weekly' | 'semi_monthly' | 'monthly';
+type PayFrequency = PaymentFrequency | 'annual' | 'irregular';
 type IncomeVerification = 'unverified' | 'pending' | 'verified' | 'unable_to_verify';
 export type CreditCondition =
   'down_payment' | 'proof_of_income' | 'job_letter' | 'statements' | 'co_signer' | 'other';
@@ -49,10 +50,10 @@ interface ApplicantAddress {
   street_address: string;
   unit_number: string | null;
   city: string;
-  /** AB … YT for Canada. */
-  province: string;
+  /** AB … YT for Canada; may be null in other countries. */
+  province: string | null;
   /** A1A 1A1 for Canada. */
-  postal_code: string;
+  postal_code: string | null;
   /** Years and months as total months. */
   duration_months: number;
 }
@@ -60,10 +61,11 @@ interface ApplicantAddress {
 interface Employment {
   id: string;
   period: EmploymentPeriod;
-  employer_name: string;
+  /** Null for someone who works for nobody, for example retired. */
+  employer_name: string | null;
   occupation: string | null;
   employment_type: EmploymentType;
-  duration_months: number;
+  duration_months: number | null;
   employer_phone: string | null;
 }
 
@@ -120,7 +122,7 @@ interface CreditDecision {
   interest_rate_pct: number | null;
   term_months: number | null;
   estimated_payment: number | null;
-  payment_frequency: PayFrequency | null;
+  payment_frequency: PaymentFrequency | null;
   /** Required when the status is conditional. */
   conditions: CreditCondition[];
   decision_notes: string | null;
@@ -148,10 +150,17 @@ export interface CreditApplication extends CreditDecision {
   documents: CreditDocument[];
   /** Newest first. */
   notes: FinanceNote[];
+  /** False without credit.viewSensitive: only the status, decision and down payment are sent. */
+  can_see_details: boolean;
 }
 
 export interface Lender {
   id: string;
+  name: string;
+}
+
+/** Body of POST /lenders; needs dealership.manage. */
+export interface LenderDto {
   name: string;
 }
 

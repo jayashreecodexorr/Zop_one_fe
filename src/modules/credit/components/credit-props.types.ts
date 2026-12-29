@@ -8,6 +8,7 @@ import type {
   MaritalStatus,
   HousingStatus,
   CreditCondition,
+  CreditStatus,
 } from '../credit.types';
 
 export interface CreditTabProps {
@@ -39,6 +40,8 @@ export interface ApplicantDialogProps extends CreditArgs {
 }
 
 export interface DecisionDialogProps extends CreditSectionProps {
+  /** The status to save with the answer. */
+  status: CreditStatus;
   onClose: () => void;
 }
 
@@ -66,4 +69,10 @@ export interface DecisionForm {
   term_months: string;
   down_payment_required: string;
   conditions: CreditCondition[];
+  decision_notes: string;
+}
+
+export interface LenderFieldProps {
+  value: string;
+  onChange: (lenderId: string) => void;
 }

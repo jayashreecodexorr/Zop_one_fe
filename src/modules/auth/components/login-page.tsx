@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Form, FormError } from '@/shared/components/ui/form';
 import { TextField } from '@/shared/components/ui/text-field';
+import { ENV } from '@/shared/constants/env.constants';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { COMMON_TEXT } from '@/shared/constants/text.constants';
 import { useForm } from '@/shared/hooks/use-form';
@@ -14,6 +15,7 @@ import type { LoginDto } from '../auth.types';
 import { useEnterApp } from '../hooks/use-enter-app';
 import { AuthLayout } from './auth-layout';
 import { AuthLink } from './auth-link';
+import { DemoAccountList } from './demo-account-list';
 
 const EMPTY_FORM: LoginDto = { email: '', password: '' };
 
@@ -40,7 +42,7 @@ export function LoginPage() {
   });
 
   return (
-    <AuthLayout title={AUTH_TEXT.LOGIN_TITLE}>
+    <AuthLayout title={AUTH_TEXT.LOGIN_TITLE} footer={ENV.IS_STATIC && <DemoAccountList />}>
       <Form
         submitLabel={isBusy ? COMMON_TEXT.BUSY : AUTH_TEXT.LOG_IN}
         error={error}

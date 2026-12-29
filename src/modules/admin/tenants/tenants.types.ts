@@ -3,7 +3,7 @@ import type { PageArgs, PaginatedList } from '@/shared/types/pagination.types';
 /** INVITED until the owner accepts the invite; SUSPENDED is shown as Deactivated. */
 export type TenantStatus = 'INVITED' | 'ACTIVE' | 'SUSPENDED';
 
-/** The ZOP DMS link of a dealership: reconnect when the login stopped working. */
+/** The DMS link of a dealership: reconnect when the login stopped working. */
 export type DmsStatus = 'connected' | 'reconnect' | 'not_connected' | 'paused';
 
 /** Response of GET /admin/tenants/stats. */

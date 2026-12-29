@@ -11,7 +11,8 @@ export { CreateLeadPage } from './components/create/lead-create-page';
 export { EditLeadPage } from './components/create/edit-lead-page';
 export { LeadsPage } from './components/list/leads-page';
 export { useGetLeadQuery, useGetLeadStatsQuery, useUpdateLeadMutation } from './leads.api';
-export { JOURNEY_STEPS, LEAD_SOURCES, LEAD_STATUSES, SOURCE_OPTIONS } from './leads.constants';
+export { toLocal, withTimes } from './lead-times.utils';
+export { JOURNEY_STEPS, LEAD_SOURCES, SOURCE_OPTIONS } from './leads.constants';
 export { REQUESTED_ITEMS } from './lead-profile.constants';
 export { AppointmentDialog } from './components/detail/appointment-dialog';
 export { SoldDialog } from './components/detail/sold-dialog';
@@ -32,6 +33,7 @@ export type {
   LeadDetail,
   LeadListItem,
   LeadInquiry,
+  CreateInquiryDto,
   LeadNextAction,
   LeadNote,
   CreateNoteDto,
@@ -40,6 +42,7 @@ export type {
   LeadSource,
   LeadStats,
   LeadStatus,
+  LeadStatusItem,
   LeadType,
   NextActionDto,
   NextActionType,
@@ -58,7 +61,9 @@ export type {
 export { EngagementBadge } from './components/profile/engagement-badge';
 export { FlagButton } from './components/profile/flag-button';
 export { QuickActionsCard } from './components/profile/quick-actions-card';
-export { HEADER_STATUS_OPTIONS } from './components/detail/lead-detail.constants';
+export { LeadStatusBadge } from './components/lead-status-badge';
+export { useLeadStatuses } from './hooks/use-lead-statuses';
+export { isOpenLead } from './components/detail/lead-flow.constants';
 export { PinnedNoteCard } from './components/detail/pinned-note-card';
 export { AppointmentCard } from './components/detail/appointment-card';
 export { VehicleInterestCard } from './components/detail/vehicle-interest-card';

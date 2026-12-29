@@ -10,6 +10,7 @@ import {
   LIEN_VERIFICATIONS,
   OWNERSHIP,
 } from '../appraisals.constants';
+import { conditionText } from '../appraisals.utils';
 import type { AppraisalSectionProps } from './appraisal-props.types';
 
 const LINK = 'inline-flex items-center gap-1 text-sm font-medium underline underline-offset-2';
@@ -90,7 +91,7 @@ export function AppraisalDetails({ appraisal }: AppraisalSectionProps) {
             },
             {
               label: APPRAISAL_TEXT.TIRES,
-              value: labelOf(CONDITION_OPTIONS, appraisal.tire_condition),
+              value: conditionText(appraisal.tire_condition),
             },
             {
               label: APPRAISAL_TEXT.ACCIDENTS,

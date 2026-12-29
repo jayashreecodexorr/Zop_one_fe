@@ -131,7 +131,7 @@ const toVehicle = (
   };
 };
 
-/** Every unit ZOP DMS sends, as GET /inventory returns them. */
+/** Every unit the DMS sends, as GET /inventory returns them. */
 export const INVENTORY: Vehicle[] = [...LEAD_VEHICLES, ...MORE_VEHICLES, ...GENERATED].map(
   toVehicle,
 );

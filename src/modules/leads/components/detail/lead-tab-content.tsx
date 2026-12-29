@@ -1,7 +1,7 @@
+import { ActivityTab } from './activity-tab';
 import { InquiriesTab } from './inquiries-tab';
 import type { TabContentProps } from './lead-detail.types';
 import { JourneyTab } from './journey-tab';
-import { LogCard } from './log-card';
 import { NotesTab } from './notes-tab';
 import { VehiclesTab } from './vehicles-tab';
 
@@ -26,10 +26,6 @@ export function LeadTabContent({ tab, lead, conversation, tasks }: TabContentPro
     case 'appraisals':
       return null;
     case 'activity':
-      return (
-        <div className="h-full overflow-y-auto p-2">
-          <LogCard log={lead.log} />
-        </div>
-      );
+      return <ActivityTab lead={lead} />;
   }
 }

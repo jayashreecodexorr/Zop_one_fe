@@ -8,7 +8,7 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { formatDay, formatDateTime } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
@@ -107,7 +107,7 @@ export function ApiKeysTable({ onCreated }: ApiKeysTableProps) {
   };
 
   const content = () => {
-    if (!keys) return <Skeleton className="h-40" />;
+    if (!keys) return <TableSkeleton headers={KEY_HEADERS} rows={4} />;
     if (keys.length === 0) return <EmptyState icon={KeyRound} title={PARTNER_TEXT.NO_KEYS} />;
     return (
       <Table headers={KEY_HEADERS} sort={undefined} onSort={() => undefined}>

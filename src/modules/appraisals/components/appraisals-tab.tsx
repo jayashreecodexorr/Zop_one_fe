@@ -6,7 +6,7 @@ import { Button } from '@/shared/components/ui/button';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { Select } from '@/shared/components/ui/select';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SplitSkeleton } from '@/shared/components/ui/skeletons';
 import { useGetAppraisalsQuery } from '../appraisals.api';
 import { APPRAISAL_TEXT } from '../appraisals.constants';
 import type { Appraisal } from '../appraisals.types';
@@ -30,7 +30,13 @@ export function AppraisalsTab({ leadId }: AppraisalsTabProps) {
   const appraisal = appraisals.find(({ id }) => id === pickedId) ?? appraisals[0];
 
   if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
-  if (isLoading) return <Skeleton className="min-h-96 flex-1" />;
+  if (isLoading)
+    return (
+      <SplitSkeleton
+        hasPhoto
+        className="lg:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_480px]"
+      />
+    );
 
   const newButton = (
     <Button

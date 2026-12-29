@@ -4,7 +4,7 @@ import { useGetLeadStatsQuery } from '@/modules/leads';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { FilterSelect } from '@/shared/components/ui/select';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { CHANNEL_OPTIONS } from '@/shared/constants/channels.constants';
 import { useDebounce } from '@/shared/hooks/use-debounce';
@@ -29,7 +29,11 @@ export function InboxList({ activeId, onSelect }: InboxListProps) {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search.trim());
   const { data: stats } = useGetLeadStatsQuery();
-  const { data, error, refetch } = useGetConversationsQuery({
+  const {
+    currentData: data,
+    error,
+    refetch,
+  } = useGetConversationsQuery({
     state,
     tab,
     owner,
@@ -101,7 +105,7 @@ export function InboxList({ activeId, onSelect }: InboxListProps) {
         </div>
       </div>
       {error && <ErrorState message={error.message} onRetry={() => void refetch()} />}
-      {!error && !data && <Skeleton className="m-4 flex-1" />}
+      {!error && !data && <RowsSkeleton rows={9} hasAvatar />}
       {!error && data?.items.length === 0 && (
         <EmptyState icon={MessageSquareText} title={CONVERSATION_TEXT.EMPTY_INBOX} />
       )}

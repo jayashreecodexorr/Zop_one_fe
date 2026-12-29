@@ -124,14 +124,17 @@ export function ApplicantSection({
                     ? CREDIT_TEXT.CURRENT_EMPLOYER
                     : CREDIT_TEXT.PREVIOUS_EMPLOYER}
                 </p>
-                <p>{job.employer_name}</p>
+                <p>{textOrDash(job.employer_name)}</p>
                 <p>
                   {[job.occupation, EMPLOYMENT_TYPES[job.employment_type]]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
                 <p>
-                  {[formatMonths(job.duration_months), job.employer_phone]
+                  {[
+                    job.duration_months !== null && formatMonths(job.duration_months),
+                    job.employer_phone,
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>

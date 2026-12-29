@@ -23,7 +23,10 @@ const save = (vehicle: InterestVehicle, message: string) => {
     1,
     vehicle,
   );
-  return success(vehicle, message);
+  return success(
+    VEHICLE_INTERESTS.filter(({ lead_id: leadId }) => leadId === vehicle.lead_id),
+    message,
+  );
 };
 
 export const vehicleInterestsHandlers = [

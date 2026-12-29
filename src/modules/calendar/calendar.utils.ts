@@ -1,126 +1,126 @@
-import type { Appointment } from '@/modules/appointments';
-import type { Task } from '@/modules/tasks';
-import { addDays, localDateTime } from '@/shared/utils/format-date';
-import { DAYS_IN_WEEK, HOUR_PX, MONTH_CELLS, TASK_MINUTES } from './calendar.constants';
-import type { CalendarEvent, CalendarMode, DayRange, PlacedEvent } from './calendar.types';
+import type { ZonedTime } from '@/shared/types/common.types';
+import { addDays } from '@/shared/utils/format-date';
+import { fromZoned, toZoned } from '@/shared/utils/time-zone';
+import {
+  DAYS_IN_WEEK,
+  GRID_HOURS,
+  MIN_EVENT_MINUTES,
+  MINUTES_IN_DAY,
+  MINUTES_IN_HOUR,
+  MONTH_CELLS,
+  SCHEDULE_DAYS,
+} from './calendar.constants';
+import type {
+  CalendarDay,
+  CalendarEvent,
+  CalendarEventArgs,
+  CalendarItem,
+  CalendarSettings,
+  CalendarView,
+  HourRange,
+} from './calendar.types';
 
-const MINUTES_IN_HOUR = 60;
-const MONTH_YEAR = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
-const FULL_DAY = new Intl.DateTimeFormat('en-US', {
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-});
-const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
-const HOUR = new Intl.DateTimeFormat('en-US', { hour: 'numeric' });
+const MINUTE_MS = 60_000;
 
-const dateOf = (day: string): Date => new Date(`${day}T12:00`);
+const listDays = (from: string, count: number): string[] =>
+  Array.from({ length: count }, (_, index) => addDays(from, index));
 
-/** The Sunday that starts the week of this day. */
-const sundayOf = (day: string): string => addDays(day, -dateOf(day).getDay());
+/** 0 is Sunday. A day has no time zone, so it is read as UTC. */
+const weekdayIndex = (day: string): number => new Date(`${day}T00:00:00Z`).getUTCDay();
+
+const sundayOf = (day: string): string => addDays(day, -weekdayIndex(day));
 
 const firstOfMonth = (day: string): string => `${day.slice(0, 8)}01`;
 
+/** The seven days of the week of this day, from Sunday. */
+export const weekDays = (day: string): string[] => listDays(sundayOf(day), DAYS_IN_WEEK);
+
 /** The 42 days of the month grid, from the Sunday before the 1st. */
-export const monthDays = (day: string): string[] => {
-  const start = sundayOf(firstOfMonth(day));
-  return Array.from({ length: MONTH_CELLS }, (_, index) => addDays(start, index));
+export const monthDays = (day: string): string[] =>
+  listDays(sundayOf(firstOfMonth(day)), MONTH_CELLS);
+
+export const daysOf = (view: CalendarView, day: string): string[] => {
+  if (view === 'day') return [day];
+  if (view === 'week') return weekDays(day);
+  return view === 'month' ? monthDays(day) : listDays(day, SCHEDULE_DAYS);
 };
 
-/** The days shown by the day or week view. */
-export const daysOf = (mode: CalendarMode, day: string): string[] =>
-  mode === 'day'
-    ? [day]
-    : Array.from({ length: DAYS_IN_WEEK }, (_, index) => addDays(sundayOf(day), index));
-
-/** First and last day to load, both included. */
-export const rangeOf = (mode: CalendarMode, day: string): DayRange => {
-  const days = mode === 'month' ? monthDays(day) : daysOf(mode, day);
-  return { from: days[0] ?? day, to: days.at(-1) ?? day };
+/** The day one step back or ahead: a day, a week, two weeks, or the 1st of the next month. */
+export const stepDay = (view: CalendarView, day: string, step: 1 | -1): string => {
+  if (view === 'day') return addDays(day, step);
+  if (view === 'week') return addDays(day, step * DAYS_IN_WEEK);
+  if (view === 'schedule') return addDays(day, step * SCHEDULE_DAYS);
+  const date = new Date(`${firstOfMonth(day)}T00:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + step);
+  return date.toISOString().slice(0, 10);
 };
 
-/** The day one step back or ahead: a day, a week, or the 1st of the next month. */
-export const stepDay = (mode: CalendarMode, day: string, step: 1 | -1): string => {
-  if (mode === 'day') return addDays(day, step);
-  if (mode === 'week') return addDays(day, step * DAYS_IN_WEEK);
-  const date = dateOf(firstOfMonth(day));
-  date.setMonth(date.getMonth() + step);
-  return localDateTime(date).slice(0, 10);
+/** The UTC moments between which these days lie on the clock of the location. */
+export const rangeOf = (days: readonly string[], timeZone: string): CalendarEventArgs => {
+  const first = days[0] ?? '';
+  return {
+    from: fromZoned({ day: first, minutes: 0 }, timeZone),
+    to: fromZoned({ day: addDays(days.at(-1) ?? first, 1), minutes: 0 }, timeZone),
+  };
 };
-
-export const titleOf = (mode: CalendarMode, day: string): string =>
-  mode === 'day' ? FULL_DAY.format(dateOf(day)) : MONTH_YEAR.format(dateOf(day));
-
-export const weekdayOf = (day: string): string => WEEKDAY.format(dateOf(day)).toUpperCase();
-
-export const hourLabel = (hour: number): string => HOUR.format(new Date(2026, 0, 1, hour));
 
 export const isSameMonth = (day: string, other: string): boolean =>
   day.slice(0, 7) === other.slice(0, 7);
 
-export const minutesOf = (startsAt: string): number => {
-  const [hours = 0, minutes = 0] = startsAt.slice(11, 16).split(':').map(Number);
-  return hours * MINUTES_IN_HOUR + minutes;
+const toItem = (event: CalendarEvent, timeZone: string, now: ZonedTime, time: number) => {
+  const { day, minutes } = toZoned(event.startsAt, timeZone);
+  const length = (Date.parse(event.endsAt) - Date.parse(event.startsAt)) / MINUTE_MS;
+  const start = event.allDay ? 0 : minutes;
+  const end = event.allDay
+    ? MINUTES_IN_DAY
+    : Math.min(MINUTES_IN_DAY, start + Math.max(length, MIN_EVENT_MINUTES));
+  const isPast = event.allDay ? day < now.day : Date.parse(event.endsAt) <= time;
+  return { ...event, day, start, end, isPast };
 };
 
-const endOf = (event: CalendarEvent): number =>
-  minutesOf(event.starts_at) + Math.max(event.minutes, TASK_MINUTES);
+const byTime = (a: CalendarItem, b: CalendarItem): number =>
+  a.day.localeCompare(b.day) ||
+  Number(b.allDay) - Number(a.allDay) ||
+  a.start - b.start ||
+  a.title.localeCompare(b.title);
 
-/** Top and height of an event on the day grid, in pixels. */
-export const boxOf = ({ starts_at: startsAt, minutes }: CalendarEvent): [number, number] => [
-  (minutesOf(startsAt) / MINUTES_IN_HOUR) * HOUR_PX,
-  (Math.max(minutes, TASK_MINUTES) / MINUTES_IN_HOUR) * HOUR_PX,
-];
+/** The events with their place on the clock of the location, in order of time. */
+export const itemsOf = (
+  events: readonly CalendarEvent[],
+  timeZone: string,
+  time: number,
+): CalendarItem[] => {
+  const now = toZoned(new Date(time).toISOString(), timeZone);
+  return events.map((event) => toItem(event, timeZone, now, time)).sort(byTime);
+};
 
-/** Appointments and tasks as one list, by time. */
-export const eventsOf = (appointments: Appointment[], tasks: Task[]): CalendarEvent[] =>
-  [
-    ...appointments.map((appointment): CalendarEvent => ({
-      id: appointment.id,
-      kind: appointment.type === 'test_drive' ? 'test_drive' : 'appointment',
-      title: appointment.customer,
-      starts_at: appointment.starts_at.slice(0, 16),
-      minutes: appointment.duration_minutes,
-      isDone: appointment.state === 'left',
-      appointment,
-    })),
-    ...tasks.map((task): CalendarEvent => ({
-      id: task.id,
-      kind: 'task',
-      title: task.title,
-      starts_at: task.due_at.slice(0, 16),
-      minutes: TASK_MINUTES,
-      isDone: task.done_at !== null,
-      task,
-    })),
-  ].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+export const buildDays = (
+  days: readonly string[],
+  items: readonly CalendarItem[],
+  { closedWeekdays, holidays }: CalendarSettings,
+  today: string,
+): CalendarDay[] =>
+  days.map((day) => {
+    const ofDay = items.filter((item) => item.day === day);
+    const holiday = holidays.find(({ date }) => date === day)?.name;
+    return {
+      day,
+      isToday: day === today,
+      isClosed: holiday !== undefined || closedWeekdays.includes(weekdayIndex(day)),
+      holiday,
+      allDay: ofDay.filter(({ allDay }) => allDay),
+      timed: ofDay.filter(({ allDay }) => !allDay),
+    };
+  });
 
-/** Events of one day side by side where they overlap, as Google-style columns. */
-export const placeDay = (events: CalendarEvent[]): PlacedEvent[] => {
-  const placed: PlacedEvent[] = [];
-  let group: PlacedEvent[] = [];
-  let groupIndex = 0;
-  let groupEnd = 0;
-  const close = () => {
-    const columns = Math.max(...group.map(({ column }) => column)) + 1;
-    for (const item of group) item.columns = columns;
-    group = [];
-    groupIndex += 1;
+/** 8 AM to 9 PM, and more when an event or the time now would fall outside the grid. */
+export const hoursOf = (days: readonly CalendarDay[], nowMinutes: number): HourRange => {
+  const timed = days.flatMap((day) => day.timed);
+  const now = days.some(({ isToday }) => isToday) ? [nowMinutes] : [];
+  const starts = [...timed.map(({ start }) => start), ...now];
+  const ends = [...timed.map(({ end }) => end), ...now.map((minutes) => minutes + 1)];
+  return {
+    from: Math.min(GRID_HOURS.from, ...starts.map((at) => Math.floor(at / MINUTES_IN_HOUR))),
+    to: Math.max(GRID_HOURS.to, ...ends.map((at) => Math.ceil(at / MINUTES_IN_HOUR))),
   };
-  for (const event of events) {
-    const start = minutesOf(event.starts_at);
-    const end = endOf(event);
-    if (group.length > 0 && start >= groupEnd) close();
-    const busy = new Set(
-      group.filter((item) => endOf(item.event) > start).map(({ column }) => column),
-    );
-    let column = 0;
-    while (busy.has(column)) column += 1;
-    const item = { event, column, columns: 1, group: groupIndex };
-    group.push(item);
-    placed.push(item);
-    groupEnd = Math.max(groupEnd, end);
-  }
-  if (group.length > 0) close();
-  return placed;
 };

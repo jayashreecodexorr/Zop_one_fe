@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { Modal } from '@/shared/components/ui/modal';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { FieldsSkeleton } from '@/shared/components/ui/skeletons';
 import { COMMON_TEXT } from '@/shared/constants/text.constants';
 import { formatLongDateTime } from '@/shared/utils/format-date';
 import { useGetApiRequestQuery } from '../partner-api.api';
@@ -37,7 +37,9 @@ export function RequestDrawer({ request: data, onClose }: RequestDrawerProps) {
           <IconButton icon={X} label={COMMON_TEXT.CLOSE} onClick={onClose} />
         </header>
         {!data ? (
-          <Skeleton className="m-5 h-96" />
+          <div className="p-5">
+            <FieldsSkeleton rows={10} />
+          </div>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 text-xs">
             <p className="text-muted">

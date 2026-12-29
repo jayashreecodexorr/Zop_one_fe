@@ -6,6 +6,13 @@ import type { InventorySummary, SummaryItem, Vehicle } from './inventory.types';
 export const vehicleName = ({ year, make, model, trim }: Vehicle): string =>
   [year, make, model, trim].filter(Boolean).join(' ');
 
+/** The cover photo; undefined when the vehicle has none. */
+export const coverOf = ({ photo_count: count, image_url: url, photos }: Vehicle) =>
+  count === 0 ? undefined : url || photos?.[0];
+
+export const photoCountOf = (vehicle: Vehicle): number =>
+  vehicle.photo_count ?? (vehicle.photos?.length || (vehicle.image_url ? 1 : 0));
+
 /** Green below 60 days, orange to 89, red from 90. */
 export const daysTone = (days: number): Tone => {
   if (days >= OLD_DAYS) return 'danger';

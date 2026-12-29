@@ -24,6 +24,7 @@ export type {
   VerifyResetCodeDto,
   ViewSessionDto,
 } from './auth.types';
+export { DEMO_ACCOUNTS, DEMO_PASSWORD } from './demo-accounts.constants';
 export { AcceptInvitePage } from './components/accept-invite-page';
 export { ChangePasswordForm } from './components/change-password-form';
 export { ForgotPasswordPage } from './components/forgot-password-page';

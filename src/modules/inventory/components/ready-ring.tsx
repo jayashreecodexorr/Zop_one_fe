@@ -7,8 +7,9 @@ const STROKE = 3.5;
 const RADIUS = (SIZE - STROKE) / 2;
 const LENGTH = 2 * Math.PI * RADIUS;
 
-/** Green when ready, orange while something is missing. */
+/** Green when ready, orange while something is missing; a dash when it is not known. */
 export function ReadyRing({ value }: ReadyRingProps) {
+  if (value === undefined) return <span className="text-muted">{INVENTORY_TEXT.NONE}</span>;
   const isFull = value >= READY_FULL;
   return (
     <span

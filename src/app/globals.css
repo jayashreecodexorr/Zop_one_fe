@@ -101,6 +101,31 @@
   --color-info: #3d3d3d;
   --color-info-soft: #efefef;
 
+  /* Full background of a warning toast; success and error use the two colours above */
+  --color-toast-warning: #b45309;
+
+  /* ---------- Calendar: soft background, left edge and text of each type ---------- */
+  --color-visit: #1a73e8;
+  --color-visit-soft: #e8f0fe;
+  --color-visit-ink: #174ea6;
+  --color-meeting: #8430ce;
+  --color-meeting-soft: #f3e8fd;
+  --color-meeting-ink: #5b1d99;
+  --color-drive: #188038;
+  --color-drive-soft: #e6f4ea;
+  --color-drive-ink: #0d652d;
+  --color-task: #f9ab00;
+  --color-task-soft: #fef7e0;
+  --color-task-ink: #7a5300;
+  /* The line at the time now, and the days the location is closed */
+  --color-now: #ea4335;
+  --background-image-closed: repeating-linear-gradient(
+    135deg,
+    #f7f7f7 0 6px,
+    #efefef 6px 7px,
+    #f7f7f7 7px 12px
+  );
+
   /* Greys of hover states, empty bars and skeletons */
   --color-slate-50: #f4f4f4;
   --color-slate-100: #eeeeee;
@@ -118,6 +143,8 @@
   --radius-md: 8px;
   --radius-lg: 10px;
   --radius-xl: 12px;
+  /* Events of the calendar */
+  --radius-event: 5px;
   /* Cards and side panels */
   --radius-card: 16px;
   --shadow-card: none;
@@ -132,6 +159,21 @@
   --spacing-specs: 290px;
   /* Height of a page below the header */
   --spacing-fitted: calc(100dvh - 54px);
+
+  /* Three dots that jump one after the other (TypingDots) */
+  --animate-typing-dot: typing-dot 1s ease-in-out infinite;
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
 
   /* The loading line above the header: fast at first, then slower, never quite full */
   --animate-route-progress: route-progress 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
@@ -163,6 +205,35 @@
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * Toasts: the full background shows the kind, and the line at the bottom shrinks until the toast
+ * closes. Its time comes from TOAST_MS. Pointing at the toasts stops both the line and the timer.
+ */
+.app-toast[data-sonner-toast][data-styled='true'] {
+  border: none;
+  color: white;
+  background: linear-gradient(rgb(255 255 255 / 0.65) 0 0) bottom left / 100% 4px no-repeat
+    var(--color-ink);
+  animation: toast-line linear forwards;
+}
+.app-toast[data-sonner-toast][data-type='success'] {
+  background-color: var(--color-success);
+}
+.app-toast[data-sonner-toast][data-type='error'] {
+  background-color: var(--color-danger);
+}
+.app-toast[data-sonner-toast][data-type='warning'] {
+  background-color: var(--color-toast-warning);
+}
+.app-toast[data-sonner-toast][data-expanded='true'] {
+  animation-play-state: paused;
+}
+@keyframes toast-line {
+  to {
+    background-size: 0 4px;
   }
 }
 

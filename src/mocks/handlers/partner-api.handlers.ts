@@ -87,10 +87,7 @@ export const partnerApiHandlers = [
       is_enabled: isEnabled,
       status: isEnabled ? 'connected' : 'not_connected',
     });
-    return success(
-      { is_enabled: isEnabled },
-      isEnabled ? 'ZOP DMS turned on' : 'ZOP DMS turned off',
-    );
+    return success({ is_enabled: isEnabled }, isEnabled ? 'DMS turned on' : 'DMS turned off');
   }),
   http.get<never>(apiUrl(`${BASE}/keys`), () => success(sortedKeys())),
   http.post<never, CreateApiKeyDto>(apiUrl(GENERATE_KEY), async ({ request }) => {

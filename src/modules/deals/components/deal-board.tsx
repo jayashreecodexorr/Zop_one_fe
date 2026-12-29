@@ -1,4 +1,4 @@
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TileSkeleton } from '@/shared/components/ui/skeletons';
 import { cn } from '@/shared/utils/cn';
 import { DEAL_STAGE_ORDER, DEAL_STAGES, DEALS_TEXT } from '../deals.constants';
 import type { DealBoardProps } from '../deals.types';
@@ -31,7 +31,7 @@ export function DealBoard({ list, focus }: DealBoardProps) {
             <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
               {!list &&
                 Array.from({ length: LOADING_CARDS }, (_, index) => (
-                  <Skeleton key={index} className="h-32 shrink-0 rounded-lg" />
+                  <TileSkeleton key={index} className="h-32" />
                 ))}
               {list && items.length === 0 && (
                 <p className="text-muted py-6 text-center text-xs">{DEALS_TEXT.EMPTY_COLUMN}</p>

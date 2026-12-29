@@ -31,6 +31,9 @@ const INQUIRIES: Readonly<Record<MockLead['source'], string>> = {
   walk_in: 'Came in to look at the vehicle; wants a call back with numbers.',
   phone_up: 'Called about trade-in value for a 2019 Corolla.',
   referral: 'Referred by a friend who bought here last month.',
+  autotrader: 'Saw this vehicle on AutoTrader. Is the price firm?',
+  cargurus: 'Found this on CarGurus. Can I see it this weekend?',
+  other: 'Would like more details about this vehicle.',
 };
 
 /** Hours before now. */

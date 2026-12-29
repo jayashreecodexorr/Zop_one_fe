@@ -1,5 +1,5 @@
 import type { ImportPreview } from '@/modules/imports';
-import type { Permission } from '@/modules/auth';
+import type { CurrentUser, Permission } from '@/modules/auth';
 import type { ConversationSummary } from '@/modules/conversations';
 import type {
   CreateLeadDto,
@@ -17,6 +17,8 @@ import type { Task } from '@/modules/tasks';
 import type { OpportunityStage } from '@/modules/opportunities';
 import type { Channel } from '@/shared/types/common.types';
 import type { UserSummary } from '@/shared/types/user.types';
+
+export type MockTenant = NonNullable<CurrentUser['tenant']>;
 
 /** What a new mock lead is built from; the deal details and location are saved apart. */
 export type NewLeadDto = Omit<CreateLeadDto, 'store_id' | 'profile' | 'trade_in' | 'bdc_agent_id'> &

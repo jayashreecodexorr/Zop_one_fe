@@ -11,7 +11,7 @@ import type {
 
 export const INTEGRATIONS: Readonly<Record<IntegrationKey, IntegrationInfo>> = {
   partner_api: {
-    name: 'ZOP DMS',
+    name: 'DMS',
     description: 'ZOP sends leads, vehicles and deal updates through the Partner API.',
     needs: 'An API key, made on its page.',
   },

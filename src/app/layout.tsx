@@ -10,6 +10,11 @@ import { APP_NAME } from '@/shared/constants/text.constants';
 import type { ChildrenProps } from '@/shared/types/common.types';
 import './globals.css';
 
+/** How long a toast stays; the line at its bottom runs for the same time. */
+const TOAST_MS = 4000;
+/** Toasts must not cover the bell and the profile. */
+const BELOW_HEADER = 'calc(var(--spacing-header) + 8px)';
+
 /** The font of the whole app; to change it, load another one here under the same variable. */
 const appFont = Inter_Tight({ subsets: ['latin'], variable: '--font-app' });
 
@@ -29,12 +34,12 @@ export default function RootLayout({ children }: ChildrenProps) {
         </StoreProvider>
         <Toaster
           position="top-right"
+          duration={TOAST_MS}
+          offset={{ top: BELOW_HEADER }}
+          mobileOffset={{ top: BELOW_HEADER }}
           toastOptions={{
-            style: { fontFamily: 'inherit' },
-            classNames: {
-              success: '[&_[data-icon]]:text-success',
-              error: '[&_[data-icon]]:text-danger',
-            },
+            className: 'app-toast',
+            style: { fontFamily: 'inherit', animationDuration: `${TOAST_MS}ms` },
           }}
         />
       </body>

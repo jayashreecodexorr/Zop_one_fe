@@ -1,8 +1,8 @@
 import type { SelectOption } from '@/shared/types/common.types';
 import type { FormRules, Rule } from '@/shared/types/form.types';
 import { email, phone, required } from '@/shared/utils/validation';
-import { amountOf } from '../../lead-profile.constants';
-import type { ProfileAmountField } from '../../lead-profile.types';
+import { amountOf, DEFAULT_FREQUENCY } from '../../lead-profile.constants';
+import type { PaymentFrequency, ProfileAmountField } from '../../lead-profile.types';
 import type { JourneyStage } from '../../leads.types';
 import type { CreateLeadValues } from './lead-create.types';
 
@@ -36,12 +36,12 @@ export const CREATE_LEAD_TEXT = {
   BUDGET: 'Budget and trade-in',
   BUDGET_FROM: 'Budget from',
   BUDGET_TO: 'Budget to',
-  PAYMENT_GOAL: 'Monthly payment goal',
+  PAYMENT_GOAL: 'Payment goal',
   DOWN_PAYMENT: 'Down payment',
   CURRENCY: '$',
   TIMEFRAME: 'Timeframe',
   NOT_KNOWN: 'Not known',
-  AMOUNT: 'Enter an amount of 0 or more.',
+  AMOUNT: 'Enter an amount from 0 to 10,000,000.',
   BUDGET_ORDER: 'Budget to must not be less than budget from.',
   HAS_TRADE: 'Has trade-in',
   YES: 'Yes',
@@ -85,6 +85,12 @@ export const AMOUNT_FIELDS: readonly ProfileAmountField[] = [
   { key: 'max_down_payment', label: CREATE_LEAD_TEXT.DOWN_PAYMENT },
 ];
 
+export const GOAL_LABELS: Readonly<Record<PaymentFrequency, string>> = {
+  weekly: 'Weekly payment goal',
+  bi_weekly: 'Bi-weekly payment goal',
+  monthly: 'Monthly payment goal',
+};
+
 /** The pipeline of the delivery plan; every new lead can start at any stage. */
 export const STAGE_OPTIONS: readonly SelectOption<JourneyStage>[] = [
   { value: 'created', label: 'New' },
@@ -112,17 +118,21 @@ export const EMPTY_LEAD: CreateLeadValues = {
   payment_goal: '',
   max_down_payment: '',
   timeframe: '',
+  payment_frequency: DEFAULT_FREQUENCY,
   tradeVehicle: '',
   tradeValue: '',
   tradePayoff: '',
   note: '',
 };
 
-/** An optional amount: empty, or a number of 0 or more. */
+/** The backend refuses more, to stop typing mistakes. */
+const AMOUNT_MAX = 10_000_000;
+
+/** An optional amount: empty, or a number from 0 to the limit. */
 const amount: Rule = (value) => {
   if (!value.trim()) return undefined;
   const number = amountOf(value);
-  return number === null || number < 0 ? CREATE_LEAD_TEXT.AMOUNT : undefined;
+  return number === null || number < 0 || number > AMOUNT_MAX ? CREATE_LEAD_TEXT.AMOUNT : undefined;
 };
 
 /** A phone or an email is enough; each one is checked only when it is filled in. */

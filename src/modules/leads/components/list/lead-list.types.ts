@@ -38,3 +38,8 @@ export interface LeadPaginationProps {
   list: PageInfo;
   isFetching: boolean;
 }
+
+/** Skeleton of the lead list: cards on a phone or in grid view, else table rows. */
+export interface LeadListSkeletonProps {
+  isGrid: boolean;
+}

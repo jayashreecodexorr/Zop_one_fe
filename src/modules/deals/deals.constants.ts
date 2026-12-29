@@ -19,7 +19,7 @@ export const DEALS_TEXT = {
   THIS_WEEK: 'Deliveries this week',
   LAST_SYNC: 'Last ZOP sync',
   REFRESH: 'Refresh',
-  SYNCED: 'Deals are up to date with ZOP DMS',
+  SYNCED: 'Deals are up to date with the DMS',
   ZOP: 'ZOP',
   DEPOSIT_PENDING: 'Deposit pending',
   PAID: 'Paid',

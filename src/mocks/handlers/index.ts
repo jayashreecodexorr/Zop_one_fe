@@ -1,7 +1,9 @@
 import { delay, http } from 'msw';
+import { ENV } from '@/shared/constants/env.constants';
 import { apiUrl } from '../mock-utils';
 import { appointmentsHandlers } from './appointments.handlers';
 import { bdcQueueHandlers } from './bdc-queue.handlers';
+import { calendarHandlers } from './calendar.handlers';
 import { callsHandlers } from './calls.handlers';
 import { conversationsHandlers } from './conversations.handlers';
 import { appraisalsHandlers } from './appraisals.handlers';
@@ -21,6 +23,8 @@ import { partnerApiHandlers } from './partner-api.handlers';
 import { websiteFormsHandlers } from './website-forms.handlers';
 import { opportunitiesHandlers } from './opportunities.handlers';
 import { searchHandlers } from './search.handlers';
+import { staticAdminHandlers } from './static-admin.handlers';
+import { staticAuthHandlers } from './static-auth.handlers';
 import { tasksHandlers } from './tasks.handlers';
 import { teamChatChannelsHandlers } from './team-chat-channels.handlers';
 import { teamChatHandlers } from './team-chat.handlers';
@@ -35,10 +39,14 @@ const latency = http.all(apiUrl('/*'), async () => {
   await delay(MOCK_DELAY_MS);
 });
 
-/** The live handlers come first: connected modules go to the real backend, without the wait. */
+/**
+ * With a backend, the live handlers come first: connected modules go to it, without the wait. On the
+ * static demo nothing leaves the browser.
+ */
 export const handlers = [
-  ...liveHandlers,
-  latency,
+  ...(ENV.IS_STATIC
+    ? [latency, ...staticAuthHandlers, ...staticAdminHandlers]
+    : [...liveHandlers, latency]),
   ...homeHandlers,
   ...inventoryHandlers,
   ...partnerApiHandlers,
@@ -55,6 +63,7 @@ export const handlers = [
   ...opportunitiesHandlers,
   ...dealsHandlers,
   ...appointmentsHandlers,
+  ...calendarHandlers,
   ...tasksHandlers,
   ...bdcQueueHandlers,
   ...callsHandlers,

@@ -16,6 +16,8 @@ export const TASKS_TEXT = {
   MARK_DONE: 'Mark as done',
   DONE_TITLE: 'Action done, next step?',
   DONE: 'Done:',
+  ALL_DONE: 'Done',
+  NO_RATE: '—',
   HINT: 'What is the next step with this customer?',
   NOTHING_NEXT: 'Nothing planned for now',
   SAVE: 'Save',

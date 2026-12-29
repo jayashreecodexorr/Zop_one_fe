@@ -1,7 +1,7 @@
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { cn } from '@/shared/utils/cn';
@@ -15,7 +15,7 @@ const CELL = 'px-1.5 py-2';
 /** The board as rows: the same cards, one per line. */
 export function OpportunityTable({ board }: OpportunityTableProps) {
   const router = useAppRouter();
-  if (!board) return <Skeleton className="h-64" />;
+  if (!board) return <TableSkeleton headers={LIST_HEADERS} hasAvatar />;
   if (board.items.length === 0) {
     return <EmptyState icon={SearchX} title={OPPORTUNITY_TEXT.NO_RESULTS} />;
   }

@@ -4,7 +4,7 @@ import { Check, Lock, Minus, Pencil, Plus } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { useGetRolesQuery } from '../settings.api';
 import { PERMISSION_ROWS, SETTINGS_TEXT } from '../settings.constants';
 import { isGranted } from '../settings.utils';
@@ -98,7 +98,7 @@ export function RolesSection({ tabs }: TeamTabProps) {
           </table>
         </div>
       ) : (
-        <Skeleton className="m-2 h-96" />
+        <RowsSkeleton rows={10} />
       )}
       {editing !== undefined && <RoleDialog role={editing} onClose={() => setEditing(undefined)} />}
     </TeamBox>

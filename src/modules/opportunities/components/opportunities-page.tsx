@@ -3,6 +3,7 @@
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { useCallback, useState } from 'react';
 import { useCan } from '@/modules/auth';
+import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { useGetOpportunitiesQuery } from '../opportunities.api';
@@ -29,7 +30,7 @@ export function OpportunitiesPage({ tab: chosen }: OpportunitiesPageProps) {
   const [dialog, setDialog] = useState<LeadDialogTarget | null>(null);
   const view: OpportunityView = tab === 'all' && canViewAll ? 'all' : 'mine';
   const args = { view, ...filters };
-  const { data: board } = useGetOpportunitiesQuery(args);
+  const { data, currentData: board, error, refetch } = useGetOpportunitiesQuery(args);
   const changeFilters = useCallback((next: OpportunityFilters) => setFilters(next), []);
 
   return (
@@ -37,7 +38,7 @@ export function OpportunitiesPage({ tab: chosen }: OpportunitiesPageProps) {
       <Tabs
         label={OPPORTUNITY_TEXT.TABS}
         items={OPPORTUNITY_TABS.filter(({ value }) => value !== 'all' || canViewAll).map(
-          ({ value, label }) => ({ value, label, count: board?.tabs[value] ?? undefined }),
+          ({ value, label }) => ({ value, label, count: data?.tabs[value] ?? undefined }),
         )}
         value={tab}
         onChange={(value) => {
@@ -56,11 +57,11 @@ export function OpportunitiesPage({ tab: chosen }: OpportunitiesPageProps) {
             mode={mode}
             onModeChange={setMode}
           />
-          {mode === 'board' ? (
+          {error && !board && <ErrorState message={error.message} onRetry={() => void refetch()} />}
+          {(board ?? !error) && mode === 'board' && (
             <OpportunityBoard board={board} args={args} onOpenDialog={setDialog} />
-          ) : (
-            <OpportunityTable board={board} />
           )}
+          {(board ?? !error) && mode !== 'board' && <OpportunityTable board={board} />}
         </>
       )}
       {dialog && <LeadActionDialog target={dialog} onClose={() => setDialog(null)} />}

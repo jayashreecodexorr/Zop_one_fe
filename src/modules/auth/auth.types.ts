@@ -7,6 +7,13 @@ export interface LoginDto {
   password: string;
 }
 
+/** A login of the static demo. */
+export interface DemoAccount extends Pick<LoginDto, 'email'> {
+  key: string;
+  name: string;
+  role: string;
+}
+
 export interface ForgotPasswordDto {
   email: string;
 }

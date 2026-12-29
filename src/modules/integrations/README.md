@@ -4,7 +4,7 @@ Routes: `/integrations` shows a card per provider with tabs All, Lead sources (M
 `/integrations/<provider>` (for example `/integrations/meta-lead-ads`) shows one provider, full width. Needs
 `integrations.manage`.
 
-- DMS and partners tab: the Partner API with its own tabs API keys, API list and Activity log; ZOP DMS has no card or
+- DMS and partners tab: the Partner API with its own tabs API keys, API list and Activity log; the DMS has no card or
   page. See `partner-api/README.md`.
 - Every integration keeps its Activity log on its own page (website forms: Websites | Activity log), with the shared
   request table and drawer of `partner-api/components`.

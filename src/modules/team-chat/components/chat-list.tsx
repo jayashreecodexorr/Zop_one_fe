@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { SearchInput } from '@/shared/components/ui/search-input';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { cn } from '@/shared/utils/cn';
 import { useGetChatPeopleQuery, useOpenDirectChatMutation } from '../team-chat.api';
 import { CHAT_TEXT } from '../team-chat.constants';
@@ -87,7 +87,7 @@ export function ChatList({ channels, activeId, onPick }: ChatListProps) {
         onChange={({ target }) => setSearch(target.value)}
         className="h-8 w-full text-compact"
       />
-      {!shown && <Skeleton className="h-40" />}
+      {!shown && <RowsSkeleton rows={7} hasAvatar />}
       {shown?.length === 0 && <p className="text-muted px-2 text-xs">{CHAT_TEXT.NO_CHATS}</p>}
       {shown && section('channel', CHAT_TEXT.CHANNELS, CHAT_TEXT.NEW_CHANNEL)}
       {shown && section('direct', CHAT_TEXT.DIRECT, CHAT_TEXT.NEW_DIRECT)}

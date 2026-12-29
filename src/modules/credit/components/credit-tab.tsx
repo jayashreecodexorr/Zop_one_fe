@@ -1,10 +1,10 @@
 'use client';
 
-import { FileSpreadsheet, FileText, PencilLine } from 'lucide-react';
+import { FileSpreadsheet, FileText, LockKeyhole, PencilLine } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SplitSkeleton } from '@/shared/components/ui/skeletons';
 import { notify } from '@/shared/utils/notify';
 import { useGetCreditApplicationQuery, useStartCreditApplicationMutation } from '../credit.api';
 import { CREDIT_TEXT } from '../credit.constants';
@@ -35,7 +35,10 @@ export function CreditTab({ leadId }: CreditTabProps) {
   const [dialog, setDialog] = useState<CreditApplicant | 'new'>();
 
   if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
-  if (isLoading) return <Skeleton className="min-h-96 flex-1" />;
+  if (isLoading)
+    return (
+      <SplitSkeleton className="lg:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_480px]" />
+    );
   if (!application) {
     return (
       <div className={`${PANEL} flex flex-1 items-center justify-center`}>
@@ -61,6 +64,7 @@ export function CreditTab({ leadId }: CreditTabProps) {
   }
 
   const primary = application.applicants.find(({ role }) => role === 'primary');
+  const { can_see_details: canSee } = application;
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_480px]">
       <section className={`${PANEL} ${TIGHT}`}>
@@ -72,14 +76,21 @@ export function CreditTab({ leadId }: CreditTabProps) {
             {CREDIT_TEXT.UPDATED} {dayOrDash(application.updated_at)} {CREDIT_TEXT.BY}{' '}
             {application.updated_by}
           </p>
-          {primary && (
+          {primary && canSee && (
             <Button variant="dark" size="sm" onClick={() => setDialog(primary)}>
               <PencilLine size={14} />
               {CREDIT_TEXT.EDIT}
             </Button>
           )}
         </header>
-        {application.applicants.map((applicant) => (
+        {!canSee && (
+          <EmptyState
+            icon={LockKeyhole}
+            title={CREDIT_TEXT.FINANCE_ONLY}
+            hint={CREDIT_TEXT.FINANCE_ONLY_HINT}
+          />
+        )}
+        {(canSee ? application.applicants : []).map((applicant) => (
           <ApplicantSection
             key={applicant.id}
             application={application}
@@ -92,8 +103,8 @@ export function CreditTab({ leadId }: CreditTabProps) {
       <aside className={`bg-panel ${PANEL} ${COMPACT}`}>
         <CreditStatusCard application={application} />
         <DownPaymentCard application={application} />
-        <DocumentsCard application={application} />
-        <FinanceNotesCard application={application} />
+        {canSee && <DocumentsCard application={application} />}
+        {canSee && <FinanceNotesCard application={application} />}
       </aside>
       {dialog && (
         <ApplicantDialog

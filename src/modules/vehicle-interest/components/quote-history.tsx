@@ -3,12 +3,8 @@ import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/badge';
 import { quotePath } from '@/shared/constants/routes.constants';
 import { dayOrDash } from '@/shared/utils/display-value';
-import {
-  FREQUENCY_SHORT,
-  REVISED,
-  VEHICLE_INTEREST_TEXT,
-  WORKSHEET_STATUSES,
-} from '../vehicle-interest.constants';
+import { REVISED, VEHICLE_INTEREST_TEXT, WORKSHEET_STATUSES } from '../vehicle-interest.constants';
+import { paymentOf } from '../vehicle-interest.utils';
 import { PanelSection } from './panel-section';
 import type { InterestSectionProps } from './vehicle-interest-props.types';
 
@@ -39,10 +35,8 @@ export function QuoteHistory({ vehicle }: InterestSectionProps) {
                 </summary>
                 <div className="flex items-center justify-between gap-2 pb-1.5 pl-7">
                   <span className="text-muted min-w-0 truncate">
-                    ${worksheet.payment_amount.toFixed(2)}
-                    {VEHICLE_INTEREST_TEXT.PER}
-                    {FREQUENCY_SHORT[worksheet.payment_frequency]} · {VEHICLE_INTEREST_TEXT.BY}{' '}
-                    {worksheet.created_by}
+                    {paymentOf(worksheet) ?? VEHICLE_INTEREST_TEXT.NO_PAYMENT} ·{' '}
+                    {VEHICLE_INTEREST_TEXT.BY} {worksheet.created_by}
                   </span>
                   <Link
                     href={quotePath(vehicle.lead_id)}

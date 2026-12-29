@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TileSkeleton } from '@/shared/components/ui/skeletons';
 import { cn } from '@/shared/utils/cn';
 import { OPPORTUNITY_TEXT, STAGES } from '../opportunities.constants';
 import type { BoardColumnProps } from '../opportunities.types';
@@ -30,7 +30,7 @@ export function BoardColumn({ stage, count, items, isLoading, onOpenDialog }: Bo
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {isLoading &&
           Array.from({ length: LOADING_CARDS }, (_, index) => (
-            <Skeleton key={index} className="h-28 shrink-0 rounded-lg" />
+            <TileSkeleton key={index} className="h-28" />
           ))}
         {!isLoading && items.length === 0 && (
           <p className="text-muted py-6 text-center text-xs">{OPPORTUNITY_TEXT.EMPTY_COLUMN}</p>

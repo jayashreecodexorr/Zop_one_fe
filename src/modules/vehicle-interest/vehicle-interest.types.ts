@@ -13,8 +13,18 @@ export type InterestStatus =
   | 'purchased';
 export type InterestLevel = 'low' | 'medium' | 'high';
 export type TestDriveStatus = 'booked' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
-export type WorksheetStatus = 'draft' | 'presented' | 'accepted' | 'declined';
-type PaymentFrequency = 'monthly' | 'bi_weekly' | 'weekly';
+export type WorksheetStatus =
+  | 'draft'
+  | 'pending_approval'
+  | 'approved'
+  | 'presented'
+  | 'negotiating'
+  | 'accepted'
+  | 'declined'
+  | 'expired'
+  | 'superseded'
+  | 'converted';
+export type PaymentFrequency = 'monthly' | 'semi_monthly' | 'bi_weekly' | 'weekly';
 
 /** One visit; a drive without an appointment is allowed. */
 interface TestDrive {
@@ -36,7 +46,10 @@ interface TestDrive {
 /** One row of a worksheet, shown as sent; `total` is given, never summed from the rows. */
 interface WorksheetLine {
   label: string;
-  amount: number;
+  /** Null until a price is entered. */
+  amount: number | null;
+  /** False for a product the customer did not take; those are not listed. */
+  is_selected?: boolean;
 }
 
 /** One version of the deal worksheet; a change saves a new version. */
@@ -49,11 +62,12 @@ export interface Worksheet {
   status: WorksheetStatus;
   lines: WorksheetLine[];
   /** Amount financed after the lines. */
-  total: number;
-  payment_amount: number;
-  payment_frequency: PaymentFrequency;
-  apr_percent: number;
-  term_months: number;
+  total: number | null;
+  /** The payment of the chosen option; all four are null until one is chosen, or when paid in cash. */
+  payment_amount: number | null;
+  payment_frequency: PaymentFrequency | null;
+  apr_percent: number | null;
+  term_months: number | null;
   created_by: string;
   created_at: string;
 }
@@ -114,6 +128,7 @@ export interface UpdateInterestDto {
 
 /** Body of POST /vehicle-interests/:id/test-drives: a booked drive with the current user. */
 export interface TestDriveDto {
+  /** ISO date-time with its time zone. */
   scheduled_at: string;
 }
 

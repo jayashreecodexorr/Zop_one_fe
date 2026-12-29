@@ -9,7 +9,7 @@ import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { Pagination } from '@/shared/components/ui/pagination';
 import { SearchInput } from '@/shared/components/ui/search-input';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 import { notify } from '@/shared/utils/notify';
 import {
@@ -17,7 +17,7 @@ import {
   useResendPlatformInviteMutation,
   useSetPlatformUserStatusMutation,
 } from '../platform-users.api';
-import { PLATFORM_USERS_TEXT } from '../platform-users.constants';
+import { PLATFORM_USER_COLUMNS, PLATFORM_USERS_TEXT } from '../platform-users.constants';
 import type { PlatformUser, PlatformUserAction } from '../platform-users.types';
 import { PlatformUserTable } from './platform-user-table';
 
@@ -37,7 +37,7 @@ export function PlatformUsersPage() {
   const debouncedSearch = useDebounce(search.trim());
   const [setStatus] = useSetPlatformUserStatusMutation();
   const [resendInvite] = useResendPlatformInviteMutation();
-  const { data, error, isFetching, refetch } = useGetPlatformUsersQuery({
+  const { data, currentData, error, isFetching, refetch } = useGetPlatformUsersQuery({
     page,
     limit: DEFAULT_PAGE_SIZE,
     search: debouncedSearch || undefined,
@@ -63,10 +63,16 @@ export function PlatformUsersPage() {
 
   const content = () => {
     if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
-    if (!data) return <Skeleton className="min-h-96 flex-1" />;
+    if (!data || (!currentData && data.items.length === 0)) {
+      return <TableSkeleton headers={PLATFORM_USER_COLUMNS} hasAvatar />;
+    }
     return (
       <>
-        <PlatformUserTable users={data.items} onAction={handleAction} />
+        {currentData ? (
+          <PlatformUserTable users={currentData.items} onAction={handleAction} />
+        ) : (
+          <TableSkeleton headers={PLATFORM_USER_COLUMNS} rows={data.items.length} hasAvatar />
+        )}
         <Pagination
           list={data}
           unit={PLATFORM_USERS_TEXT.UNIT}

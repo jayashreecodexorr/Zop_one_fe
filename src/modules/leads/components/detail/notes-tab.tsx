@@ -4,7 +4,7 @@ import { useCan } from '@/modules/auth';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format-date';
 import { useGetLeadNotesQuery } from '../../lead-notes.api';
@@ -35,7 +35,7 @@ export function NotesTab({ lead }: LeadSectionProps) {
           </Button>
         )}
       </header>
-      {!notes && <Skeleton className="h-20" />}
+      {!notes && <RowsSkeleton rows={3} isBoxed />}
       {notes?.length === 0 && (
         <p className="text-muted py-6 text-center text-xs">{NOTES_TEXT.EMPTY}</p>
       )}

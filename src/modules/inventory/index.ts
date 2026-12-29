@@ -12,5 +12,5 @@ export type {
   VehicleLead,
   VehicleStatus,
 } from './inventory.types';
-export { vehicleName } from './inventory.utils';
+export { coverOf, photoCountOf, vehicleName } from './inventory.utils';
 export { filtersOf } from './inventory-filters.utils';

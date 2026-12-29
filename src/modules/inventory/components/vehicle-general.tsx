@@ -5,7 +5,13 @@ import { formatDay } from '@/shared/utils/format-date';
 import { INVENTORY_TEXT, VEHICLE_STATUSES } from '../inventory.constants';
 import type { FieldListProps, VehicleSectionProps } from '../inventory.types';
 
-export const yesNo = (value: boolean): string => (value ? INVENTORY_TEXT.YES : INVENTORY_TEXT.NO);
+/** Undefined when the DMS did not send it. */
+export const yesNo = (value: boolean | undefined): string | undefined => {
+  if (value === undefined) return undefined;
+  return value ? INVENTORY_TEXT.YES : INVENTORY_TEXT.NO;
+};
+
+const textOf = (value: number | null | undefined): string | undefined => value?.toString();
 
 /** Label on the left, value on the right, as in the ZOP form; read only. */
 export function FieldList({ rows }: FieldListProps) {
@@ -29,39 +35,42 @@ export function VehicleGeneral({ vehicle }: VehicleSectionProps) {
     { label: INVENTORY_TEXT.STOCK, value: vehicle.stock_number },
     { label: INVENTORY_TEXT.STATUS, value: VEHICLE_STATUSES[vehicle.availability].label },
     { label: INVENTORY_TEXT.SUB_STATUS, value: vehicle.sub_status },
-    { label: INVENTORY_TEXT.VEHICLE_TYPE, value: spec.vehicle_type },
+    { label: INVENTORY_TEXT.VEHICLE_TYPE, value: spec?.vehicle_type },
     { label: INVENTORY_TEXT.YEAR, value: String(vehicle.year) },
     { label: INVENTORY_TEXT.MAKE, value: vehicle.make },
     { label: INVENTORY_TEXT.MODEL, value: vehicle.model },
     { label: INVENTORY_TEXT.TRIM, value: vehicle.trim },
     { label: INVENTORY_TEXT.EXTERIOR, value: vehicle.exterior_colour },
-    { label: INVENTORY_TEXT.INTERIOR, value: spec.interior },
+    { label: INVENTORY_TEXT.INTERIOR, value: spec?.interior ?? vehicle.interior_colour },
   ];
   const right = [
     { label: INVENTORY_TEXT.STOCK_DATE, value: formatDay(`${vehicle.stocked_at}T12:00`) },
-    { label: INVENTORY_TEXT.BODY, value: spec.body },
-    { label: INVENTORY_TEXT.DOORS, value: String(spec.doors) },
-    { label: INVENTORY_TEXT.DISPLACEMENT, value: `${spec.displacement} ${INVENTORY_TEXT.LITRES}` },
-    { label: INVENTORY_TEXT.CYLINDERS, value: String(spec.cylinders) },
-    { label: INVENTORY_TEXT.ENGINE, value: spec.engine },
-    { label: INVENTORY_TEXT.TRANSMISSION, value: spec.transmission },
-    { label: INVENTORY_TEXT.DRIVETRAIN, value: spec.drivetrain },
-    { label: INVENTORY_TEXT.PASSENGERS, value: String(spec.passengers) },
-    { label: INVENTORY_TEXT.FUEL, value: spec.fuel },
+    { label: INVENTORY_TEXT.BODY, value: spec?.body ?? vehicle.body_style },
+    { label: INVENTORY_TEXT.DOORS, value: textOf(spec?.doors) },
+    {
+      label: INVENTORY_TEXT.DISPLACEMENT,
+      value: spec?.displacement ? `${spec.displacement} ${INVENTORY_TEXT.LITRES}` : undefined,
+    },
+    { label: INVENTORY_TEXT.CYLINDERS, value: textOf(spec?.cylinders) },
+    { label: INVENTORY_TEXT.ENGINE, value: spec?.engine },
+    { label: INVENTORY_TEXT.TRANSMISSION, value: spec?.transmission ?? vehicle.transmission },
+    { label: INVENTORY_TEXT.DRIVETRAIN, value: spec?.drivetrain ?? vehicle.drivetrain },
+    { label: INVENTORY_TEXT.PASSENGERS, value: textOf(spec?.passengers ?? vehicle.seats) },
+    { label: INVENTORY_TEXT.FUEL, value: spec?.fuel ?? vehicle.fuel_type },
     {
       label: INVENTORY_TEXT.ODOMETER,
       value: `${formatNumber(vehicle.odometer_km)} ${INVENTORY_TEXT.KM}`,
     },
-    { label: INVENTORY_TEXT.LOCATION, value: spec.location },
+    { label: INVENTORY_TEXT.LOCATION, value: spec?.location },
   ];
   const money = [
     {
       label: INVENTORY_TEXT.SPECIAL_PRICE,
-      value: pricing.special_price === null ? '' : formatCurrency(pricing.special_price),
+      value: pricing?.special_price ? formatCurrency(pricing.special_price) : undefined,
     },
-    { label: INVENTORY_TEXT.HIDE_PRICE, value: yesNo(pricing.is_price_hidden) },
-    { label: INVENTORY_TEXT.FINANCING, value: yesNo(pricing.has_financing) },
-    { label: INVENTORY_TEXT.FINANCING_SPECIAL, value: yesNo(pricing.has_financing_special) },
+    { label: INVENTORY_TEXT.HIDE_PRICE, value: yesNo(pricing?.is_price_hidden) },
+    { label: INVENTORY_TEXT.FINANCING, value: yesNo(pricing?.has_financing) },
+    { label: INVENTORY_TEXT.FINANCING_SPECIAL, value: yesNo(pricing?.has_financing_special) },
   ];
 
   return (

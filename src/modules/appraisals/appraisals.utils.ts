@@ -1,11 +1,17 @@
-import { numberOf, textOf } from '@/shared/utils/display-value';
+import { numberOf, textOf, textOrDash } from '@/shared/utils/display-value';
+import { APPRAISAL_TEXT, CONDITION_OPTIONS } from './appraisals.constants';
 import { formatNumber } from '@/shared/utils/format-currency';
 import type { Appraisal, AppraisalFields } from './appraisals.types';
 import type { AppraisalForm } from './components/appraisal-props.types';
 
-/** 2019 Toyota Corolla LE. */
+/** 2019 Toyota Corolla LE; a trade-in opened with the lead has no details yet. */
 export const vehicleName = (appraisal: Appraisal): string =>
-  [appraisal.year, appraisal.make, appraisal.model, appraisal.trim].filter(Boolean).join(' ');
+  [appraisal.year, appraisal.make, appraisal.model, appraisal.trim].filter(Boolean).join(' ') ||
+  APPRAISAL_TEXT.NO_VEHICLE;
+
+/** The label of a condition code, or the text as it was written. */
+export const conditionText = (value: string | null): string =>
+  CONDITION_OPTIONS.find((option) => option.value === value)?.label ?? textOrDash(value);
 
 export const kmOrDash = (km: number | null): string =>
   km === null ? '—' : `${formatNumber(km)} km`;

@@ -16,6 +16,8 @@ export interface AppraisalDialogProps {
 }
 
 export interface OfferDialogProps extends AppraisalSectionProps {
+  /** The answer to start with. */
+  response: OfferResponse;
   onClose: () => void;
 }
 

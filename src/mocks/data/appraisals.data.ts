@@ -24,7 +24,8 @@ export const withAppraisalTotals = (appraisal: Appraisal): Appraisal => {
 
 /** A new appraisal of a lead, before anything is filled in. */
 export const blankAppraisal = (leadId: string, reference: string): Appraisal => ({
-  id: crypto.randomUUID(),
+  // Not a bare UUID: those ids go to the real backend
+  id: `appraisal-${crypto.randomUUID()}`,
   reference,
   lead_id: leadId,
   status_code: 'new_request',

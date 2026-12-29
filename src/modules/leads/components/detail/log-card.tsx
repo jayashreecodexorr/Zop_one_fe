@@ -3,14 +3,16 @@ import {
   ChartSpline,
   ChevronRight,
   History,
+  ListChecks,
   SquarePen,
   UserRound,
 } from 'lucide-react';
 import { Card } from '@/shared/components/ui/card';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format-date';
-import { JOURNEY_STEPS, LEAD_STATUSES } from '../../leads.constants';
-import type { LeadLogEntry } from '../../leads.types';
+import { useLeadStatuses } from '../../hooks/use-lead-statuses';
+import { JOURNEY_STEPS } from '../../leads.constants';
+import type { LeadLogEntry, LeadStatus } from '../../leads.types';
 import { DETAIL_TEXT } from './lead-detail.constants';
 import { LEAD_EVENTS } from './lead-flow.constants';
 import type { LogCardProps } from './lead-detail.types';
@@ -25,14 +27,15 @@ const LOG_ICONS = {
   assigned: PERSON,
   note_pinned: NOTE,
   journey: { icon: ChartSpline, className: 'bg-success-soft text-success' },
+  activity: { icon: ListChecks, className: 'bg-tint text-primary' },
   event: { icon: CalendarCheck, className: 'bg-tint text-primary' },
 } as const;
 
-const logText = (entry: LeadLogEntry): string => {
+const logText = (entry: LeadLogEntry, statusLabel: (status: LeadStatus) => string): string => {
   switch (entry.type) {
     case 'status': {
-      const from = entry.from ? LEAD_STATUSES[entry.from].label : DETAIL_TEXT.NEW;
-      return `${DETAIL_TEXT.STATUS_CHANGED}: ${from} → ${LEAD_STATUSES[entry.status].label}`;
+      const from = entry.from ? statusLabel(entry.from) : DETAIL_TEXT.NEW;
+      return `${DETAIL_TEXT.STATUS_CHANGED}: ${from} → ${statusLabel(entry.status)}`;
     }
     case 'assigned':
       return `${DETAIL_TEXT.ASSIGNED} ${entry.assignees.map(({ name, title }) => `${name} (${title})`).join(', ')}`;
@@ -40,12 +43,15 @@ const logText = (entry: LeadLogEntry): string => {
       return DETAIL_TEXT.NOTE_PINNED;
     case 'journey':
       return `${DETAIL_TEXT.JOURNEY} ${JOURNEY_STEPS.find(({ value }) => value === entry.stage)?.label ?? entry.stage}`;
+    case 'activity':
+      return entry.summary;
     case 'event':
       return [LEAD_EVENTS[entry.event], entry.detail].filter(Boolean).join(': ');
   }
 };
 
 export function LogCard({ log, onOpenTab }: LogCardProps) {
+  const { labelOf } = useLeadStatuses();
   return (
     <Card
       title={DETAIL_TEXT.LOG}
@@ -68,7 +74,7 @@ export function LogCard({ log, onOpenTab }: LogCardProps) {
       <ul className="flex flex-1 flex-col gap-1 text-caption">
         {(onOpenTab ? log.slice(-LOG_SIZE) : log).map((entry) => {
           const { icon: Icon, className } = LOG_ICONS[entry.type];
-          const text = logText(entry);
+          const text = logText(entry, labelOf);
           return (
             <li key={entry.id} className="flex max-h-7 flex-1 items-center gap-2">
               <span

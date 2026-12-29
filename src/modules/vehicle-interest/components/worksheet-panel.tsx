@@ -5,12 +5,9 @@ import { ButtonLink } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { quotePath } from '@/shared/constants/routes.constants';
 import { formatAmount } from '@/shared/utils/format-currency';
+import { paymentOf } from '../vehicle-interest.utils';
 import { notify } from '@/shared/utils/notify';
-import {
-  FREQUENCY_SHORT,
-  VEHICLE_INTEREST_TEXT,
-  WORKSHEET_STATUSES,
-} from '../vehicle-interest.constants';
+import { VEHICLE_INTEREST_TEXT, WORKSHEET_STATUSES } from '../vehicle-interest.constants';
 import { LinkedTrade } from './linked-trade';
 import { PanelSection } from './panel-section';
 import { QuoteHistory } from './quote-history';
@@ -23,6 +20,9 @@ export function WorksheetPanel({ vehicle }: InterestSectionProps) {
   const [current] = vehicle.worksheets;
   const { trade_in: trade } = vehicle;
   const quoteUrl = quotePath(vehicle.lead_id);
+  const payment = current && paymentOf(current);
+  const lines = current?.lines.filter(({ is_selected: isSelected }) => isSelected !== false) ?? [];
+  const amountOf = (amount: number | null) => (amount === null ? '—' : formatAmount(amount));
 
   return (
     <>
@@ -51,28 +51,29 @@ export function WorksheetPanel({ vehicle }: InterestSectionProps) {
               </Badge>
             </div>
             <dl className="flex flex-col gap-0.5 px-3 [&>:nth-last-child(2)]:pb-1.5 text-sm">
-              {current.lines.map(({ label, amount }) => (
+              {lines.map(({ label, amount }) => (
                 <div key={label} className="flex justify-between gap-2">
                   <dt className="truncate">{label}</dt>
-                  <dd className="font-medium">{formatAmount(amount)}</dd>
+                  <dd className="font-medium">{amountOf(amount)}</dd>
                 </div>
               ))}
               <div className="border-line flex justify-between gap-2 border-t pt-2 pb-1 text-subheading font-bold">
                 <dt>{VEHICLE_INTEREST_TEXT.AMOUNT_FINANCED}</dt>
-                <dd>{formatAmount(current.total)}</dd>
+                <dd>{amountOf(current.total)}</dd>
               </div>
             </dl>
             <div className="flex flex-col gap-0.5 rounded-md bg-slate-100 px-3 py-2">
               <p className="text-muted text-xs">{VEHICLE_INTEREST_TEXT.ESTIMATED}</p>
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-heading font-bold whitespace-nowrap">
-                  ${current.payment_amount.toFixed(2)} {VEHICLE_INTEREST_TEXT.PER}{' '}
-                  {FREQUENCY_SHORT[current.payment_frequency]}
-                </p>
-                <p className="truncate text-compact">
-                  {current.apr_percent}% · {current.term_months} {VEHICLE_INTEREST_TEXT.MONTHS}
-                </p>
-              </div>
+              {payment ? (
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-heading font-bold whitespace-nowrap">{payment}</p>
+                  <p className="truncate text-compact">
+                    {current.apr_percent}% · {current.term_months} {VEHICLE_INTEREST_TEXT.MONTHS}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm">{VEHICLE_INTEREST_TEXT.NO_PAYMENT}</p>
+              )}
             </div>
             <div className="flex items-center gap-3">
               <ButtonLink href={quoteUrl} variant="dark" className="mr-auto min-w-0 shrink px-6">

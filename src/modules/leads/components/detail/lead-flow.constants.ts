@@ -1,12 +1,18 @@
 import type { SelectOption } from '@/shared/types/common.types';
-import type { LeadEvent, LeadStatus, NextActionType, OpenLeadStatus } from '../../leads.types';
+import type { LeadEvent, LeadStatus, NextActionType } from '../../leads.types';
 import type { AppointmentAction, NextActionMenuAction, NextChoice } from './lead-detail.types';
 
-const CLOSED_STATUSES: readonly LeadStatus[] = ['sold', 'lost', 'junk'];
+const CLOSED_STATUSES: readonly LeadStatus[] = [
+  'sold',
+  'acquired',
+  'lost',
+  'junk',
+  'junk_lead',
+  'bought_elsewhere',
+];
 
-/** Sold, lost and junk leads have no appointments, visits or next actions any more. */
-export const isOpenLead = (status: LeadStatus): status is OpenLeadStatus =>
-  !CLOSED_STATUSES.includes(status);
+/** Closed leads have no appointments, visits or next actions any more. */
+export const isOpenLead = (status: LeadStatus): boolean => !CLOSED_STATUSES.includes(status);
 
 /** An appointment whose time passed while the customer was not checked in. */
 export const isMissedTime = (iso: string): boolean => new Date(iso).getTime() < Date.now();

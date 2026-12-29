@@ -1,6 +1,7 @@
 import { Car, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { coverOf, photoCountOf } from '@/modules/inventory';
 import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
 import { editLeadPath } from '@/shared/constants/routes.constants';
@@ -24,62 +25,59 @@ export function VehicleInterestCard({ leadId, vehicles, onOpenTab }: VehicleInte
         </Link>
       </header>
       <ul className="divide-line -mx-1.5 flex flex-col divide-y">
-        {vehicles.map(({ name, is_primary: isPrimary, inventory, quotes_count: quotesCount }) => (
-          <li key={name}>
-            <button
-              type="button"
-              onClick={() => onOpenTab('vehicles')}
-              className={cn(
-                'flex min-h-[clamp(38px,18dvh-86px,56px)] w-full items-center gap-2.5 px-1.5 text-left text-xs',
-                isPrimary ? 'rounded-md bg-white' : 'hover:bg-slate-50',
-              )}
-            >
-              {/* The same frame as the inventory list: photo or car icon, photo count in the corner */}
-              <span className="bg-page text-muted relative my-1 flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md">
-                {inventory && inventory.photo_count > 0 ? (
-                  <Image
-                    src={inventory.image_url}
-                    alt=""
-                    width={64}
-                    height={44}
-                    className="object-contain"
-                  />
-                ) : (
-                  <Car size={18} />
+        {vehicles.map(({ name, is_primary: isPrimary, inventory, quotes_count: quotesCount }) => {
+          const cover = inventory && coverOf(inventory);
+          return (
+            <li key={inventory?.id ?? name}>
+              <button
+                type="button"
+                onClick={() => onOpenTab('vehicles')}
+                className={cn(
+                  'flex min-h-[clamp(38px,18dvh-86px,56px)] w-full items-center gap-2.5 px-1.5 text-left text-xs',
+                  isPrimary ? 'rounded-md bg-white' : 'hover:bg-slate-50',
                 )}
-                {inventory && inventory.photo_count > 0 && (
-                  <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/70 px-1 text-micro font-semibold text-white">
-                    {inventory.photo_count}
-                  </span>
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <span className="truncate">{name}</span>
-                  {isPrimary && <Badge tone="success">{DETAIL_TEXT.PRIMARY}</Badge>}
+              >
+                {/* The same frame as the inventory list: photo or car icon, photo count in the corner */}
+                <span className="bg-page text-muted relative my-1 flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md">
+                  {cover ? (
+                    <Image src={cover} alt="" width={64} height={44} className="object-contain" />
+                  ) : (
+                    <Car size={18} />
+                  )}
+                  {inventory && cover && (
+                    <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/70 px-1 text-micro font-semibold text-white">
+                      {photoCountOf(inventory)}
+                    </span>
+                  )}
                 </span>
-                <span className="text-muted block truncate">
-                  {inventory
-                    ? `${DETAIL_TEXT.STOCK}${inventory.stock_number} • ${formatNumber(inventory.odometer_km)} ${DETAIL_TEXT.KILOMETRES}`
-                    : DETAIL_TEXT.NOT_IN_STOCK}
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <span className="truncate">{name}</span>
+                    {isPrimary && <Badge tone="success">{DETAIL_TEXT.PRIMARY}</Badge>}
+                  </span>
+                  <span className="text-muted block truncate">
+                    {inventory
+                      ? `${DETAIL_TEXT.STOCK}${inventory.stock_number} • ${formatNumber(inventory.odometer_km)} ${DETAIL_TEXT.KILOMETRES}`
+                      : DETAIL_TEXT.NOT_IN_STOCK}
+                  </span>
                 </span>
-              </span>
-              <span className="shrink-0 text-right">
-                {inventory && (
-                  <span className="block font-semibold">
-                    {formatCurrency(inventory.advertised_price)}
-                  </span>
-                )}
-                {quotesCount > 0 && (
-                  <span className="block">
-                    {DETAIL_TEXT.QUOTE} ({quotesCount})
-                  </span>
-                )}
-              </span>
-              <ChevronRight size={14} className="text-muted shrink-0" />
-            </button>
-          </li>
-        ))}
+                <span className="shrink-0 text-right">
+                  {inventory && (
+                    <span className="block font-semibold">
+                      {formatCurrency(inventory.advertised_price)}
+                    </span>
+                  )}
+                  {quotesCount > 0 && (
+                    <span className="block">
+                      {DETAIL_TEXT.QUOTE} ({quotesCount})
+                    </span>
+                  )}
+                </span>
+                <ChevronRight size={14} className="text-muted shrink-0" />
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </Card>
   );

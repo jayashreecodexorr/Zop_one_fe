@@ -28,7 +28,7 @@ export const AUDIT_LOG: AuditEntry[] = [
     ARJUN,
     'view.started',
     'Cardora Group',
-    'Opened the CRM read-only to check the ZOP sync',
+    'Opened the CRM read-only to check the DMS sync',
   ),
   entry(0, '08:40', NOAH, 'invite.resent', 'Prairie Cars', 'Invite sent again to Ben Morris'),
   entry(
@@ -39,7 +39,7 @@ export const AUDIT_LOG: AuditEntry[] = [
     'Lakeshore Auto',
     'Deactivated: invoice 90 days overdue',
   ),
-  entry(-1, '11:30', NOAH, 'view.started', 'Northway Motors', 'Looked at the ZOP reconnect error'),
+  entry(-1, '11:30', NOAH, 'view.started', 'Northway Motors', 'Looked at the DMS reconnect error'),
   entry(
     -2,
     '14:20',

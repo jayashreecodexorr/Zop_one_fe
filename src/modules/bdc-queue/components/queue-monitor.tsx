@@ -5,7 +5,7 @@ import { useCan } from '@/modules/auth';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { formatAgo } from '@/shared/utils/format-date';
 import { MONITOR_HEADERS, QUEUE_REASONS, QUEUE_TEXT } from '../bdc-queue.constants';
@@ -21,7 +21,7 @@ const CELL = 'px-1.5 py-2';
 export function QueueMonitor({ list }: QueueMonitorProps) {
   const canReassign = useCan('leads.assign');
   const [reassigning, setReassigning] = useState<QueueItem>();
-  if (!list) return <Skeleton className="h-64" />;
+  if (!list) return <TableSkeleton headers={MONITOR_HEADERS} />;
   if (list.items.length === 0) return <EmptyState icon={Headset} title={QUEUE_TEXT.EMPTY} />;
 
   return (
