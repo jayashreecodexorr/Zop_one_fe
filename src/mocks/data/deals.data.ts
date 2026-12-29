@@ -1,7 +1,7 @@
 import type { DealPayment } from '@/modules/deals';
 import { dayFromToday } from '../mock-utils';
 import type { DealPlan, MockDeal, MockLead, OpenDealSeed } from '../mocks.types';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { THIS_MONTH } from './targets.data';
 import { USERS } from './users.data';
 import { VEHICLE_NAMES } from './vehicles.data';
@@ -239,7 +239,7 @@ export const syncDeals = (): void => {
 export const isSoldIn = (deal: MockDeal, month = THIS_MONTH): boolean =>
   deal.status !== 'cancelled' && deal.sold_at.startsWith(month);
 
-/** Mark as Sold in the CRM: ZOP DMS makes the deal, which starts in Deposit. */
+/** Mark as Sold in the CRM: the DMS makes the deal, which starts in Deposit. */
 export const createDealFor = (lead: MockLead, vehicle: string, stockNumber: string): void => {
   const owner = lead.owner ?? USERS.devin;
   DEALS.unshift({

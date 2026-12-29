@@ -5,7 +5,6 @@ import { hasPermission } from '@/modules/auth';
 import type { OutcomeDto, QueueReason, ReassignDto } from '@/modules/bdc-queue';
 import { MAX_ATTEMPTS, QUEUE, queueItemOf, queueLocationOf } from '../data/bdc-queue.data';
 import { LEADS } from '../data/leads.data';
-import { withActiveTenant } from '../data/locations.data';
 import { locationIdsInView } from '../data/scope.data';
 import { crmUserOf, USERS } from '../data/users.data';
 import { localDateTime } from '@/shared/utils/format-date';
@@ -21,7 +20,7 @@ const FILTERS: Readonly<Record<string, readonly QueueReason[]>> = {
 
 /** A worker sees their own queue; a manager who only watches sees the whole location. */
 const queueOf = (request: Request): MockQueueEntry[] => {
-  const user = withActiveTenant(crmUserOf(request));
+  const user = crmUserOf(request);
   const locationIds = locationIdsInView(request);
   const isMonitor = !hasPermission(user, 'bdcQueue.work');
   return QUEUE.filter(

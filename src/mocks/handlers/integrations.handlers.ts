@@ -58,7 +58,7 @@ export const integrationsHandlers = [
     const integration = findIntegration(params.key);
     if (!integration) return notFound();
     if (integration.key === 'partner_api') {
-      return failure('INVALID_STATE', 'Revoke the API keys of ZOP DMS instead');
+      return failure('INVALID_STATE', 'Revoke the API keys of the DMS instead');
     }
     Object.assign(integration, { account: null, status: 'not_connected', is_enabled: false });
     return success(integration, 'Disconnected');

@@ -42,10 +42,31 @@ export interface UpdateNoteArgs {
 export interface LeadInquiry {
   id: string;
   source: LeadSource;
-  channel: Channel;
+  /** Null when it was added by hand and not from a message. */
+  channel: Channel | null;
+  /** What it is about; absent on demo leads. */
+  inquiry_type?: InquiryType | null;
   /** The vehicle asked about; null when none was named. */
   vehicle: string | null;
   /** What the customer wrote or said; empty when nothing was sent. */
-  message: string;
+  message: string | null;
   received_at: string;
+}
+
+export type InquiryType =
+  'availability' | 'price' | 'finance' | 'trade' | 'only_sell' | 'test_drive' | 'general';
+
+/** Body of POST /leads/:id/inquiries, which answers with the whole list. */
+export interface CreateInquiryDto {
+  source: LeadSource;
+  inquiry_type: InquiryType | null;
+  /** A vehicle of this lead. */
+  vehicle_interest_id: string | null;
+  received_at: string;
+  message: string | null;
+}
+
+export interface AddInquiryArgs {
+  lead_id: string;
+  body: CreateInquiryDto;
 }

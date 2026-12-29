@@ -6,10 +6,10 @@ import { useState } from 'react';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog';
-import { EmptyState } from '@/shared/components/ui/empty-state';
+import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Pagination } from '@/shared/components/ui/pagination';
 import { SearchInput } from '@/shared/components/ui/search-input';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination.constants';
 import { useDebounce } from '@/shared/hooks/use-debounce';
@@ -82,7 +82,7 @@ export function WebsitesTable({ onCreated, onViewLog }: WebsitesTableProps) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const typed = useDebounce(search.trim());
-  const { data, isFetching } = useGetSitesQuery({
+  const { data, currentData, error, isFetching, refetch } = useGetSitesQuery({
     page,
     limit: DEFAULT_PAGE_SIZE,
     search: typed || undefined,
@@ -100,8 +100,9 @@ export function WebsitesTable({ onCreated, onViewLog }: WebsitesTableProps) {
   };
 
   const content = () => {
-    if (!data) return <Skeleton className="h-40" />;
-    if (data.items.length === 0)
+    if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
+    if (!data || !currentData) return <TableSkeleton headers={SITE_HEADERS} rows={4} />;
+    if (currentData.items.length === 0)
       return typed ? (
         <p className="text-muted py-6 text-center text-xs">{WEBSITE_TEXT.NO_MATCH}</p>
       ) : (
@@ -110,7 +111,7 @@ export function WebsitesTable({ onCreated, onViewLog }: WebsitesTableProps) {
     return (
       <>
         <Table headers={SITE_HEADERS} sort={undefined} onSort={() => undefined}>
-          {data.items.map((site) => (
+          {currentData.items.map((site) => (
             <SiteRow key={site.id} site={site} onRevoke={setRevoking} onViewLog={onViewLog} />
           ))}
         </Table>

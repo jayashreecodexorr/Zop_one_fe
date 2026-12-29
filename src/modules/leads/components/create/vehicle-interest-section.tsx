@@ -1,7 +1,7 @@
-import { Plus } from 'lucide-react';
+import { Car, Plus } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
-import { useGetVehiclesQuery, VEHICLE_STATUSES, vehicleName } from '@/modules/inventory';
+import { coverOf, useGetVehiclesQuery, VEHICLE_STATUSES, vehicleName } from '@/modules/inventory';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { SearchInput } from '@/shared/components/ui/search-input';
@@ -98,18 +98,25 @@ export function VehicleInterestSection({
           {vehicles.map((vehicle) => {
             const name = vehicleName(vehicle);
             const isPrimary = vehicle.id === primaryId;
+            const cover = coverOf(vehicle);
             return (
               <li
                 key={vehicle.id}
                 className="flex items-center gap-3.5 rounded-lg border border-line bg-panel p-3.5"
               >
-                <Image
-                  src={vehicle.image_url}
-                  alt=""
-                  width={56}
-                  height={40}
-                  className="h-10 w-14 shrink-0 rounded-md bg-white object-cover"
-                />
+                {cover ? (
+                  <Image
+                    src={cover}
+                    alt=""
+                    width={56}
+                    height={40}
+                    className="h-10 w-14 shrink-0 rounded-md bg-white object-cover"
+                  />
+                ) : (
+                  <span className="text-muted flex h-10 w-14 shrink-0 items-center justify-center rounded-md bg-white">
+                    <Car size={18} />
+                  </span>
+                )}
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="font-bold">
                     {name} <span className="ml-1">{formatCurrency(vehicle.advertised_price)}</span>
@@ -117,8 +124,8 @@ export function VehicleInterestSection({
                   <span className="text-compact text-muted">
                     {CREATE_LEAD_TEXT.STOCK}
                     {vehicle.stock_number} · {formatNumber(vehicle.odometer_km)}{' '}
-                    {CREATE_LEAD_TEXT.KILOMETRES} · {CONDITIONS[vehicle.condition]} ·{' '}
-                    {vehicle.exterior_colour}
+                    {CREATE_LEAD_TEXT.KILOMETRES} · {CONDITIONS[vehicle.condition]}
+                    {vehicle.exterior_colour && ` · ${vehicle.exterior_colour}`}
                   </span>
                   <span className="flex flex-wrap gap-1.5">
                     <Badge tone={VEHICLE_STATUSES[vehicle.availability].tone}>

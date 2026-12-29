@@ -5,8 +5,10 @@ import { Badge } from '@/shared/components/ui/badge';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { formatAgo } from '@/shared/utils/format-date';
-import { INVENTORY_TEXT } from '../inventory.constants';
+import { INVENTORY_TEXT, LEAD_STAGES } from '../inventory.constants';
 import type { VehicleSectionProps } from '../inventory.types';
+
+const stageOf = (stage: string): string => LEAD_STAGES[stage] ?? stage;
 
 /** The leads that want this vehicle, searched here; only the list scrolls, a click opens the lead. */
 export function VehicleLeads({ vehicle }: VehicleSectionProps) {
@@ -17,8 +19,8 @@ export function VehicleLeads({ vehicle }: VehicleSectionProps) {
   }
 
   const query = search.trim().toLowerCase();
-  const leads = vehicle.leads.filter(({ name, stage, owner }) =>
-    [name, stage, owner?.name ?? ''].some((text) => text.toLowerCase().includes(query)),
+  const leads = vehicle.leads.filter(({ name, journey_stage: stage, owner }) =>
+    [name, stageOf(stage), owner?.name ?? ''].some((text) => text.toLowerCase().includes(query)),
   );
 
   return (
@@ -48,7 +50,7 @@ export function VehicleLeads({ vehicle }: VehicleSectionProps) {
                     {lead.last_activity_at && ` · ${formatAgo(lead.last_activity_at)}`}
                   </span>
                 </span>
-                <Badge tone="primary">{lead.stage}</Badge>
+                <Badge tone="primary">{stageOf(lead.journey_stage)}</Badge>
               </Link>
             </li>
           ))}

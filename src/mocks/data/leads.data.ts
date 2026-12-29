@@ -5,9 +5,8 @@ import type { MockLead } from '../mocks.types';
 import { MICHAEL_LOG, seedLogOf } from './lead-log.data';
 import { dealInfoOf } from './lead-profile.data';
 import { noteSummaryOf } from './lead-notes.data';
-import { locationOfLead } from './locations.data';
 import { seedPipeline } from './pipeline.data';
-import { LOCATIONS } from './platform.data';
+import { locationOfLead, LOCATIONS } from './locations.data';
 import { DEALERSHIP, USERS } from './users.data';
 import { VEHICLE_NAMES, vehicleByName } from './vehicles.data';
 

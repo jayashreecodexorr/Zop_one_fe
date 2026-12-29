@@ -1,12 +1,9 @@
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, type CurrentUser } from '@/modules/auth';
+import type { CurrentUser } from '@/modules/auth';
 import type { UserSummary } from '@/shared/types/user.types';
-import type { RoleKey, ViewedTenant } from '../mocks.types';
-import type { MockAccount, MockLinkToken, MockViewToken } from '../session.types';
-import { ROLES, SUPER_ADMIN_ROLE, VIEW_PERMISSIONS } from './roles.data';
 
 const TOKEN_PREFIX = 'Bearer ';
 
-/** The team of Cardora Group; `title` is the role shown next to the name. */
+/** The team of the demo data; `title` is the role shown next to the name. */
 export const USERS = {
   harpreet: { id: '5b2e9c41-0a6f-4d7e-8c13-9f4a2b6d1e07', name: 'Harpreet Gill', title: 'Owner' },
   priya: { id: '7d1a4f63-2c8e-4b95-a0f7-3e6c9b2d4a08', name: 'Priya Nair', title: 'Sales Manager' },
@@ -19,98 +16,41 @@ export const USERS = {
 
 export const DEALERSHIP = 'Cardora Brampton';
 
-/** A user of Cardora Group with the permissions of the role there. */
-const crmUser = (person: UserSummary, email: string, roleKey: RoleKey): CurrentUser => ({
-  id: person.id,
-  email,
-  name: person.name,
-  role_name: ROLES[roleKey].name,
-  permissions: ROLES[roleKey].permissions,
-  tenant: { id: '3f6b2c1e-8a4d-4e7f-9b21-5c0d7e8a9f10', name: 'Cardora Group', status: 'ACTIVE' },
-  is_read_only: false,
-});
+/** Who is logged in, by access token, as the real GET /auth/me answered. */
+const signedIn = new Map<string, CurrentUser>();
 
-export const OWNER = crmUser(USERS.harpreet, DEMO_ACCOUNTS.owner.email, 'OWNER');
+export const tokenOf = (request: Request): string =>
+  request.headers.get('Authorization')?.replace(TOKEN_PREFIX, '') ?? '';
 
-/** Owner of Northway Motors, a separate dealership the demo owner can link as a second account. */
-export const NORTHWAY_OWNER = crmUser(
-  {
-    id: '9e3b7c25-6d1f-4a8e-b2c4-1f7a5d3e9b06',
-    name: DEMO_ACCOUNTS.northwayOwner.name,
-    title: 'Owner',
-  },
-  DEMO_ACCOUNTS.northwayOwner.email,
-  'OWNER',
-);
+export const isKnownToken = (token: string): boolean => signedIn.has(token);
 
-export const SUPER_ADMIN: CurrentUser = {
-  id: '0d6e8b1f-4c3a-4e97-92b5-5a7c9d1e3f05',
-  email: DEMO_ACCOUNTS.superAdmin.email,
-  name: DEMO_ACCOUNTS.superAdmin.name,
-  role_name: SUPER_ADMIN_ROLE,
+/**
+ * The demo records belong to the demo team, so a real user sees those of the demo person with the
+ * same kind of work. Name and permissions stay the user's own.
+ */
+const demoIdOf = ({ permissions, is_read_only: isReadOnly }: CurrentUser): string => {
+  const may = (permission: CurrentUser['permissions'][number]) => permissions.includes(permission);
+  if (isReadOnly || may('dealership.manage')) return USERS.harpreet.id;
+  if (may('leads.assign')) return USERS.priya.id;
+  if (!may('leads.update')) return USERS.mia.id;
+  return may('bdcQueue.view') ? USERS.sam.id : USERS.devin.id;
+};
+
+export const rememberUser = (token: string, user: CurrentUser): void => {
+  signedIn.set(token, user.tenant ? { ...user, id: demoIdOf(user) } : user);
+};
+
+/** The logged-in user of a request; undefined without a login. */
+export const userOf = (request: Request): CurrentUser | undefined => signedIn.get(tokenOf(request));
+
+const NOBODY: CurrentUser = {
+  id: '',
+  email: '',
+  name: '',
+  role_name: '',
   permissions: [],
   tenant: null,
   is_read_only: false,
 };
 
-const account = (user: CurrentUser): MockAccount => ({
-  user,
-  password: DEMO_PASSWORD,
-  credentialVersion: 1,
-});
-
-/** Who can log in. Accepting an invite adds a new account here. */
-export const ACCOUNTS: MockAccount[] = [
-  account(SUPER_ADMIN),
-  account(OWNER),
-  account(NORTHWAY_OWNER),
-  account(crmUser(USERS.priya, DEMO_ACCOUNTS.manager.email, 'SALES_MANAGER')),
-  account(crmUser(USERS.devin, DEMO_ACCOUNTS.devin.email, 'SALES')),
-  account(crmUser(USERS.laura, DEMO_ACCOUNTS.laura.email, 'SALES')),
-  account(crmUser(USERS.vivek, DEMO_ACCOUNTS.vivek.email, 'SALES')),
-  account(crmUser(USERS.sam, DEMO_ACCOUNTS.bdc.email, 'BDC')),
-  account(crmUser(USERS.mia, DEMO_ACCOUNTS.receptionist.email, 'RECEPTIONIST')),
-];
-export const findAccount = (email: string): MockAccount | undefined =>
-  ACCOUNTS.find(({ user }) => user.email === email.trim().toLowerCase());
-
-/** Read-only tokens of super admins: who looks, and at which dealership. */
-const viewTokens = new Map<string, MockViewToken>();
-
-/** One token for each super admin and dealership while the view is open, as the backend reuses it. */
-export const openViewToken = (adminId: string, tenant: ViewedTenant): string => {
-  const token = `view_${adminId}_${tenant.id}`;
-  viewTokens.set(token, { adminId, tenant });
-  return token;
-};
-
-/** Tokens of linked accounts: the user worked as, and originUserId, who logged in. */
-const linkTokens = new Map<string, MockLinkToken>();
-
-export const openLinkToken = (originUserId: string, userId: string): string => {
-  const token = `link_${originUserId}_${userId}`;
-  linkTokens.set(token, { originUserId, user_id: userId });
-  return token;
-};
-
-const tokenOf = (request: Request): string =>
-  request.headers.get('Authorization')?.replace(TOKEN_PREFIX, '') ?? '';
-
-/** The logged-in user of a request. The mock access token is the user's id, or a view session. */
-export const userOf = (request: Request): CurrentUser | undefined => {
-  const token = tokenOf(request);
-  const viewed = viewTokens.get(token);
-  const userId = viewed?.adminId ?? linkTokens.get(token)?.user_id ?? token;
-  const user = ACCOUNTS.find((account) => account.user.id === userId)?.user;
-  return user && viewed
-    ? { ...user, tenant: viewed.tenant, is_read_only: true, permissions: VIEW_PERMISSIONS }
-    : user;
-};
-
-/** The user who logged in; while in a linked account the token carries their id as originUserId. */
-export const originIdOf = (request: Request): string | undefined => {
-  const token = tokenOf(request);
-  return linkTokens.get(token)?.originUserId ?? userOf(request)?.id;
-};
-
-export const crmUserOf = (request: Request): CurrentUser => userOf(request) ?? OWNER;
+export const crmUserOf = (request: Request): CurrentUser => userOf(request) ?? NOBODY;

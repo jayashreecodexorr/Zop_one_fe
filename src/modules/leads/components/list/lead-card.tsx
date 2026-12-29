@@ -5,13 +5,13 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Stepper } from '@/shared/components/ui/stepper';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { formatDateTime } from '@/shared/utils/format-date';
-import { LEAD_SOURCES, LEAD_STATUSES, LEADS_TEXT, LIST_JOURNEY_STEPS } from '../../leads.constants';
+import { LEAD_SOURCES, LEADS_TEXT, LIST_JOURNEY_STEPS } from '../../leads.constants';
+import { LeadStatusBadge } from '../lead-status-badge';
 import { ContactIcons } from './contact-icons';
 import type { LeadItemProps } from './lead-list.types';
 import { NextActionCell } from './next-action-cell';
 
 export const LeadCard = memo(function LeadCard({ lead }: LeadItemProps) {
-  const status = LEAD_STATUSES[lead.status_code];
   const { appointment, vehicles } = lead;
 
   return (
@@ -30,7 +30,7 @@ export const LeadCard = memo(function LeadCard({ lead }: LeadItemProps) {
             {LEAD_SOURCES[lead.source]} · {lead.owner?.name ?? LEADS_TEXT.UNASSIGNED}
           </p>
         </div>
-        <Badge tone={status.tone}>{status.label}</Badge>
+        <LeadStatusBadge status={lead.status_code} />
       </header>
       <Stepper steps={LIST_JOURNEY_STEPS} current={lead.journey_stage} variant="compact" />
       <p className="truncate">

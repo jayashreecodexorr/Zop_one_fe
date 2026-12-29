@@ -32,6 +32,11 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   isActive?: boolean;
 }
 
+export interface TypingDotsProps {
+  /** Read out by a screen reader, for example "Sending request". */
+  label: string;
+}
+
 export interface BadgeProps {
   tone: Tone;
   icon?: LucideIcon;

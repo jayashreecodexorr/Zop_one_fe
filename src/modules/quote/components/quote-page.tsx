@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SplitSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { formatDateTime } from '@/shared/utils/format-date';
@@ -26,7 +26,7 @@ export function QuotePage({ leadId }: QuotePageProps) {
   const [save, saving] = useSaveQuoteMutation();
   const [send, sending] = useSendQuoteMutation();
 
-  if (!quote) return <Skeleton className="m-3.5 h-[36rem]" />;
+  if (!quote) return <SplitSkeleton className="p-2 lg:grid-cols-[3fr_2fr]" />;
   const input = { ...quote.input, ...edits };
   const totals = calculateQuote(input);
   const channelName = CHANNEL_OPTIONS.find(({ value }) => value === channel)?.label;

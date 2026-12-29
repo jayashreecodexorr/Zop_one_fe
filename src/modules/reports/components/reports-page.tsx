@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCan } from '@/modules/auth';
 import { Button } from '@/shared/components/ui/button';
+import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { FilterSelect } from '@/shared/components/ui/select';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { CardSkeleton, RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { StatCard } from '@/shared/components/ui/stat-card';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { ROUTES } from '@/shared/constants/routes.constants';
@@ -25,7 +27,12 @@ export function ReportsPage({ tab }: ReportsPageProps) {
   const canSeeTeam = useCan('reports.team');
   const [range, setRange] = useState<ReportRange>('this_month');
   const [ownerId, setOwnerId] = useState<string>();
-  const { data } = useGetReportQuery({ range, owner_id: ownerId });
+  const {
+    data: loaded,
+    currentData: data,
+    error,
+    refetch,
+  } = useGetReportQuery({ range, owner_id: ownerId });
   const value = (text: string | number | undefined) =>
     text ?? <Skeleton className="my-1 h-4 w-10" />;
   const kpis = data?.kpis;
@@ -42,7 +49,10 @@ export function ReportsPage({ tab }: ReportsPageProps) {
         {canSeeTeam && (
           <FilterSelect
             label={REPORTS_TEXT.SALESPERSON}
-            options={(data?.salespeople ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+            options={(loaded?.salespeople ?? []).map(({ id, name }) => ({
+              value: id,
+              label: name,
+            }))}
             value={ownerId}
             onChange={setOwnerId}
           />
@@ -99,7 +109,12 @@ export function ReportsPage({ tab }: ReportsPageProps) {
           router.replace(next === 'sales' ? ROUTES.REPORTS : `${ROUTES.REPORTS}/${next}`)
         }
       />
-      {!data && <Skeleton className="h-80" />}
+      {error && !data && <ErrorState message={error.message} onRetry={() => void refetch()} />}
+      {!error && !data && (
+        <CardSkeleton>
+          <RowsSkeleton rows={7} />
+        </CardSkeleton>
+      )}
       {data && tab === 'sales' && <SalesTab report={data} />}
       {data && tab === 'sources' && <SourcesTab report={data} />}
       {data && tab === 'funnel' && <FunnelTab report={data} />}

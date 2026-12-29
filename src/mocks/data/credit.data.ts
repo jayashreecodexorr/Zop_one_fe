@@ -124,6 +124,7 @@ export const CREDIT_APPLICATIONS = new Map<string, CreditApplication>([
     withTotals({
       id: 'credit-1',
       lead_id: 'lead-1',
+      can_see_details: true,
       status: 'approved',
       application_date: '2026-12-15',
       updated_at: '2026-12-18T14:20',
@@ -223,5 +224,6 @@ export const draftOf = (lead: MockLead, by: string, at: string): CreditApplicati
     down_payment_outstanding: null,
     documents: [],
     notes: [],
+    can_see_details: true,
   });
 };

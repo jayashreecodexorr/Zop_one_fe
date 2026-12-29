@@ -2,6 +2,7 @@ import type { LabelledTone, SelectOption } from '@/shared/types/common.types';
 import type {
   InterestLevel,
   InterestStatus,
+  PaymentFrequency,
   TestDriveStatus,
   WorksheetStatus,
 } from './vehicle-interest.types';
@@ -48,15 +49,26 @@ export const TEST_DRIVE_STATUSES: Readonly<Record<TestDriveStatus, LabelledTone>
 
 export const WORKSHEET_STATUSES: Readonly<Record<WorksheetStatus, LabelledTone>> = {
   draft: { label: 'Draft', tone: 'neutral' },
+  pending_approval: { label: 'Pending approval', tone: 'warning' },
+  approved: { label: 'Approved', tone: 'info' },
   presented: { label: 'Presented', tone: 'success' },
+  negotiating: { label: 'Negotiating', tone: 'warning' },
   accepted: { label: 'Accepted', tone: 'success' },
   declined: { label: 'Declined', tone: 'danger' },
+  expired: { label: 'Expired', tone: 'neutral' },
+  superseded: { label: 'Revised', tone: 'neutral' },
+  converted: { label: 'Converted', tone: 'success' },
 };
 
 /** An earlier version that a newer one replaced. */
 export const REVISED: LabelledTone = { label: 'Revised', tone: 'success' };
 
-export const FREQUENCY_SHORT = { monthly: 'month', bi_weekly: '2 weeks', weekly: 'week' } as const;
+export const FREQUENCY_SHORT: Readonly<Record<PaymentFrequency, string>> = {
+  monthly: 'month',
+  semi_monthly: 'half month',
+  bi_weekly: '2 weeks',
+  weekly: 'week',
+};
 
 export const VEHICLE_INTEREST_TEXT = {
   TITLE: 'Vehicles of interest',
@@ -113,6 +125,7 @@ export const VEHICLE_INTEREST_TEXT = {
   WORKSHEET: 'Worksheet',
   NEW_QUOTE: 'New quote',
   NO_WORKSHEET: 'No worksheet yet.',
+  NO_PAYMENT: 'No payment option chosen yet.',
   CREATE_WORKSHEET: 'Create worksheet',
   AMOUNT_FINANCED: 'Amount financed',
   ESTIMATED: 'Estimated payment',

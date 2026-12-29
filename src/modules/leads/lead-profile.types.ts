@@ -8,7 +8,10 @@ import type { LeadDetail } from './leads.types';
 export type Engagement = 'engaged' | 'cooling' | 'cold' | 'no_response';
 /** Every lead is retail for now; business (fleet) buyers may come later. */
 export type CustomerKind = 'retail';
-export type Timeframe = 'this_week' | 'this_month' | 'three_months' | 'browsing';
+export type Timeframe =
+  'today' | 'this_week' | 'this_month' | 'three_months' | 'later' | 'undecided' | 'browsing';
+/** How often the payment goal is paid. */
+export type PaymentFrequency = 'weekly' | 'bi_weekly' | 'monthly';
 export type RequestedItemKey = 'drivers_license' | 'insurance' | 'proof_of_income' | 'trade_payoff';
 /** received: the customer sent it; requested: we asked and wait; missing: not asked yet. */
 export type RequestedItemStatus = 'received' | 'requested' | 'missing';
@@ -18,7 +21,7 @@ export interface LeadProfile {
   customer_kind: CustomerKind;
   budget_min: number | null;
   budget_max: number | null;
-  /** Monthly payment the customer aims for. */
+  /** Payment the customer aims for, once per payment_frequency. */
   payment_goal: number | null;
   max_down_payment: number | null;
   purchase_timeframe: Timeframe | null;

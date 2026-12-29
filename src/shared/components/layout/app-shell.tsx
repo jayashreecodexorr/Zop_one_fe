@@ -9,6 +9,7 @@ import { ROUTES } from '../../constants/routes.constants';
 import { currentNavItem } from '../../utils/current-nav-item';
 import { ErrorState } from '../ui/empty-state';
 import { cn } from '../../utils/cn';
+import { AppShellSkeleton } from './app-shell-skeleton';
 import { Header } from './header';
 import type { AppShellProps } from './layout.types';
 import { ReadOnlyBanner } from './read-only-banner';
@@ -51,6 +52,7 @@ export function AppShell({ panel: fixedPanel, children }: AppShellProps) {
   if (error && !needsLogin) {
     return <ErrorState message={error.message} onRetry={() => void refetch()} />;
   }
+  if (!me && !error) return <AppShellSkeleton />;
   if (!me || !isAllowed) return null;
 
   return (

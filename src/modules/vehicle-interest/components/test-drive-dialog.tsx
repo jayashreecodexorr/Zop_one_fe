@@ -19,7 +19,8 @@ export function TestDriveDialog({ vehicle, onClose }: InterestDialogProps) {
       isDisabled={isLoading || !when}
       onSubmit={(event) => {
         event.preventDefault();
-        void schedule({ id: vehicle.id, body: { scheduled_at: when } }).then(({ data }) => {
+        const scheduledAt = new Date(when).toISOString();
+        void schedule({ id: vehicle.id, body: { scheduled_at: scheduledAt } }).then(({ data }) => {
           if (!data) return;
           notify.success(VEHICLE_INTEREST_TEXT.SCHEDULED);
           onClose();

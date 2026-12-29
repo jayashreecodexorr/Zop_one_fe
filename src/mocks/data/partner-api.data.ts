@@ -16,7 +16,7 @@ export const daysFromNow = (days: number): string =>
 export const API_KEYS: MockApiKey[] = [
   {
     id: 'key_zop_1',
-    name: 'ZOP DMS production',
+    name: 'DMS production',
     prefix: 'pk_ab12cd34e5f',
     last_four: 'b4c8',
     scopes: ['leads', 'inventory', 'deals'],
@@ -210,7 +210,7 @@ export const API_REQUESTS: ApiRequestDetail[] = Array.from({ length: LOG_SIZE },
       Authorization: `Bearer ${key?.prefix ?? ''}…${key?.last_four ?? ''}`,
       'Content-Type': isAdf ? 'application/xml' : 'application/json',
       'Idempotency-Key': `req-${10400 + index}`,
-      'User-Agent': 'ZOP-DMS/4.2',
+      'User-Agent': 'DMS/4.2',
     },
     request_body: typeof body === 'string' ? body : JSON.stringify(body, null, INDENT),
     response_body: JSON.stringify(

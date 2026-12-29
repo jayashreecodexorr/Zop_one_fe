@@ -1,7 +1,7 @@
 import { Switch } from '@/shared/components/ui/switch';
 import { TIMEFRAME_OPTIONS } from '../../lead-profile.constants';
 import { FormField, FormInput, FormSelect } from './form-field';
-import { AMOUNT_FIELDS, CREATE_LEAD_TEXT } from './lead-create.constants';
+import { AMOUNT_FIELDS, CREATE_LEAD_TEXT, GOAL_LABELS } from './lead-create.constants';
 import type { BudgetTradeInSectionProps } from './lead-create.types';
 import { SectionCard } from './section-card';
 
@@ -19,7 +19,7 @@ export function BudgetTradeInSection({
         {AMOUNT_FIELDS.map(({ key, label }) => (
           <FormInput
             key={key}
-            label={label}
+            label={key === 'payment_goal' ? GOAL_LABELS[values.payment_frequency] : label}
             inputMode="numeric"
             prefix={CREATE_LEAD_TEXT.CURRENCY}
             {...field(key)}

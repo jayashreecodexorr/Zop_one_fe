@@ -10,11 +10,11 @@ import { Page } from '@/shared/components/ui/page';
 import { Pagination } from '@/shared/components/ui/pagination';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { FilterSelect } from '@/shared/components/ui/select';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 import { useTenantAction } from '../hooks/use-tenant-action';
 import { useGetTenantsQuery } from '../tenants.api';
-import { TENANTS_TEXT, STATUS_OPTIONS } from '../tenants.constants';
+import { STATUS_OPTIONS, TENANT_COLUMNS, TENANTS_TEXT } from '../tenants.constants';
 import type { TenantStatus } from '../tenants.types';
 import { TenantDialogs } from './tenant-dialogs';
 import { TenantStats } from './tenant-stats';
@@ -27,7 +27,7 @@ export function TenantsPage() {
   const [status, setStatus] = useState<TenantStatus>();
   const debouncedSearch = useDebounce(search.trim());
   const { dialog, isOpening, run, add, close } = useTenantAction();
-  const { data, error, isFetching, refetch } = useGetTenantsQuery({
+  const { data, currentData, error, isFetching, refetch } = useGetTenantsQuery({
     page,
     limit: DEFAULT_PAGE_SIZE,
     search: debouncedSearch || undefined,
@@ -36,7 +36,9 @@ export function TenantsPage() {
 
   const content = () => {
     if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
-    if (!data) return <Skeleton className="min-h-96 flex-1" />;
+    if (!data || (!currentData && data.items.length === 0)) {
+      return <TableSkeleton headers={TENANT_COLUMNS} hasAvatar />;
+    }
     if (data.items.length === 0) {
       return (
         <Card>
@@ -46,7 +48,11 @@ export function TenantsPage() {
     }
     return (
       <>
-        <TenantTable tenants={data.items} isOpening={isOpening} onAction={run} />
+        {currentData ? (
+          <TenantTable tenants={currentData.items} isOpening={isOpening} onAction={run} />
+        ) : (
+          <TableSkeleton headers={TENANT_COLUMNS} rows={data.items.length} hasAvatar />
+        )}
         <Pagination
           list={data}
           unit={TENANTS_TEXT.UNIT}

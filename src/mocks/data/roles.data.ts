@@ -99,5 +99,3 @@ export const VIEW_PERMISSIONS: Permission[] = [
   'reports.view',
   'reports.team',
 ];
-
-export const SUPER_ADMIN_ROLE = 'Super Admin';

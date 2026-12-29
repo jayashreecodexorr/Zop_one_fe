@@ -22,7 +22,7 @@ import { formatDateTime } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { COLOR_SWATCHES, INVENTORY_TEXT, VEHICLE_STATUSES } from '../inventory.constants';
 import type { FieldRow, VehicleHeaderProps, VehicleSectionProps } from '../inventory.types';
-import { vehicleName } from '../inventory.utils';
+import { coverOf, vehicleName } from '../inventory.utils';
 import { ReadyRing } from './ready-ring';
 
 const STAT = 'flex min-w-20 flex-col items-center justify-center gap-1 px-3 py-2 text-xs';
@@ -88,9 +88,9 @@ function VehicleStats({ vehicle }: VehicleSectionProps) {
       </div>
       <div className={STAT}>
         <dd>
-          {vehicle.checks.is_inspected ? (
-            <CircleCheck size={22} className="text-success" />
-          ) : (
+          {!vehicle.checks && <span className="text-muted">{INVENTORY_TEXT.NONE}</span>}
+          {vehicle.checks?.is_inspected && <CircleCheck size={22} className="text-success" />}
+          {vehicle.checks?.is_inspected === false && (
             <Clock size={22} className="text-warning" aria-label={INVENTORY_TEXT.PENDING} />
           )}
         </dd>
@@ -104,6 +104,7 @@ function VehicleStats({ vehicle }: VehicleSectionProps) {
 export function VehicleHeader({ vehicle, order }: VehicleHeaderProps) {
   const router = useAppRouter();
   const look = VEHICLE_STATUSES[vehicle.availability];
+  const cover = coverOf(vehicle);
   const at = order.indexOf(vehicle.id);
   const move = (step: number) => {
     const id = order[at + step];
@@ -113,8 +114,8 @@ export function VehicleHeader({ vehicle, order }: VehicleHeaderProps) {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <span className="bg-page rounded-card relative flex h-18 w-24 shrink-0 items-center justify-center overflow-hidden">
-        {vehicle.photos[0] ? (
-          <Image src={vehicle.photos[0]} alt="" fill className="object-contain p-1.5" />
+        {cover ? (
+          <Image src={cover} alt="" fill className="object-contain p-1.5" />
         ) : (
           <Car size={24} className="text-muted" />
         )}
@@ -161,7 +162,7 @@ export function VehicleHeader({ vehicle, order }: VehicleHeaderProps) {
         </p>
         <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
           <Badge tone={look.tone}>{look.label}</Badge>
-          <Badge tone="neutral">{vehicle.sub_status}</Badge>
+          {vehicle.sub_status && <Badge tone="neutral">{vehicle.sub_status}</Badge>}
           <span className="text-muted">
             {INVENTORY_TEXT.UPDATED} {formatDateTime(vehicle.updated_at)}
           </span>

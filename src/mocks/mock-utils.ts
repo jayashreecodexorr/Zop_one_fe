@@ -8,7 +8,6 @@ const HTTP_CREATED = 201;
 
 /** Status and fixed message of every error code, as zopone_be sends them. */
 const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorInfo>> = {
-  RATE_LIMITED: { status: 429, message: 'Too many requests. Wait a minute and try again' },
   VALIDATION_FAILED: { status: 400, message: 'Invalid input' },
   INVALID_CREDENTIALS: { status: 401, message: 'Invalid email or password' },
   ACCOUNT_INACTIVE: {
@@ -29,9 +28,10 @@ const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorInfo>> = {
   INVALID_STATE: { status: 409, message: 'This action is not possible right now' },
   TENANT_SUSPENDED: {
     status: 403,
-    message: 'Your dealership is suspended. Please contact support',
+    message: 'Your dealership is deactivated. Please contact support',
   },
   INVITE_USED: { status: 409, message: 'This invite was already accepted. Please log in' },
+  RATE_LIMITED: { status: 429, message: 'Too many requests. Wait a minute and try again' },
   LINK_REAUTH_REQUIRED: { status: 409, message: 'Password changed. Sign in again to switch' },
 };
 

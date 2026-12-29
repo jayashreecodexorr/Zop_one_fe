@@ -3,7 +3,7 @@ import { JOURNEY_STAGE_OF, STAGE_ORDER, type OpportunityStage } from '@/modules/
 import { dayFromToday } from '../mock-utils';
 import type { MockLead, OpportunitySeed, PipelinePlan } from '../mocks.types';
 import { EXAMPLES } from './pipeline-examples.data';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { USERS } from './users.data';
 
 const BOARD_OF: Partial<Record<JourneyStage, OpportunityStage>> = {

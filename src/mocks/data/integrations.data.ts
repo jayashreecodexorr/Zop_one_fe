@@ -9,7 +9,7 @@ const notConnected = (key: Integration['key']): Integration => ({
   error: null,
 });
 
-/** Only ZOP DMS is connected: every other provider waits for its Connect. */
+/** Only the DMS is connected: every other provider waits for its Connect. */
 export const INTEGRATIONS: Integration[] = [
   { ...notConnected('partner_api'), status: 'connected', is_enabled: true, account: 'Partner API' },
   notConnected('website_forms'),

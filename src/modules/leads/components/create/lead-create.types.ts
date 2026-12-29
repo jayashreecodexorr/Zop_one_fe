@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode } from 'react';
 import type { Vehicle } from '@/modules/inventory';
 import type { SelectOption } from '@/shared/types/common.types';
 import type { FormField } from '@/shared/types/form.types';
-import type { ProfileAmountField, Timeframe } from '../../lead-profile.types';
+import type { PaymentFrequency, ProfileAmountField, Timeframe } from '../../lead-profile.types';
 import type { LeadDetail, JourneyStage, LeadSource, LeadType } from '../../leads.types';
 
 /** Text fields of the Create Lead form; the vehicles and the customer are kept apart. */
@@ -22,6 +22,8 @@ export interface CreateLeadValues extends Record<ProfileAmountField['key'], stri
   journey_stage: JourneyStage;
   type: LeadType;
   timeframe: Timeframe | '';
+  /** Kept as saved; new leads give the payment goal per month. */
+  payment_frequency: PaymentFrequency;
   tradeVehicle: string;
   tradeValue: string;
   tradePayoff: string;

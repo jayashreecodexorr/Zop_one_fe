@@ -6,16 +6,16 @@ import { useState } from 'react';
 import { Breadcrumb } from '@/shared/components/layout/breadcrumb';
 import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
 import { editLeadPath, ROUTES } from '@/shared/constants/routes.constants';
 import { notify } from '@/shared/utils/notify';
 import { useGetLeadQuery, useUpdateLeadMutation } from '../../leads.api';
 import { LEADS_TEXT } from '../../leads.constants';
 import { CARD_GROUP } from '../../lead-profile.constants';
-import type { OpenLeadStatus } from '../../leads.types';
+import type { LeadStatus } from '../../leads.types';
 import { DETAIL_TABS, DETAIL_TEXT } from './lead-detail.constants';
 import type { DetailTab, HeaderAction, LeadDetailPageProps, LeadDialog } from './lead-detail.types';
 import { LeadInfoCards } from '../profile/lead-info-cards';
+import { LeadDetailSkeleton } from './lead-detail-skeleton';
 import { LeadHeader } from './lead-header';
 import { LeadSidePanel } from './lead-side-panel';
 import { LeadTabs } from './lead-tabs';
@@ -54,7 +54,7 @@ export function LeadDetailPage({
   };
   const closeDialog = () => setDialog(undefined);
 
-  const changeStatus = (status: OpenLeadStatus) => {
+  const changeStatus = (status: LeadStatus) => {
     void updateLead({ id, body: { status_code: status } }).then(({ error: failed }) =>
       failed ? notify.error(failed.message) : notify.success(DETAIL_TEXT.STATUS_SAVED),
     );
@@ -76,8 +76,7 @@ export function LeadDetailPage({
     return (
       <Page isFitted>
         {breadcrumb}
-        <Skeleton className="h-16" />
-        <Skeleton className="min-h-96 flex-1" />
+        <LeadDetailSkeleton />
       </Page>
     );
   }
@@ -88,12 +87,7 @@ export function LeadDetailPage({
       {/* The lead's header and its tabs */}
       <div className="bg-canvas z-15 -mt-2 shrink-0 pt-2 [@media(min-height:560px)]:sticky [@media(min-height:560px)]:top-header">
         <div className="flex flex-col gap-2 px-2 pt-1">
-          <LeadHeader
-            lead={lead}
-            hasJourney={tab === 'conversation'}
-            onStatusChange={changeStatus}
-            onAction={handleAction}
-          />
+          <LeadHeader lead={lead} onStatusChange={changeStatus} onAction={handleAction} />
           <LeadTabs lead={lead} items={DETAIL_TABS} value={tab} onChange={setTab} />
         </div>
       </div>

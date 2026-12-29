@@ -8,8 +8,10 @@ import { useCan } from '@/modules/auth';
 import { useGetLeadStatsQuery } from '@/modules/leads';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
+import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { FilterSelect } from '@/shared/components/ui/select';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { NEXT_ACTION_TYPES } from '@/modules/leads';
@@ -23,6 +25,8 @@ const TaskDoneDialog = dynamic(() =>
 );
 const AddTaskDialog = dynamic(() => import('./add-task-dialog').then((file) => file.AddTaskDialog));
 
+const LOADING_NUMBER = <Skeleton className="my-1 h-6 w-10" />;
+
 export function TasksPage({ view: chosen }: TasksPageProps) {
   const router = useAppRouter();
   const canViewTeam = useCan('leads.viewAll');
@@ -31,7 +35,7 @@ export function TasksPage({ view: chosen }: TasksPageProps) {
   const [filters, setFilters] = useState<TaskFilters>({});
   const [done, setDone] = useState<Task>();
   const [isAdding, setIsAdding] = useState(false);
-  const { data } = useGetTasksQuery({ view, ...filters });
+  const { data, currentData, error, refetch } = useGetTasksQuery({ view, ...filters });
   const { data: stats } = useGetLeadStatsQuery(undefined, { skip: view !== 'team' });
 
   return (
@@ -85,24 +89,34 @@ export function TasksPage({ view: chosen }: TasksPageProps) {
       </div>
       <div className="grid items-start gap-2 lg:grid-cols-[1fr_15rem]">
         <div className="flex flex-col gap-2">
-          {GROUP_ORDER.map((group) => (
-            <TaskGroupSection
-              key={group}
-              group={group}
-              tasks={data?.groups[group]}
-              showOwner={view === 'team'}
-              onDone={setDone}
-            />
-          ))}
+          {error && !currentData && (
+            <ErrorState message={error.message} onRetry={() => void refetch()} />
+          )}
+          {(currentData ?? !error) &&
+            GROUP_ORDER.map((group) => (
+              <TaskGroupSection
+                key={group}
+                group={group}
+                tasks={currentData?.groups[group]}
+                showOwner={view === 'team'}
+                onDone={setDone}
+              />
+            ))}
         </div>
         <div className="flex flex-col gap-2">
           <Card padding="sm">
             <p className="text-muted text-xs">{TASKS_TEXT.COMPLETED}</p>
-            <p className="text-2xl font-bold">{data?.completed_this_week ?? '…'}</p>
+            <p className="text-2xl font-bold">{data ? data.completed_this_week : LOADING_NUMBER}</p>
           </Card>
           <Card padding="sm">
             <p className="text-muted text-xs">{TASKS_TEXT.ON_TIME}</p>
-            <p className="text-2xl font-bold">{data ? `${data.on_time_rate}%` : '…'}</p>
+            <p className="text-2xl font-bold">
+              {data
+                ? data.on_time_rate === null
+                  ? TASKS_TEXT.NO_RATE
+                  : `${data.on_time_rate}%`
+                : LOADING_NUMBER}
+            </p>
           </Card>
         </div>
       </div>

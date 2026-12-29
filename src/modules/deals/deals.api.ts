@@ -17,7 +17,7 @@ const dealsApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/deals/${encodeURIComponent(id)}/deliver`, method: 'POST' }),
       invalidatesTags: (result) => (result ? ['Deal', 'Home'] : []),
     }),
-    /** Reads the deals of ZOP DMS now instead of waiting for the next sync. */
+    /** Reads the deals of the DMS now instead of waiting for the next sync. */
     syncDeals: build.mutation<null, void>({
       query: () => ({ url: '/deals/sync', method: 'POST' }),
       invalidatesTags: ['Deal'],

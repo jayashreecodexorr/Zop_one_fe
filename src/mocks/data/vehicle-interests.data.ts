@@ -78,7 +78,7 @@ const interestOf = (lead: MockLead, name: string, index: number): InterestVehicl
     end_reason: null,
     photos: inventory
       ? Array.from(
-          { length: Math.max(inventory.photo_count, MIN_PHOTOS) },
+          { length: Math.max(inventory.photo_count ?? 0, MIN_PHOTOS) },
           () => inventory.image_url,
         )
       : [],

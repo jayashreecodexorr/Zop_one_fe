@@ -2,7 +2,7 @@
 
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { CardSkeleton, RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { useGetApiKeysQuery, useGetPartnerApiQuery } from '../partner-api.api';
 import { PARTNER_TABS, PARTNER_TEXT } from '../partner-api.constants';
@@ -32,7 +32,13 @@ export function PartnerApiTabs() {
   const { data: partner } = useGetPartnerApiQuery();
   const { data: keys = [] } = useGetApiKeysQuery();
 
-  if (!partner) return <Skeleton className="h-96" />;
+  if (!partner) {
+    return (
+      <CardSkeleton>
+        <RowsSkeleton rows={6} />
+      </CardSkeleton>
+    );
+  }
 
   return (
     <>

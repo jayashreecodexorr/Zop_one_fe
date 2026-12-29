@@ -1,7 +1,7 @@
 import { CalendarX } from 'lucide-react';
 import { Badge } from '@/shared/components/ui/badge';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { formatDateTime } from '@/shared/utils/format-date';
 import {
@@ -16,7 +16,7 @@ const CELL = 'px-1.5 py-2';
 
 /** The appointments of the week as rows. */
 export function ListView({ list, onOpen }: ListViewProps) {
-  if (!list) return <Skeleton className="h-64" />;
+  if (!list) return <TableSkeleton headers={LIST_HEADERS} />;
   if (list.items.length === 0)
     return <EmptyState icon={CalendarX} title={APPOINTMENTS_TEXT.NO_WEEK} />;
 

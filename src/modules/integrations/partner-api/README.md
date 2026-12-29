@@ -1,4 +1,4 @@
-# Partner API (ZOP DMS)
+# Partner API (DMS)
 
 No page of its own: it is the **DMS and partners** tab of `/integrations`, with tabs API keys (stats and keys), API list
 (each partner API opens its description and answer) and Activity log. Needs `integrations.manage`; Create, Rotate,

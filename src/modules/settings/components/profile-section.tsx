@@ -1,7 +1,7 @@
 'use client';
 
 import { Card } from '@/shared/components/ui/card';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { FieldsSkeleton } from '@/shared/components/ui/skeletons';
 import { useGetDealershipProfileQuery } from '../settings.api';
 import { PROFILE_FIELDS, SETTINGS_TEXT } from '../settings.constants';
 
@@ -20,7 +20,7 @@ export function ProfileSection() {
           ))}
         </dl>
       ) : (
-        <Skeleton className="h-48" />
+        <FieldsSkeleton rows={5} columns={2} />
       )}
     </Card>
   );

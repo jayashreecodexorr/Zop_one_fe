@@ -19,14 +19,53 @@ export interface Task {
   done_at: string | null;
 }
 
-/** Response of GET /tasks: open tasks by group, and the ones done today. */
+/** Types of the backend; the CRM shows them as Call, Message, Email or Task. */
+export type TaskType =
+  'call' | 'sms' | 'email' | 'follow_up' | 'collect_documents' | 'reschedule' | 'other';
+
+/** A task as the backend sends it. */
+export interface TaskItem {
+  id: string;
+  lead_id: string | null;
+  customer: string;
+  task_type: TaskType;
+  title: string;
+  due_at: string;
+  assigned_to: string | null;
+  assigned_to_name: string | null;
+  completed_at: string | null;
+}
+
+/** A next step as the backend takes it. */
+export interface TaskStepDto {
+  task_type: TaskType;
+  title: string;
+  due_at: string;
+}
+
+/** Body of POST /tasks/:id/complete. */
+export interface CompleteTaskBody {
+  next: TaskStepDto | null;
+}
+
+/** Body of POST /tasks. */
+export interface CreateTaskBody extends TaskStepDto {
+  lead_id: string;
+}
+
+/** GET /tasks as the backend sends it. */
+export interface TaskListItems extends Omit<TaskList, 'groups'> {
+  groups: Record<TaskGroup, TaskItem[]>;
+}
+
+/** GET /tasks as the screens use it: open tasks by group, and the ones done today. */
 export interface TaskList {
   groups: Record<TaskGroup, Task[]>;
   /** Open tasks; `team` is null without leads.viewAll. */
   tabs: Record<TaskView, number | null>;
   completed_this_week: number;
-  /** Percent of tasks done before they were due, this week. */
-  on_time_rate: number;
+  /** Percent of tasks done before they were due, this week; null when none was done. */
+  on_time_rate: number | null;
 }
 
 export interface TaskArgs {
@@ -38,7 +77,7 @@ export interface TaskArgs {
   lead_id?: string;
 }
 
-/** Body of POST /tasks/:id/complete; `next` becomes a new task for the same customer. */
+/** What POST /tasks/:id/complete saves; `next` becomes a new task for the same customer. */
 export interface CompleteTaskDto {
   next: NextActionDto | null;
 }
@@ -47,7 +86,7 @@ export interface CompleteTaskArgs extends CompleteTaskDto {
   id: string;
 }
 
-/** Body of POST /tasks. */
+/** What POST /tasks saves. */
 export interface CreateTaskDto extends NextActionDto {
   lead_id: string;
 }
@@ -75,6 +114,8 @@ export interface TaskRowProps {
 
 export interface TaskGroupSectionProps {
   group: TaskGroup;
+  /** In place of the label of the group. */
+  label?: string | undefined;
   tasks: Task[] | undefined;
   showOwner: boolean;
   onDone: (task: Task) => void;

@@ -15,14 +15,14 @@ export function VehicleDisclosures({ vehicle }: VehicleSectionProps) {
       <div className="grid gap-x-8 md:grid-cols-2">
         <FieldList
           rows={[
-            { label: INVENTORY_TEXT.ACCIDENT, value: yesNo(disclosures.has_accident) },
-            { label: INVENTORY_TEXT.LIEN, value: yesNo(disclosures.has_lien) },
+            { label: INVENTORY_TEXT.ACCIDENT, value: yesNo(disclosures?.has_accident) },
+            { label: INVENTORY_TEXT.LIEN, value: yesNo(disclosures?.has_lien) },
           ]}
         />
         <FieldList
           rows={[
-            { label: INVENTORY_TEXT.BRAND, value: disclosures.brand },
-            { label: INVENTORY_TEXT.REBUILT, value: yesNo(disclosures.is_rebuilt) },
+            { label: INVENTORY_TEXT.BRAND, value: disclosures?.brand },
+            { label: INVENTORY_TEXT.REBUILT, value: yesNo(disclosures?.is_rebuilt) },
           ]}
         />
       </div>
@@ -33,6 +33,13 @@ export function VehicleDisclosures({ vehicle }: VehicleSectionProps) {
 /** Front-line readiness: photos, inspection, price and website. */
 export function VehicleInspection({ vehicle }: VehicleSectionProps) {
   const { checks } = vehicle;
+  if (!checks) {
+    return (
+      <Card title={INVENTORY_TEXT.READINESS} icon={ClipboardCheck}>
+        <p className="text-muted text-sm">{INVENTORY_TEXT.NOT_SENT}</p>
+      </Card>
+    );
+  }
   const steps = [
     { label: INVENTORY_TEXT.HAS_PHOTOS, isDone: checks.has_photos },
     { label: INVENTORY_TEXT.INSPECTED, isDone: checks.is_inspected },

@@ -7,11 +7,16 @@ import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { Pagination } from '@/shared/components/ui/pagination';
 import { Select } from '@/shared/components/ui/select';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination.constants';
 import { useGetCustomersQuery } from '../customers.api';
-import { CUSTOMER_FILTERS, CUSTOMER_SORTS, CUSTOMERS_TEXT } from '../customers.constants';
+import {
+  CUSTOMER_COLUMNS,
+  CUSTOMER_FILTERS,
+  CUSTOMER_SORTS,
+  CUSTOMERS_TEXT,
+} from '../customers.constants';
 import type { CustomerFilter, CustomerSort } from '../customers.types';
 import { CustomerTable } from './customer-table';
 
@@ -20,7 +25,7 @@ export function CustomersPage() {
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<CustomerFilter>('all');
   const [sort, setSort] = useState<CustomerSort>('last_activity');
-  const { data, error, isFetching, refetch } = useGetCustomersQuery({
+  const { data, currentData, error, isFetching, refetch } = useGetCustomersQuery({
     page,
     limit: DEFAULT_PAGE_SIZE,
     filter,
@@ -30,7 +35,9 @@ export function CustomersPage() {
 
   const content = () => {
     if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
-    if (!data) return <Skeleton className="min-h-96 flex-1" />;
+    if (!data || (!currentData && data.items.length === 0)) {
+      return <TableSkeleton headers={CUSTOMER_COLUMNS} hasAvatar />;
+    }
     if (data.items.length === 0) {
       return (
         <Card>
@@ -44,7 +51,11 @@ export function CustomersPage() {
     }
     return (
       <>
-        <CustomerTable customers={data.items} />
+        {currentData ? (
+          <CustomerTable customers={currentData.items} />
+        ) : (
+          <TableSkeleton headers={CUSTOMER_COLUMNS} rows={data.items.length} hasAvatar />
+        )}
         <Pagination
           list={data}
           unit={CUSTOMERS_TEXT.UNIT}

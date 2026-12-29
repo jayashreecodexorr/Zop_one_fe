@@ -7,17 +7,14 @@ import type { PanelKey } from '@/shared/types/common.types';
 import type {
   AcceptInviteDto,
   ChangePasswordDto,
-  CodeSent,
   CurrentUser,
   ForgotPasswordDto,
   ForgotPasswordResult,
-  InviteCodeDto,
   InviteInfo,
   LoginDto,
   LoginResult,
   PermissionNeed,
   ResetPasswordDto,
-  VerifyInviteCodeDto,
   VerifyResetCodeDto,
   ViewSessionDto,
 } from './auth.types';
@@ -34,12 +31,6 @@ export const authApi = baseApi.injectEndpoints({
     }),
     getInvite: build.query<InviteInfo, string>({
       query: (token) => `/auth/invites/${encodeURIComponent(token)}`,
-    }),
-    sendInviteCode: build.mutation<CodeSent, InviteCodeDto>({
-      query: (body) => ({ url: '/auth/invites/send-code', method: 'POST', body }),
-    }),
-    verifyInviteCode: build.mutation<null, VerifyInviteCodeDto>({
-      query: (body) => ({ url: '/auth/invites/verify-code', method: 'POST', body }),
     }),
     acceptInvite: build.mutation<LoginResult, AcceptInviteDto>({
       query: (body) => ({ url: '/auth/accept-invite', method: 'POST', body }),
@@ -72,8 +63,6 @@ export const {
   useLoginMutation,
   useLogoutMutation,
   useGetInviteQuery,
-  useSendInviteCodeMutation,
-  useVerifyInviteCodeMutation,
   useAcceptInviteMutation,
   useForgotPasswordMutation,
   useVerifyResetCodeMutation,

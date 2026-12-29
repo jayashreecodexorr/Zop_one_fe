@@ -1,8 +1,7 @@
 import type { AuditAction, AuditEntry } from '@/modules/admin/audit-log';
 import { dayFromToday } from '../mock-utils';
-import { SUPER_ADMIN } from './users.data';
 
-const ARJUN = { name: SUPER_ADMIN.name, email: SUPER_ADMIN.email };
+const ARJUN = { name: 'Arjun', email: 'arjun@zop1.example' };
 const NOAH = { name: 'Noah Fischer', email: 'noah.fischer@zop1.example' };
 
 const entry = (
@@ -29,7 +28,7 @@ export const AUDIT_LOG: AuditEntry[] = [
     ARJUN,
     'view.started',
     'Cardora Group',
-    'Opened the CRM read-only to check the ZOP sync',
+    'Opened the CRM read-only to check the DMS sync',
   ),
   entry(0, '08:40', NOAH, 'invite.resent', 'Prairie Cars', 'Invite sent again to Ben Morris'),
   entry(
@@ -38,9 +37,9 @@ export const AUDIT_LOG: AuditEntry[] = [
     ARJUN,
     'tenant.suspended',
     'Lakeshore Auto',
-    'Suspended: invoice 90 days overdue',
+    'Deactivated: invoice 90 days overdue',
   ),
-  entry(-1, '11:30', NOAH, 'view.started', 'Northway Motors', 'Looked at the ZOP reconnect error'),
+  entry(-1, '11:30', NOAH, 'view.started', 'Northway Motors', 'Looked at the DMS reconnect error'),
   entry(
     -2,
     '14:20',
@@ -69,14 +68,3 @@ export const AUDIT_LOG: AuditEntry[] = [
     'Created with its location and owner',
   ),
 ];
-
-export const addAudit = (
-  action: AuditAction,
-  tenant: string | null,
-  details: string,
-  actor = ARJUN,
-): void => {
-  AUDIT_LOG.unshift(
-    entry(0, new Date().toTimeString().slice(0, 5), actor, action, tenant, details),
-  );
-};

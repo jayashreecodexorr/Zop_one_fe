@@ -3,16 +3,16 @@
 import { Activity, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { EmptyState } from '@/shared/components/ui/empty-state';
+import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Pagination } from '@/shared/components/ui/pagination';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { FilterSelect } from '@/shared/components/ui/select';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination.constants';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 import { DateRange } from '../../partner-api/components/date-range';
 import { RequestsTable } from '../../partner-api/components/requests-table';
-import { OUTCOME_OPTIONS } from '../../partner-api/partner-api.constants';
+import { OUTCOME_OPTIONS, requestHeadersOf } from '../../partner-api/partner-api.constants';
 import type { DateRangeProps, RequestOutcome } from '../../partner-api/partner-api.types';
 import { useGetFormRequestsQuery } from '../website-forms.api';
 import { WEBSITE_TEXT } from '../website-forms.constants';
@@ -36,7 +36,7 @@ export function FormsActivityLog({ site, onClearSite }: FormsActivityLogProps) {
   const [status, setStatus] = useState<RequestOutcome>();
   const [range, setRange] = useState({ from: '', to: '' });
   const typed = useDebounce(search.trim());
-  const { data, isFetching } = useGetFormRequestsQuery({
+  const { data, currentData, error, isFetching, refetch } = useGetFormRequestsQuery({
     page,
     limit: DEFAULT_PAGE_SIZE,
     site_id: site?.id,
@@ -52,8 +52,9 @@ export function FormsActivityLog({ site, onClearSite }: FormsActivityLogProps) {
   };
 
   const content = () => {
-    if (!data) return <Skeleton className="m-4 h-60" />;
-    if (data.items.length === 0)
+    if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
+    if (!currentData) return <TableSkeleton headers={requestHeadersOf(TARGET.label)} isFlush />;
+    if (currentData.items.length === 0)
       return (
         <EmptyState
           icon={Activity}
@@ -61,7 +62,7 @@ export function FormsActivityLog({ site, onClearSite }: FormsActivityLogProps) {
           hint={WEBSITE_TEXT.NO_REQUESTS_HINT}
         />
       );
-    return <RequestsTable rows={data.items} target={TARGET} Drawer={FormRequestDrawer} />;
+    return <RequestsTable rows={currentData.items} target={TARGET} Drawer={FormRequestDrawer} />;
   };
 
   return (

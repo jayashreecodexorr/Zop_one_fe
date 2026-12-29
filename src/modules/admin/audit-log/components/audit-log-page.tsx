@@ -3,11 +3,11 @@
 import { ScrollText } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/shared/components/ui/badge';
-import { EmptyState } from '@/shared/components/ui/empty-state';
+import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { FilterSelect } from '@/shared/components/ui/select';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 import { formatShort } from '@/shared/utils/format-date';
@@ -22,10 +22,16 @@ export function AuditLogPage() {
   const [tenant, setTenant] = useState<string>();
   const [search, setSearch] = useState('');
   const typed = useDebounce(search.trim());
-  const { data } = useGetAuditLogQuery({ action, tenant, search: typed || undefined });
+  const {
+    data: loaded,
+    currentData: data,
+    error,
+    refetch,
+  } = useGetAuditLogQuery({ action, tenant, search: typed || undefined });
 
   const content = () => {
-    if (!data) return <Skeleton className="h-96" />;
+    if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
+    if (!data) return <TableSkeleton headers={AUDIT_HEADERS} />;
     if (data.items.length === 0) return <EmptyState icon={ScrollText} title={AUDIT_TEXT.EMPTY} />;
     return (
       <Table headers={AUDIT_HEADERS} sort={undefined} onSort={() => undefined}>
@@ -68,7 +74,7 @@ export function AuditLogPage() {
         />
         <FilterSelect
           label={AUDIT_TEXT.DEALERSHIP}
-          options={(data?.tenants ?? []).map((name) => ({ value: name, label: name }))}
+          options={(loaded?.tenants ?? []).map((name) => ({ value: name, label: name }))}
           value={tenant}
           onChange={setTenant}
         />

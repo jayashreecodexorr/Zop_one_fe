@@ -3,15 +3,14 @@
 import { ChevronRight, Mail, Phone, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useCan } from '@/modules/auth';
-import { JOURNEY_STEPS, LEAD_SOURCES, LEAD_STATUSES } from '@/modules/leads';
+import { JOURNEY_STEPS, LEAD_SOURCES, LeadStatusBadge } from '@/modules/leads';
 import { Breadcrumb } from '@/shared/components/layout/breadcrumb';
 import { Avatar } from '@/shared/components/ui/avatar';
-import { Badge } from '@/shared/components/ui/badge';
 import { ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Bone, CardSkeleton, RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { leadPath, newLeadPath, ROUTES } from '@/shared/constants/routes.constants';
 import { formatDay, formatShort } from '@/shared/utils/format-date';
 import { useGetCustomerQuery } from '../customers.api';
@@ -41,8 +40,16 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
     return (
       <Page>
         {breadcrumb}
-        <Skeleton className="h-24" />
-        <Skeleton className="h-64" />
+        <Card className="flex items-center gap-4">
+          <Bone className="size-12 rounded-full!" />
+          <span className="flex flex-1 flex-col gap-2">
+            <Bone className="h-4 w-48" />
+            <Bone className="h-3 w-72 max-w-full" />
+          </span>
+        </Card>
+        <CardSkeleton>
+          <RowsSkeleton rows={5} />
+        </CardSkeleton>
       </Page>
     );
   }
@@ -91,7 +98,6 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
         )}
         <ul className="divide-line divide-y">
           {customer.leads.map((lead) => {
-            const status = LEAD_STATUSES[lead.status_code];
             const stage = JOURNEY_STEPS.find(({ value }) => value === lead.journey_stage);
             return (
               <li key={lead.id}>
@@ -108,7 +114,7 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
                       {lead.owner?.name ?? CUSTOMERS_TEXT.NOBODY} • {formatDay(lead.created_at)}
                     </span>
                   </span>
-                  <Badge tone={status.tone}>{status.label}</Badge>
+                  <LeadStatusBadge status={lead.status_code} />
                   <ChevronRight size={14} className="text-muted" />
                 </Link>
               </li>

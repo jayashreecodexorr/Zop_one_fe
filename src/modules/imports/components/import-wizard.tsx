@@ -2,6 +2,7 @@
 
 import { CircleCheck, FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
+import { useLocationFilter } from '@/modules/workspace';
 import { Button } from '@/shared/components/ui/button';
 import { Dialog } from '@/shared/components/ui/dialog';
 import { FormError } from '@/shared/components/ui/form';
@@ -22,6 +23,8 @@ import { ImportPreviewTable } from './import-preview-table';
  */
 export function ImportWizard({ type, onClose }: ImportWizardProps) {
   const look = IMPORT_TYPES[type];
+  const { location, locations } = useLocationFilter();
+  const storeId = location?.id ?? locations[0]?.id;
   const [step, setStep] = useState<ImportStep>('upload');
   const [columns, setColumns] = useState<ImportColumn[]>([]);
   const [readFile, reading] = usePreviewImportMutation();
@@ -57,6 +60,7 @@ export function ImportWizard({ type, onClose }: ImportWizardProps) {
       type,
       file_id: preview.file_id,
       mapping: mappingOf(),
+      ...(type === 'leads' && storeId && { store_id: storeId }),
     });
     if (data) setStep('import');
   };

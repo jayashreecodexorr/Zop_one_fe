@@ -5,11 +5,10 @@ import {
   type VehicleDetail,
   type VehicleLead,
 } from '@/modules/inventory';
-import { JOURNEY_STEPS } from '@/modules/leads';
 import type { MockLead } from '../mocks.types';
 import { activityAt } from '../mock-utils';
 import { LEADS } from './leads.data';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { INVENTORY, isInspected } from './vehicles.data';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -37,8 +36,7 @@ export const withLeadCount = (vehicle: Vehicle): Vehicle => ({
 const toLead = (lead: MockLead): VehicleLead => ({
   id: lead.id,
   name: lead.name,
-  stage:
-    JOURNEY_STEPS.find(({ value }) => value === lead.journey_stage)?.label ?? lead.journey_stage,
+  journey_stage: lead.journey_stage,
   owner: lead.owner,
   last_activity_at: lead.last_activity?.at ?? null,
 });
@@ -50,7 +48,7 @@ const timelineOf = (vehicle: Vehicle, leads: VehicleLead[]): TimelineEvent[] => 
       id: 'synced',
       at: new Date(stocked).toISOString(),
       kind: 'synced',
-      text: 'Synced from ZOP DMS',
+      text: 'Synced from the DMS',
     },
     {
       id: 'price',
@@ -70,7 +68,7 @@ const timelineOf = (vehicle: Vehicle, leads: VehicleLead[]): TimelineEvent[] => 
       id: 'sold',
       at: new Date().toISOString(),
       kind: 'sold',
-      text: 'Sold in ZOP DMS',
+      text: 'Sold in the DMS',
     });
   }
   return events.sort((first, second) => second.at.localeCompare(first.at));
@@ -86,12 +84,12 @@ export const vehicleDetailOf = (vehicle: Vehicle): VehicleDetail => {
   const isFord = vehicle.make === 'Ford';
   return {
     ...withLeadCount(vehicle),
-    photos: Array.from({ length: vehicle.photo_count }, () => vehicle.image_url),
+    photos: Array.from({ length: vehicle.photo_count ?? 0 }, () => vehicle.image_url),
     checks: {
-      has_photos: vehicle.photo_count > 0,
+      has_photos: Boolean(vehicle.photo_count),
       is_inspected: isInspected(index),
       has_price: vehicle.advertised_price > 0,
-      is_live: vehicle.website_url !== null,
+      is_live: Boolean(vehicle.website_url),
     },
     spec: {
       vehicle_type: vehicle.condition === 'new' ? 'New' : index % 4 === 0 ? 'Certified' : 'Used',

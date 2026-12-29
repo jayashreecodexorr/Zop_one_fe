@@ -5,9 +5,10 @@ import { DETAIL_TEXT } from './lead-detail.constants';
 import type { PinnedNoteCardProps } from './lead-detail.types';
 import { NoteDialog } from './note-dialog';
 
-/** The pinned note; its author can change the text here. */
+/** The pinned note; its author can change the text here, or on the Notes tab when it has no id. */
 export function PinnedNoteCard({ leadId, note }: PinnedNoteCardProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const ownNote = 'id' in note && note.is_mine ? note : undefined;
 
   return (
     <section className="rounded-card relative flex items-center gap-2.5 bg-note px-3 py-1.5">
@@ -18,7 +19,7 @@ export function PinnedNoteCard({ leadId, note }: PinnedNoteCardProps) {
         <h2 className="text-subheading font-bold">{DETAIL_TEXT.PINNED_NOTE}</h2>
         <p className="text-compact">{note.body}</p>
       </div>
-      {note.is_mine && (
+      {ownNote && (
         <div className="absolute top-0 right-1">
           <IconButton
             icon={PencilLine}
@@ -28,7 +29,9 @@ export function PinnedNoteCard({ leadId, note }: PinnedNoteCardProps) {
           />
         </div>
       )}
-      {isEditing && <NoteDialog leadId={leadId} note={note} onClose={() => setIsEditing(false)} />}
+      {isEditing && ownNote && (
+        <NoteDialog leadId={leadId} note={ownNote} onClose={() => setIsEditing(false)} />
+      )}
     </section>
   );
 }

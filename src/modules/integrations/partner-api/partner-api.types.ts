@@ -21,7 +21,7 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT';
 /** A key of the partner API; the full key is never sent again after it was made. */
 export interface ApiKey {
   id: string;
-  /** Who uses the key, for example "ZOP DMS production". */
+  /** Who uses the key, for example "DMS production". */
   name: string;
   /** The start of the key, for example pk_ab12cd34e5f. */
   prefix: string;
@@ -71,7 +71,7 @@ export interface PartnerStats {
 
 export type RequestOutcome = 'success' | 'failed';
 
-/** One request of ZOP DMS to the partner API. */
+/** One request of the DMS to the partner API. */
 export interface ApiRequestLog {
   id: string;
   at: string;

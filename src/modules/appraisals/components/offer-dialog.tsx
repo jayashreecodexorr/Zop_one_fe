@@ -13,12 +13,12 @@ import {
 import type { OfferDialogProps, OfferForm } from './appraisal-props.types';
 
 /** A new amount for the customer; earlier offers stay in the history. */
-export function OfferDialog({ appraisal, onClose }: OfferDialogProps) {
+export function OfferDialog({ appraisal, response, onClose }: OfferDialogProps) {
   const [form, setForm] = useState<OfferForm>({
     stage: appraisal.offers.length === 0 ? 'initial' : 'revised',
     amount: '',
     expires_on: '',
-    response: 'pending',
+    response,
   });
   const [addOffer, { isLoading, error }] = useAddOfferMutation();
   const change = (patch: Partial<OfferForm>) => setForm((current) => ({ ...current, ...patch }));

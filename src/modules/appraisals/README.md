@@ -4,7 +4,7 @@ The Appraisals tab of a lead. A lead can have several appraisals, one for each o
 
 ## Endpoints
 
-Every endpoint answers with the whole `Appraisal`. The global `?store_id` applies to all of them.
+A real lead uses the backend; a demo lead uses the mock. Picking `accepted` without an accepted offer, or `offer_given` without any offer, opens the offer dialog. Every endpoint answers with the whole `Appraisal`. The global `?store_id` applies to all of them.
 
 | Method | Path                                     | Body                 | Notes                                                                                                               |
 | ------ | ---------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |

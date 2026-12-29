@@ -91,9 +91,18 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
                 label: VEHICLE_INTEREST_TEXT.COLOUR,
                 value: textOrDash(inventory?.exterior_colour),
               },
-              { label: VEHICLE_INTEREST_TEXT.INTERIOR, value: textOrDash(spec?.interior) },
-              { label: VEHICLE_INTEREST_TEXT.TRANSMISSION, value: textOrDash(spec?.transmission) },
-              { label: VEHICLE_INTEREST_TEXT.DRIVETRAIN, value: textOrDash(spec?.drivetrain) },
+              {
+                label: VEHICLE_INTEREST_TEXT.INTERIOR,
+                value: textOrDash(spec?.interior ?? detail?.interior_colour),
+              },
+              {
+                label: VEHICLE_INTEREST_TEXT.TRANSMISSION,
+                value: textOrDash(spec?.transmission ?? detail?.transmission),
+              },
+              {
+                label: VEHICLE_INTEREST_TEXT.DRIVETRAIN,
+                value: textOrDash(spec?.drivetrain ?? detail?.drivetrain),
+              },
             ]}
           />
         </div>

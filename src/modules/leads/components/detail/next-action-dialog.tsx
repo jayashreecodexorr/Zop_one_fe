@@ -5,6 +5,7 @@ import { Tabs } from '@/shared/components/ui/tabs';
 import { dayAt } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateLeadMutation } from '../../leads.api';
+import { toLocal } from '../../lead-times.utils';
 import type { BookAppointmentDto, UpdateLeadDto } from '../../leads.types';
 import { AppointmentFields } from './appointment-fields';
 import type { NextActionDialogProps, NextActionValues, NextChoice } from './lead-detail.types';
@@ -23,7 +24,7 @@ const startValues = ({ lead, mode }: Pick<NextActionDialogProps, 'lead' | 'mode'
   return {
     type: current?.type ?? 'call',
     title: current?.title ?? '',
-    due_at: current?.due_at.slice(0, 16) ?? dayAt(1, 10),
+    due_at: current ? toLocal(current.due_at) : dayAt(1, 10),
   } satisfies NextActionValues;
 };
 

@@ -6,7 +6,6 @@ import {
   type OpportunityCard,
   type OpportunityView,
 } from '@/modules/opportunities';
-import { withActiveTenant } from '../data/locations.data';
 import { dealInfoOf } from '../data/lead-profile.data';
 import { boardStageOf } from '../data/pipeline.data';
 import { leadsInView } from '../data/scope.data';
@@ -71,7 +70,7 @@ const matches = (card: OpportunityCard, params: URLSearchParams): boolean => {
 export const opportunitiesHandlers = [
   // "all" needs leads.viewAll; the tab counts ignore the filters
   http.get<never>(apiUrl('/opportunities'), ({ request }) => {
-    const user = withActiveTenant(crmUserOf(request));
+    const user = crmUserOf(request);
     const params = new URL(request.url).searchParams;
     const view: OpportunityView = params.get('view') === 'all' ? 'all' : 'mine';
     const canViewAll = hasPermission(user, 'leads.viewAll');

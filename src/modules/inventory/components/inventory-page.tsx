@@ -1,6 +1,6 @@
 'use client';
 
-import { CarFront, FileUp, PlugZap } from 'lucide-react';
+import { CarFront, FileUp } from 'lucide-react';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { useState } from 'react';
 import { useCan } from '@/modules/auth';
@@ -8,11 +8,11 @@ import { ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination.constants';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useGetInventorySummaryQuery, useGetVehiclesQuery } from '../inventory.api';
-import { INVENTORY_TEXT } from '../inventory.constants';
+import { INVENTORY_TEXT, VEHICLE_COLUMNS } from '../inventory.constants';
 import { FILTER_TEXT } from '../inventory-filters.constants';
 import type { InventoryFilters, InventoryPageProps } from '../inventory-filters.types';
 import { argsOf, chipsOf, clearedOf, queryOf, withoutGroup } from '../inventory-filters.utils';
@@ -25,7 +25,7 @@ import { InventorySummaryCards } from './inventory-summary-cards';
 import { InventoryTable } from './inventory-table';
 
 /**
- * Read-only stock from ZOP DMS. The URL keeps the filters (the filter button and the header search
+ * Read-only stock from the DMS. The URL keeps the filters (the filter button and the header search
  * write it; the number cards only show counts); a vehicle opens its page.
  */
 export function InventoryPage({ filters }: InventoryPageProps) {
@@ -43,7 +43,7 @@ export function InventoryPage({ filters }: InventoryPageProps) {
   }
   const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
   const { data: summary } = useGetInventorySummaryQuery();
-  const { data, error, isFetching, refetch } = useGetVehiclesQuery(
+  const { data, currentData, error, isFetching, refetch } = useGetVehiclesQuery(
     { ...argsOf(filters), page, limit, sort },
     { skip: summary?.is_connected === false },
   );
@@ -72,10 +72,16 @@ export function InventoryPage({ filters }: InventoryPageProps) {
       <Page>
         <Card>
           <EmptyState
-            icon={PlugZap}
-            title={INVENTORY_TEXT.NOT_CONNECTED}
-            hint={INVENTORY_TEXT.NOT_CONNECTED_TEXT}
-            action={<ButtonLink href={ROUTES.INTEGRATIONS}>{INVENTORY_TEXT.CONNECT}</ButtonLink>}
+            icon={CarFront}
+            title={INVENTORY_TEXT.NO_INVENTORY}
+            action={
+              canImport && (
+                <ButtonLink href={`${ROUTES.INVENTORY}/import`}>
+                  <FileUp size={15} />
+                  {INVENTORY_TEXT.IMPORT}
+                </ButtonLink>
+              )
+            }
           />
         </Card>
       </Page>
@@ -89,7 +95,9 @@ export function InventoryPage({ filters }: InventoryPageProps) {
 
   const content = () => {
     if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
-    if (!data) return <Skeleton className="m-2 flex-1" />;
+    if (!data || (!currentData && data.items.length === 0)) {
+      return <TableSkeleton headers={VEHICLE_COLUMNS} rows={12} isFlush />;
+    }
     if (data.items.length === 0) {
       return <EmptyState icon={CarFront} title={INVENTORY_TEXT.EMPTY} hint={emptyHint()} />;
     }
@@ -97,12 +105,16 @@ export function InventoryPage({ filters }: InventoryPageProps) {
       <>
         <div className="flex min-h-0 flex-1 flex-col overflow-x-auto [&_th]:text-caption [&_th]:tracking-wide [&_th]:uppercase [&_th_button]:uppercase [&_thead]:bg-[color-mix(in_srgb,var(--color-tint)_60%,white)]">
           <div className="flex min-h-0 min-w-320 flex-1 flex-col">
-            <InventoryTable
-              vehicles={data.items}
-              sort={sort}
-              onSort={toggleSort}
-              onOpen={openVehicle}
-            />
+            {currentData ? (
+              <InventoryTable
+                vehicles={currentData.items}
+                sort={sort}
+                onSort={toggleSort}
+                onOpen={openVehicle}
+              />
+            ) : (
+              <TableSkeleton headers={VEHICLE_COLUMNS} rows={12} isFlush />
+            )}
           </div>
         </div>
         <InventoryPagination

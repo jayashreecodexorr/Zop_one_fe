@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LeadTabContent, LeadTabs, useGetLeadQuery, type DetailTab } from '@/modules/leads';
 import { LeadTasks } from '@/modules/tasks';
 import { ErrorState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Bone, ChatSkeleton } from '@/shared/components/ui/skeletons';
 import { INBOX_LEAD_TABS } from '../conversations.constants';
 import { ConversationPanel } from './conversation-panel';
 import type { InboxChatProps } from './conversations-props.types';
@@ -19,8 +19,14 @@ export function InboxChat({ conversation, onBack }: InboxChatProps) {
   if (!lead) {
     return (
       <div className="flex h-full flex-col gap-2 p-2">
-        <Skeleton className="h-16" />
-        <Skeleton className="flex-1" />
+        <div className="border-line rounded-card flex items-center gap-3 border p-3">
+          <Bone className="size-10 rounded-full!" />
+          <span className="flex flex-col gap-2">
+            <Bone className="h-4 w-40" />
+            <Bone className="h-3 w-56" />
+          </span>
+        </div>
+        <ChatSkeleton />
       </div>
     );
   }

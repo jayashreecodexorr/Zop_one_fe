@@ -4,15 +4,15 @@ import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination.constants';
 import { Activity } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { EmptyState } from '@/shared/components/ui/empty-state';
+import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Pagination } from '@/shared/components/ui/pagination';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { FilterSelect } from '@/shared/components/ui/select';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 import { useGetApiKeysQuery, useGetApiRequestsQuery } from '../partner-api.api';
 import { PARTNER_DOCS } from '../partner-api-docs.constants';
-import { OUTCOME_OPTIONS, PARTNER_TEXT } from '../partner-api.constants';
+import { OUTCOME_OPTIONS, PARTNER_TEXT, requestHeadersOf } from '../partner-api.constants';
 import type { ActivityFilters, ApiRequestLog } from '../partner-api.types';
 import { maskedKey } from '../partner-api.utils';
 import { DateRange } from './date-range';
@@ -53,7 +53,7 @@ export function ActivityLog() {
   const [search, setSearch] = useState('');
   const typed = useDebounce(search.trim());
   const { data: keys = [] } = useGetApiKeysQuery();
-  const { data, isFetching } = useGetApiRequestsQuery({
+  const { data, currentData, error, isFetching, refetch } = useGetApiRequestsQuery({
     page,
     limit: DEFAULT_PAGE_SIZE,
     status: filters.status,
@@ -70,10 +70,11 @@ export function ActivityLog() {
   };
 
   const content = () => {
-    if (!data) return <Skeleton className="m-4 h-96" />;
-    if (data.items.length === 0)
+    if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
+    if (!currentData) return <TableSkeleton headers={requestHeadersOf(TARGET.label)} isFlush />;
+    if (currentData.items.length === 0)
       return <EmptyState icon={Activity} title={PARTNER_TEXT.NO_MATCH} />;
-    return <RequestsTable rows={data.items} target={TARGET} Drawer={PartnerRequestDrawer} />;
+    return <RequestsTable rows={currentData.items} target={TARGET} Drawer={PartnerRequestDrawer} />;
   };
 
   return (

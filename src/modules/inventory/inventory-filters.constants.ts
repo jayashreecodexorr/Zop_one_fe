@@ -7,7 +7,7 @@ import type { InventoryTab, VehicleCondition, VehicleStatus } from './inventory.
 export const DEFAULT_TAB: InventoryTab = 'all';
 
 export const STATUS_OPTIONS: readonly SelectOption<VehicleStatus>[] = (
-  ['in_stock', 'in_transit', 'sold'] as const
+  ['in_stock', 'in_transit', 'reserved', 'sold', 'unavailable'] as const
 ).map((value) => ({ value, label: VEHICLE_STATUSES[value].label }));
 
 export const RANGE_KEYS: readonly RangeKey[] = [

@@ -78,5 +78,27 @@ interface EventLogEntry extends LogEntryBase {
   detail: string | null;
 }
 
+/** From GET /leads/:id/activity: a task, inquiry, call or file of the lead. */
+interface ActivityLogEntry extends LogEntryBase {
+  type: 'activity';
+  summary: string;
+}
+
+/** An entry of GET /leads/:id/activity (newest first). */
+export interface LeadActivity {
+  id: string;
+  /** "lead" for a change of the lead itself, else the record, for example "task". */
+  record_type: string;
+  event_code: string;
+  occurred_at: string;
+  actor: string;
+  summary: string;
+}
+
 export type LeadLogEntry =
-  StatusLogEntry | AssignedLogEntry | NotePinnedLogEntry | JourneyLogEntry | EventLogEntry;
+  | ActivityLogEntry
+  | StatusLogEntry
+  | AssignedLogEntry
+  | NotePinnedLogEntry
+  | JourneyLogEntry
+  | EventLogEntry;

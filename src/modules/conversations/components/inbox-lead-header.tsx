@@ -3,8 +3,9 @@ import Link from 'next/link';
 import {
   EngagementBadge,
   FlagButton,
-  HEADER_STATUS_OPTIONS,
+  isOpenLead,
   LeadContact,
+  useLeadStatuses,
   useUpdateLeadMutation,
 } from '@/modules/leads';
 import { Avatar } from '@/shared/components/ui/avatar';
@@ -20,7 +21,7 @@ import { InboxJourney } from './inbox-journey';
 /** The customer: name with engagement, lead status and flag; where and how to reach them below. */
 export function InboxLeadHeader({ lead, isPanelOpen, onBack }: InboxLeadHeaderProps) {
   const [updateLead] = useUpdateLeadMutation();
-  const openStatus = HEADER_STATUS_OPTIONS.find(({ value }) => value === lead.status_code)?.value;
+  const { openOptionsOf } = useLeadStatuses();
 
   return (
     <header className="mb-1 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
@@ -37,11 +38,11 @@ export function InboxLeadHeader({ lead, isPanelOpen, onBack }: InboxLeadHeaderPr
             <h1 className="text-title font-bold">{lead.name}</h1>
           </Link>
           <EngagementBadge engagement={lead.engagement} />
-          {openStatus && (
+          {isOpenLead(lead.status_code) && (
             <Select
               label={CONVERSATION_TEXT.STATUS}
-              options={HEADER_STATUS_OPTIONS}
-              value={openStatus}
+              options={openOptionsOf(lead.status_code)}
+              value={lead.status_code}
               onChange={(status) =>
                 void updateLead({ id: lead.id, body: { status_code: status } }).then(({ error }) =>
                   error

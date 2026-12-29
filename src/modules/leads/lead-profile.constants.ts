@@ -3,6 +3,7 @@ import type {
   CustomerKind,
   ProfileAmountField,
   Engagement,
+  PaymentFrequency,
   RequestedItemKey,
   RequestedItemStatus,
   Timeframe,
@@ -20,21 +21,33 @@ export const CUSTOMER_KINDS: Readonly<Record<CustomerKind, string>> = {
 };
 
 export const TIMEFRAMES: Readonly<Record<Timeframe, string>> = {
+  today: 'Today',
   this_week: 'This week',
   this_month: 'This month',
   three_months: 'Within 3 months',
+  later: 'Later',
+  undecided: 'Undecided',
   browsing: 'Just browsing',
 };
 
 export const TIMEFRAME_OPTIONS: readonly SelectOption<Timeframe>[] = (
-  ['this_week', 'this_month', 'three_months', 'browsing'] as const
+  ['today', 'this_week', 'this_month', 'three_months', 'later', 'undecided', 'browsing'] as const
 ).map((value) => ({ value, label: TIMEFRAMES[value] }));
+
+/** New leads ask for the payment goal per month; a lead from a partner may have another period. */
+export const DEFAULT_FREQUENCY: PaymentFrequency = 'monthly';
+
+export const PAYMENT_PERIODS: Readonly<Record<PaymentFrequency, string>> = {
+  weekly: 'per week',
+  bi_weekly: 'every 2 weeks',
+  monthly: 'per month',
+};
 
 /** The amount fields of the lead details, in the order of the forms. */
 export const PROFILE_AMOUNTS: readonly ProfileAmountField[] = [
   { key: 'budget_min', label: 'Budget from ($)' },
   { key: 'budget_max', label: 'Budget to ($)' },
-  { key: 'payment_goal', label: 'Payment goal per month ($)' },
+  { key: 'payment_goal', label: 'Payment goal ($)' },
   { key: 'max_down_payment', label: 'Down payment ($)' },
 ];
 
@@ -69,7 +82,6 @@ export const PROFILE_TEXT = {
   PAYMENT_GOAL: 'Payment goal',
   DOWN_PAYMENT: 'Down payment',
   TIMEFRAME: 'Timeframe',
-  PER_MONTH: 'per month',
   NOT_SET: '—',
   SCORE: 'Score',
   SOFT_PULL: 'Soft Pull',
@@ -87,6 +99,7 @@ export const PROFILE_TEXT = {
   REQUEST_TITLE: 'Request items',
   REQUEST_HINT: 'The customer gets one SMS and email listing these items.',
   REQUEST_SEND: 'Send request',
+  REQUESTING: 'Sending request',
   REQUEST_SENT: 'Sent to the customer by email.',
   REQUEST_NOT_EMAILED:
     'Marked as requested; the email could not be sent, so ask the customer yourself.',

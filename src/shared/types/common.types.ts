@@ -64,3 +64,11 @@ export interface NoteItem {
   author: string;
   at: string;
 }
+
+/** A moment as a clock in some time zone shows it. */
+export interface ZonedTime {
+  /** YYYY-MM-DD. */
+  day: string;
+  /** Minutes since midnight. */
+  minutes: number;
+}

@@ -73,6 +73,8 @@ export type OutcomeOption = SelectOption<CallOutcome>;
 
 export interface QueueListProps {
   list: QueueList | undefined;
+  /** Kept while another filter loads. */
+  counts: QueueList['counts'] | undefined;
   filter: QueueFilter;
   onFilterChange: (filter: QueueFilter) => void;
   activeId: string | undefined;

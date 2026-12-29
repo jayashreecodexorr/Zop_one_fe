@@ -2,7 +2,7 @@ import type { UserSummary } from '@/shared/types/user.types';
 import { dayFromToday } from '../mock-utils';
 import type { MockTask, TaskSeed, TaskStat } from '../mocks.types';
 import { LEADS } from './leads.data';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { USERS } from './users.data';
 
 /** Devin's tasks of the brief: 6 overdue, 8 today, 5 upcoming and 4 done today. */

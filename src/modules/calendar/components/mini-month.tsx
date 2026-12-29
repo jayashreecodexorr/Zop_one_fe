@@ -2,16 +2,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { cn } from '@/shared/utils/cn';
-import { todayKey } from '@/shared/utils/format-date';
+import { longDay, monthTitle } from '../calendar-format.utils';
 import { CALENDAR_TEXT, WEEKDAY_LETTERS } from '../calendar.constants';
-import type { MiniMonthProps } from '../calendar.types';
-import { isSameMonth, monthDays, stepDay, titleOf } from '../calendar.utils';
+import type { MiniMonthProps } from '../calendar-props.types';
+import { isSameMonth, monthDays, stepDay } from '../calendar.utils';
 
-/** The small month of the left panel: a click opens that day. */
-export function MiniMonth({ day, onPick }: MiniMonthProps) {
+/** The small month of the left panel, with the shown week in grey; a click opens that week. */
+export function MiniMonth({ day, today, selected, onPick }: MiniMonthProps) {
   const [month, setMonth] = useState(day);
   const [shownFor, setShownFor] = useState(day);
-  const today = todayKey();
   // A day picked elsewhere (Today, the arrows) brings its month into view
   if (shownFor !== day) {
     setShownFor(day);
@@ -19,9 +18,9 @@ export function MiniMonth({ day, onPick }: MiniMonthProps) {
   }
 
   return (
-    <div className="px-1">
+    <div>
       <div className="mb-1 flex items-center justify-between">
-        <span className="pl-1 text-sm font-medium">{titleOf('month', month)}</span>
+        <span className="pl-2 text-compact font-medium">{monthTitle(month)}</span>
         <div className="flex">
           <IconButton
             icon={ChevronLeft}
@@ -37,7 +36,7 @@ export function MiniMonth({ day, onPick }: MiniMonthProps) {
           />
         </div>
       </div>
-      <div className="grid grid-cols-7 text-center text-caption">
+      <div className="grid grid-cols-7 gap-y-0.5 text-center text-caption">
         {WEEKDAY_LETTERS.map((letter, index) => (
           <span key={index} className="text-muted py-1 font-medium">
             {letter}
@@ -47,18 +46,25 @@ export function MiniMonth({ day, onPick }: MiniMonthProps) {
           <button
             key={cell}
             type="button"
+            aria-label={longDay(cell)}
+            aria-current={cell === today ? 'date' : undefined}
             onClick={() => onPick(cell)}
             className={cn(
-              'mx-auto flex size-7 items-center justify-center rounded-full',
-              cell === today
-                ? 'bg-primary font-semibold text-white'
-                : cell === day
-                  ? 'bg-tint text-primary font-semibold'
-                  : 'hover:bg-slate-100',
-              !isSameMonth(cell, month) && cell !== today && 'text-muted',
+              'group flex justify-center',
+              selected.includes(cell) && 'bg-tint',
+              cell === selected[0] && 'rounded-l-full',
+              cell === selected.at(-1) && 'rounded-r-full',
             )}
           >
-            {Number(cell.slice(8))}
+            <span
+              className={cn(
+                'flex size-6.5 items-center justify-center rounded-full',
+                cell === today ? 'bg-primary font-semibold text-white' : 'group-hover:bg-slate-200',
+                !isSameMonth(cell, month) && cell !== today && 'text-slate-400',
+              )}
+            >
+              {Number(cell.slice(8))}
+            </span>
           </button>
         ))}
       </div>

@@ -9,10 +9,10 @@ export type DealStatus = 'open' | 'delivered' | 'cancelled';
 
 export type DealPayment = 'finance' | 'cash' | 'lease';
 
-/** A deal that ZOP DMS made when a lead was marked as sold. */
+/** A deal that the DMS made when a lead was marked as sold. */
 export interface Deal {
   id: string;
-  /** Number of the deal in ZOP DMS, for example "D-10482". */
+  /** Number of the deal in the DMS, for example "D-10482". */
   dms_number: string;
   /** Null for a deal made in ZOP without a lead in the CRM. */
   lead_id: string | null;
@@ -51,7 +51,7 @@ export interface DealList {
   stages: StageCount<DealStage>[];
   items: Deal[];
   tabs: Record<DealStatus, number>;
-  /** Last time the CRM read the deals of ZOP DMS. */
+  /** Last time the CRM read the deals of the DMS. */
   last_sync_at: string;
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TileSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { INTEGRATION_GROUPS, INTEGRATION_TABS, INTEGRATIONS_TEXT } from '../integrations.constants';
 import type { IntegrationCardsProps, IntegrationTab } from '../integrations.types';
@@ -37,7 +37,7 @@ export function IntegrationCards({ integrations }: IntegrationCardsProps) {
             return integration ? (
               <IntegrationCard key={key} integration={integration} />
             ) : (
-              <Skeleton key={key} className="h-44" />
+              <TileSkeleton key={key} className="h-44" />
             );
           })}
         </div>

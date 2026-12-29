@@ -1,5 +1,5 @@
 import { http } from 'msw';
-import type { UpdateLeadDto } from '@/modules/leads';
+import { toLocal, withTimes, type UpdateLeadDto } from '@/modules/leads';
 import {
   changesOf,
   CLOSED,
@@ -72,7 +72,8 @@ export const leadUpdateHandlers = [
   http.patch<IdParams, UpdateLeadDto>(LEAD_URL, async ({ params, request }) => {
     const lead = leadsInView(request).find(({ id }) => id === params.id);
     if (!lead) return notFound();
-    const dto = await request.json();
+    // The demo data keeps local times without a zone
+    const dto = withTimes(await request.json(), toLocal);
     const fields = Object.keys(dto);
     const isDeskOnly = fields.every((name) => DESK_FIELDS.includes(name));
     if (!can(request, 'leads.update') && !(isDeskOnly && can(request, 'showroom.manage'))) {

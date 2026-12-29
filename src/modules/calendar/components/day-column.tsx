@@ -1,68 +1,60 @@
-import { CALENDAR_TEXT, HOUR_PX, HOURS, WEEK_COLUMNS } from '../calendar.constants';
-import type { DayColumnProps, PlacedEvent } from '../calendar.types';
-import { boxOf, minutesOf, placeDay } from '../calendar.utils';
-import { EventChip } from './event-chip';
+import { Bone } from '@/shared/components/ui/skeletons';
+import { cn } from '@/shared/utils/cn';
+import { CALENDAR_TEXT, HOUR_PX, MINUTES_IN_HOUR } from '../calendar.constants';
+import type { DayColumnProps } from '../calendar-props.types';
+import { layoutEvents } from '../layout-events';
+import { EventBlock } from './event-block';
+import { NowIndicator } from './now-indicator';
 
-const MINUTES_IN_HOUR = 60;
+/** While loading, one grey block in every three hours; each day starts at another hour. */
+const LOADING_STEP = 3;
 
-/** The hours of one day with its entries; in a week, more than three side by side become "+N". */
-export function DayColumn({ day, events, isWeek, now, onOpen, onPickDay }: DayColumnProps) {
-  const limit = isWeek ? WEEK_COLUMNS : Number.POSITIVE_INFINITY;
-  const placed = placeDay(events);
-  const isCrowded = ({ columns }: PlacedEvent) => columns > limit;
-  const shown = placed.filter((item) => !isCrowded(item) || item.column < limit - 1);
-  const crowdedGroups = [...new Set(placed.filter(isCrowded).map(({ group }) => group))];
-  const at = (column: number, columns: number) => ({
-    left: `${(column / columns) * 100}%`,
-    width: `${100 / columns}%`,
-  });
+/** The hours of one day with its events; the ones that do not fit are behind "+N more". */
+export function DayColumn({ day, hours, nowMinutes, isLoading, onOpen, onMore }: DayColumnProps) {
+  const { placed, hidden } = layoutEvents(day.timed);
+  const topOf = (minutes: number) => (minutes / MINUTES_IN_HOUR - hours.from) * HOUR_PX;
 
   return (
-    <div className="border-line relative flex-1 border-l">
-      {HOURS.map((hour) => (
-        <div key={hour} className="border-line border-t" style={{ height: HOUR_PX }} />
-      ))}
-      {shown.map((item) => {
-        const [top, height] = boxOf(item.event);
-        return (
-          <div
-            key={item.event.id}
-            className="absolute px-0.5"
-            style={{ top, height, ...at(item.column, Math.min(item.columns, limit)) }}
-          >
-            <EventChip event={item.event} onOpen={onOpen} isBlock />
-          </div>
-        );
-      })}
-      {crowdedGroups.map((group) => {
-        const members = placed.filter((item) => item.group === group);
-        const hidden = members.filter(({ column }) => column >= limit - 1).length;
-        const top = Math.min(...members.map(({ event }) => boxOf(event)[0]));
-        return (
-          <div
-            key={group}
-            className="absolute px-0.5"
-            style={{ top, height: HOUR_PX / 2, ...at(limit - 1, limit) }}
-          >
-            <button
-              type="button"
-              onClick={() => onPickDay(day)}
-              title={CALENDAR_TEXT.MORE(hidden)}
-              className="text-ink size-full rounded-md bg-slate-200 text-xs font-semibold hover:bg-slate-300"
-            >
-              {CALENDAR_TEXT.MORE_SHORT(hidden)}
-            </button>
-          </div>
-        );
-      })}
-      {now && (
-        <div
-          className="bg-danger pointer-events-none absolute right-0 left-0 z-10 h-0.5"
-          style={{ top: (minutesOf(now) / MINUTES_IN_HOUR) * HOUR_PX }}
-        >
-          <span className="bg-danger absolute -top-1 -left-1.5 size-3 rounded-full" />
+    <div
+      data-day={day.day}
+      className={cn('border-line relative min-w-0 flex-1 border-l', day.isClosed && 'bg-closed')}
+    >
+      {Array.from({ length: hours.to - hours.from }, (_, index) => (
+        <div key={index} className="border-line border-b" style={{ height: HOUR_PX }}>
+          <div className="border-line/70 h-1/2 border-b border-dashed" />
         </div>
-      )}
+      ))}
+      {isLoading &&
+        Array.from({ length: Math.ceil((hours.to - hours.from) / LOADING_STEP) }, (_, index) => (
+          <div
+            key={index}
+            className="absolute inset-x-0 pr-2 pl-0.5"
+            style={{
+              top: (index * LOADING_STEP + (Number(day.day.slice(8)) % LOADING_STEP)) * HOUR_PX,
+            }}
+          >
+            <Bone className="h-12" />
+          </div>
+        ))}
+      {placed.map((item) => (
+        <EventBlock key={item.item.id} placed={item} fromHour={hours.from} onOpen={onOpen} />
+      ))}
+      {hidden.map(({ start, column, columns, items }) => (
+        <button
+          key={items[0]?.id}
+          type="button"
+          onClick={({ currentTarget }) => onMore(day.day, items, currentTarget)}
+          className="rounded-event text-ink absolute h-5 overflow-hidden bg-slate-200 text-micro whitespace-nowrap font-semibold hover:bg-slate-300"
+          style={{
+            top: topOf(start),
+            left: `${(column / columns) * 100}%`,
+            width: `calc(${100 / columns}% - 2px)`,
+          }}
+        >
+          {CALENDAR_TEXT.MORE(items.length)}
+        </button>
+      ))}
+      {day.isToday && <NowIndicator top={topOf(nowMinutes)} />}
     </div>
   );
 }

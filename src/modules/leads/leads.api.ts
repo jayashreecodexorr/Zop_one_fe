@@ -1,4 +1,5 @@
 import { BY_LOCATION, baseApi } from '@/services/base-api';
+import { toUtc, withTimes } from './lead-times.utils';
 import type {
   CreateLeadDto,
   CreatedLead,
@@ -7,8 +8,11 @@ import type {
   LeadList,
   LeadListArgs,
   LeadStats,
+  LeadStatusItem,
   UpdateLeadArgs,
 } from './leads.types';
+
+const STATUSES_KEPT_SECONDS = 3600;
 
 const leadUrl = (id: string): string => `/leads/${encodeURIComponent(id)}`;
 
@@ -24,6 +28,11 @@ const leadsApi = baseApi.injectEndpoints({
       query: () => '/leads/stats',
       providesTags: ['LeadList'],
     }),
+    /** A fixed list, so it is loaded once and kept. */
+    getLeadStatuses: build.query<LeadStatusItem[], void>({
+      query: () => '/leads/statuses',
+      keepUnusedDataFor: STATUSES_KEPT_SECONDS,
+    }),
     getLead: build.query<LeadDetail, string>({
       query: (id) => leadUrl(id),
       providesTags: (_result, _error, id) => [{ type: 'Lead', id }],
@@ -34,7 +43,11 @@ const leadsApi = baseApi.injectEndpoints({
     }),
     /** Every change of a lead: edit, status, next action, appointment, visit, sold, documents. */
     updateLead: build.mutation<LeadChangeResult, UpdateLeadArgs>({
-      query: ({ id, body }) => ({ url: leadUrl(id), method: 'PATCH', body }),
+      query: ({ id, body }) => ({
+        url: leadUrl(id),
+        method: 'PATCH',
+        body: withTimes(body, toUtc),
+      }),
       invalidatesTags: (result, _error, { id }) =>
         result ? [{ type: 'Lead', id }, 'LeadList'] : [],
     }),
@@ -44,6 +57,7 @@ const leadsApi = baseApi.injectEndpoints({
 export const {
   useGetLeadsQuery,
   useGetLeadStatsQuery,
+  useGetLeadStatusesQuery,
   useGetLeadQuery,
   useCreateLeadMutation,
   useUpdateLeadMutation,

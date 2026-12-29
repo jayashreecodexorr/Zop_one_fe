@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { Card } from '@/shared/components/ui/card';
 import { formatCurrency } from '@/shared/utils/format-currency';
 import { LEAD_TYPES } from '../../leads.constants';
-import { CUSTOMER_KINDS, PROFILE_TEXT, TIMEFRAMES } from '../../lead-profile.constants';
+import {
+  CUSTOMER_KINDS,
+  DEFAULT_FREQUENCY,
+  PAYMENT_PERIODS,
+  PROFILE_TEXT,
+  TIMEFRAMES,
+} from '../../lead-profile.constants';
 import type { LabelledValue, LeadCardProps, LeadProfile } from '../../lead-profile.types';
 
 const ProfileDialog = dynamic(() => import('./profile-dialog').then((file) => file.ProfileDialog));
@@ -20,7 +26,8 @@ const budgetOf = ({ budget_min: budgetMin, budget_max: budgetMax }: LeadProfile)
 /** What the customer wants to spend and when; Edit changes it. */
 export function LeadDetailsCard({ lead }: LeadCardProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const { profile } = lead;
+  const { profile, fields } = lead;
+  const period = PAYMENT_PERIODS[fields?.payment_frequency ?? DEFAULT_FREQUENCY];
   const rows: LabelledValue[] = [
     { label: PROFILE_TEXT.TYPE, value: CUSTOMER_KINDS[profile.customer_kind] },
     { label: PROFILE_TEXT.INTEREST, value: LEAD_TYPES[lead.purchase_type] },
@@ -30,7 +37,7 @@ export function LeadDetailsCard({ lead }: LeadCardProps) {
       value:
         profile.payment_goal === null
           ? PROFILE_TEXT.NOT_SET
-          : `~${money(profile.payment_goal)} ${PROFILE_TEXT.PER_MONTH}`,
+          : `~${money(profile.payment_goal)} ${period}`,
     },
     { label: PROFILE_TEXT.DOWN_PAYMENT, value: money(profile.max_down_payment) },
     {

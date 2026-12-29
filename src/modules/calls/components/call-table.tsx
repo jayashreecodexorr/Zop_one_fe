@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Table } from '@/shared/components/ui/table';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { formatShort } from '@/shared/utils/format-date';
@@ -14,7 +14,7 @@ import { formatClock } from '../calls.utils';
 const CELL = 'px-1.5 py-2';
 
 export function CallTable({ items, onCallBack }: CallTableProps) {
-  if (!items) return <Skeleton className="h-64" />;
+  if (!items) return <TableSkeleton headers={CALL_HEADERS} />;
   if (items.length === 0) return <EmptyState icon={PhoneIncoming} title={CALLS_TEXT.EMPTY} />;
 
   return (

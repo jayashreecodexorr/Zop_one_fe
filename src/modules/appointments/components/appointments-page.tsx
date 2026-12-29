@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
+import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { addDays, todayKey, weekStartOf } from '@/shared/utils/format-date';
 import { useGetAppointmentsQuery } from '../appointments.api';
@@ -25,7 +26,12 @@ export function AppointmentsPage({ initialType }: AppointmentsPageProps) {
   const [open, setOpen] = useState<Appointment>();
   const [isBooking, setIsBooking] = useState(false);
   const [isAddingWalkIn, setIsAddingWalkIn] = useState(false);
-  const { data: list } = useGetAppointmentsQuery({
+  const {
+    data,
+    currentData: list,
+    error,
+    refetch,
+  } = useGetAppointmentsQuery({
     from: week,
     to: addDays(week, DAYS_IN_WEEK - 1),
     ...filters,
@@ -38,18 +44,22 @@ export function AppointmentsPage({ initialType }: AppointmentsPageProps) {
         onWeekChange={setWeek}
         filters={filters}
         onFiltersChange={setFilters}
-        salespeople={list?.salespeople ?? []}
+        salespeople={data?.salespeople ?? []}
         onBook={() => setIsBooking(true)}
         onWalkIn={() => setIsAddingWalkIn(true)}
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <ListView list={list} onOpen={setOpen} />
+        {error && !list ? (
+          <ErrorState message={error.message} onRetry={() => void refetch()} />
+        ) : (
+          <ListView list={list} onOpen={setOpen} />
+        )}
       </div>
       {open && <AppointmentDetailDialog appointment={open} onClose={() => setOpen(undefined)} />}
       {isBooking && <LeadPickerDialog kind="book" onClose={() => setIsBooking(false)} />}
       {isAddingWalkIn && (
         <WalkInDialog
-          salespeople={list?.salespeople ?? []}
+          salespeople={data?.salespeople ?? []}
           onClose={() => setIsAddingWalkIn(false)}
         />
       )}

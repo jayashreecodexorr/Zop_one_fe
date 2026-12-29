@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useCan } from '@/modules/auth';
 import { Dialog } from '@/shared/components/ui/dialog';
 import { SearchInput } from '@/shared/components/ui/search-input';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { formatCurrency } from '@/shared/utils/format-currency';
 import { useGetOpportunitiesQuery } from '../opportunities.api';
 import { PICKER_TEXT, STAGES } from '../opportunities.constants';
@@ -37,7 +37,7 @@ export function LeadPickerDialog({ kind, onClose }: LeadPickerDialogProps) {
         className="mb-3 h-10 shrink-0"
       />
       <ul className="divide-line -mx-2 min-h-0 divide-y overflow-y-auto">
-        {!board && <Skeleton className="h-40" />}
+        {!board && <RowsSkeleton rows={6} />}
         {board && cards.length === 0 && (
           <li className="text-muted py-6 text-center">{PICKER_TEXT.NONE}</li>
         )}

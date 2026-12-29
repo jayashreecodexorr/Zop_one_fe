@@ -4,7 +4,7 @@ import { Car } from 'lucide-react';
 import { useState } from 'react';
 import { ButtonLink } from '@/shared/components/ui/button';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SplitSkeleton } from '@/shared/components/ui/skeletons';
 import { editLeadPath } from '@/shared/constants/routes.constants';
 import { useGetVehicleInterestsQuery } from '../vehicle-interest.api';
 import { VEHICLE_INTEREST_TEXT } from '../vehicle-interest.constants';
@@ -23,7 +23,8 @@ export function VehiclesTab({ leadId }: VehiclesTabProps) {
   const vehicle = vehicles.find(({ id }) => id === pickedId) ?? vehicles[0];
 
   if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
-  if (isLoading) return <Skeleton className="min-h-96 flex-1" />;
+  if (isLoading)
+    return <SplitSkeleton hasPhoto className="lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]" />;
   if (!vehicle) {
     return (
       <div className={`${PANEL} flex flex-1 items-center justify-center`}>

@@ -3,7 +3,7 @@
 import { Breadcrumb } from '@/shared/components/layout/breadcrumb';
 import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { CardSkeleton, FormSkeleton } from '@/shared/components/ui/skeletons';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useGetIntegrationsQuery } from '../integrations.api';
 import { BACK_FROM_SIGN_IN, INTEGRATIONS, INTEGRATIONS_TEXT } from '../integrations.constants';
@@ -49,7 +49,9 @@ export function IntegrationsPage({ provider, connect }: IntegrationsPageProps) {
             />
           )
         ) : (
-          <Skeleton className="h-96" />
+          <CardSkeleton>
+            <FormSkeleton rows={4} />
+          </CardSkeleton>
         )}
       </section>
     </Page>

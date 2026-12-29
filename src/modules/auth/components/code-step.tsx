@@ -6,7 +6,6 @@ import { AUTH_TEXT } from '../auth.constants';
 import type { CodeStepProps } from '../auth.types';
 import { formatSeconds } from '../auth.utils';
 import { useSecondsLeft } from '../hooks/use-seconds-left';
-import { DemoCodeHint } from './demo-code-hint';
 import { OtpBoxes } from './otp-boxes';
 
 /** The emailed code with its 10-minute timer. Give it a new `key` with every new code. */
@@ -40,7 +39,6 @@ export function CodeStep(props: CodeStepProps) {
             ? AUTH_TEXT.CODE_EXPIRED
             : `${AUTH_TEXT.CODE_EXPIRES} ${formatSeconds(secondsLeft)}`}
         </p>
-        <DemoCodeHint />
       </Form>
       <Button variant="ghost" className="mt-3 w-full" disabled={isResending} onClick={onResend}>
         {AUTH_TEXT.RESEND_CODE}

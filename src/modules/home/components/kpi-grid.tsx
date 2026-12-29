@@ -1,4 +1,4 @@
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { TileSkeleton } from '@/shared/components/ui/skeletons';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
 import { TONE_CLASSES } from '@/shared/constants/colors.constants';
 import { cn } from '@/shared/utils/cn';
@@ -29,7 +29,7 @@ export function KpiGrid({ tiles }: KpiGridProps) {
               <p className="text-muted mt-1 text-xs">{hint}</p>
             </div>
           ))
-        : Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-28" />)}
+        : Array.from({ length: 6 }, (_, index) => <TileSkeleton key={index} className="h-28" />)}
     </div>
   );
 }

@@ -19,7 +19,6 @@ import { can } from '../data/scope.data';
 import { crmUserOf } from '../data/users.data';
 import { apiUrl, created, failure, notFound, success } from '../mock-utils';
 import type { IdParams } from '../mocks.types';
-import { clearEnded, DISABLED_REASON, endSessionsOf, ROLE_CHANGED_REASON } from './session';
 
 const memberOf = (id: string) => MEMBERS.find(({ user }) => user.id === id);
 const isTeamId = (id: string) => TEAMS.some((team) => team.id === id);
@@ -108,10 +107,6 @@ export const settingsHandlers = [
         return failure('VALIDATION_FAILED');
       }
       if (teamIds && !teamIds.every(isTeamId)) return failure('VALIDATION_FAILED', 'Unknown team');
-      // Another role signs the member out, so the new permissions start with the next login
-      if (roleId && roleId !== member.role_id && member.user.id !== crmUserOf(request).id) {
-        endSessionsOf(member.user.id, ROLE_CHANGED_REASON);
-      }
       if (roleId) member.role_id = roleId;
       if (teamIds) member.team_ids = teamIds;
       return success(toTeamMember(member), 'Access saved');
@@ -162,8 +157,6 @@ export const settingsHandlers = [
         if (typeof moved === 'string') return failure('VALIDATION_FAILED', moved);
       }
       member.status = 'disabled';
-      // Every session ends: the next request of the member is refused
-      endSessionsOf(member.user.id, DISABLED_REASON);
       return success(toTeamMember(member), 'Member deactivated');
     },
   ),
@@ -173,7 +166,6 @@ export const settingsHandlers = [
     if (!member) return notFound();
     if (member.status !== 'disabled') return failure('INVALID_STATE', 'Not deactivated');
     member.status = member.last_active_at ? 'active' : 'invited';
-    clearEnded(member.user.id);
     return success(toTeamMember(member), 'Member enabled');
   }),
   http.post<never, TeamDto>(apiUrl('/settings/teams'), async ({ request }) => {

@@ -4,12 +4,12 @@ import { skipToken } from '@reduxjs/toolkit/query/react';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Breadcrumb } from '@/shared/components/layout/breadcrumb';
-import { Skeleton } from '@/shared/components/ui/skeleton';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useGetLeadQuery } from '../../leads.api';
 import { LEADS_TEXT } from '../../leads.constants';
 import type { CreateLeadValues, LinkedCustomer } from './lead-create.types';
 import { LeadForm } from './lead-form';
+import { LeadFormSkeleton } from './lead-form-skeleton';
 import { CREATE_LEAD_TEXT } from './lead-create.constants';
 
 /** `?from=<lead id>` starts a new lead for the customer of that (closed) lead. */
@@ -36,7 +36,7 @@ export function CreateLeadPage() {
         current={CREATE_LEAD_TEXT.TITLE}
       />
       {isFetching ? (
-        <Skeleton className="min-h-96 flex-1" />
+        <LeadFormSkeleton />
       ) : (
         <LeadForm
           key={formKey}

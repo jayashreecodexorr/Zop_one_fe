@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { ErrorState } from '@/shared/components/ui/empty-state';
+import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { cn } from '@/shared/utils/cn';
 import { formatShort } from '@/shared/utils/format-date';
@@ -12,7 +13,7 @@ import type { NotificationFilter, NotificationListProps } from '../team-chat.typ
 /** The panel of Team Chat and the dropdown of the bell show the same list. */
 export function NotificationList({ onNavigate }: NotificationListProps) {
   const [filter, setFilter] = useState<NotificationFilter>('all');
-  const { data } = useGetNotificationsQuery(filter);
+  const { currentData: data, error, refetch } = useGetNotificationsQuery(filter);
   const [markAllRead, { isLoading }] = useMarkAllReadMutation();
 
   return (
@@ -35,7 +36,8 @@ export function NotificationList({ onNavigate }: NotificationListProps) {
         value={filter}
         onChange={setFilter}
       />
-      {!data && <Skeleton className="h-32" />}
+      {error && !data && <ErrorState message={error.message} onRetry={() => void refetch()} />}
+      {!error && !data && <RowsSkeleton rows={5} hasAvatar />}
       {data?.items.length === 0 && (
         <p className="text-muted py-6 text-center text-xs">{CHAT_TEXT.NO_NOTIFICATIONS}</p>
       )}

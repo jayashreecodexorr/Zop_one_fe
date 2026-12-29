@@ -8,7 +8,6 @@ import type {
   LeadNote,
   LeadStatus,
   NextActionType,
-  OpenLeadStatus,
 } from '../../leads.types';
 
 /** The tabs of a lead; the inbox shows journey in place of inquiries and activity. */
@@ -110,10 +109,8 @@ export interface NextActionCardProps extends LeadSectionProps {
 }
 
 export interface LeadHeaderProps extends LeadSectionProps {
-  /** The journey bar shows only on the Conversation tab. */
-  hasJourney: boolean;
   /** Saves at once; closing a lead goes through its own dialogs. */
-  onStatusChange: (status: OpenLeadStatus) => void;
+  onStatusChange: (status: LeadStatus) => void;
   onAction: (action: HeaderAction) => void;
 }
 

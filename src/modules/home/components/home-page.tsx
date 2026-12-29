@@ -2,7 +2,7 @@
 
 import { hasPermission, useGetMeQuery } from '@/modules/auth';
 import { Page } from '@/shared/components/ui/page';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Bone, LoadingArea, TileSkeleton } from '@/shared/components/ui/skeletons';
 import { SalesHome } from './sales-home';
 import { TeamHome } from './team-home';
 
@@ -13,8 +13,14 @@ export function HomePage() {
   if (!me) {
     return (
       <Page>
-        <Skeleton className="h-12 w-80" />
-        <Skeleton className="h-28" />
+        <LoadingArea className="flex flex-col gap-2">
+          <Bone className="my-2 h-7 w-72" />
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+            {Array.from({ length: 6 }, (_, index) => (
+              <TileSkeleton key={index} className="h-28" />
+            ))}
+          </div>
+        </LoadingArea>
       </Page>
     );
   }

@@ -1,20 +1,33 @@
-import type { LeadDealInfo, LeadProfile, RequestedItem, TradeInDto } from './lead-profile.types';
+import type {
+  LeadDealInfo,
+  LeadProfile,
+  PaymentFrequency,
+  RequestedItem,
+  TradeInDto,
+} from './lead-profile.types';
 import type { Channel, ContactChannel } from '@/shared/types/common.types';
 import type { PageArgs, PaginatedList } from '@/shared/types/pagination.types';
 import type { UserSummary } from '@/shared/types/user.types';
 import type { Vehicle } from '@/modules/inventory';
 import type { LeadLogEntry } from './lead-log.types';
 import type { LeadNote } from './lead-notes.types';
+import type { LeadStatus } from './lead-status.types';
 
 export type * from './lead-log.types';
 export type * from './lead-notes.types';
+export type * from './lead-status.types';
 
-export type LeadStatus = 'open' | 'working' | 'nurture' | 'sold' | 'lost' | 'junk';
-/** Statuses of a lead still being worked; sold, lost and junk close it. */
-export type OpenLeadStatus = Extract<LeadStatus, 'open' | 'working' | 'nurture'>;
-export type LeadType = 'finance' | 'lease' | 'cash';
+export type LeadType = 'finance' | 'lease' | 'cash' | 'undecided';
 export type LeadSource =
-  'meta_ads' | 'website' | 'google_ads' | 'walk_in' | 'phone_up' | 'referral';
+  | 'meta_ads'
+  | 'website'
+  | 'google_ads'
+  | 'walk_in'
+  | 'phone_up'
+  | 'referral'
+  | 'autotrader'
+  | 'cargurus'
+  | 'other';
 export type JourneyStage =
   'created' | 'contacted' | 'appointment' | 'visit' | 'test_drive' | 'numbers' | 'sold';
 type DeliveryStage = 'deal' | 'docs' | 'prep' | 'delivery';
@@ -68,6 +81,8 @@ export interface LeadListItem {
 }
 
 export interface LeadVehicle {
+  /** Absent on demo leads. */
+  vehicle_interest_id?: string;
   name: string;
   is_primary: boolean;
   /** Null when the customer wants a vehicle that is not in stock. */
@@ -82,6 +97,9 @@ interface LeadExtraDetail {
   value: string;
 }
 
+/** The backend sends only the text, author and time; without an id it is edited on the Notes tab. */
+type PinnedNote = LeadNote | Pick<LeadNote, 'body' | 'author' | 'at'>;
+
 export interface LeadDetail extends Omit<LeadListItem, 'vehicles'>, LeadDealInfo {
   conversation_id: string;
   dealership: string;
@@ -89,7 +107,9 @@ export interface LeadDetail extends Omit<LeadListItem, 'vehicles'>, LeadDealInfo
   customer_id: string;
   bdc_agent: UserSummary | null;
   vehicles: LeadVehicle[];
-  pinned_note: LeadNote | null;
+  pinned_note: PinnedNote | null;
+  /** Absent on demo leads. */
+  fields?: { payment_frequency: PaymentFrequency | null };
   /** Fields of a partner lead that match nothing above; empty for leads made in the CRM. */
   extra_details: LeadExtraDetail[];
   inquiries_count: number;
@@ -134,7 +154,7 @@ export interface LeadListArgs extends LeadFilters, PageArgs {
 export type LeadList = PaginatedList<LeadListItem>;
 
 interface VehicleInterestDto {
-  /** A vehicle from GET /inventory (ZOP DMS or imported); there is no vehicle outside the inventory. */
+  /** A vehicle from GET /inventory (the DMS or imported); there is no vehicle outside the inventory. */
   inventory_vehicle_id: string;
   is_primary: boolean;
 }
@@ -161,6 +181,8 @@ export interface CreateLeadDto {
   vehicles: VehicleInterestDto[];
   /** Null amounts are not known yet. */
   profile: LeadProfile;
+  /** Required by the backend with a payment goal. */
+  payment_frequency?: PaymentFrequency;
   trade_in: TradeInDto | null;
   note: string;
 }

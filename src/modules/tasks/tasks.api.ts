@@ -1,11 +1,35 @@
 import { BY_LOCATION, baseApi } from '@/services/base-api';
-import type { CompleteTaskArgs, CreateTaskDto, Task, TaskArgs, TaskList } from './tasks.types';
+import type {
+  CompleteTaskArgs,
+  CreateTaskDto,
+  Task,
+  TaskArgs,
+  TaskItem,
+  TaskList,
+  TaskListItems,
+} from './tasks.types';
+import { TASK_TYPE_OF, toTask, toTaskList, toTaskStep } from './tasks.utils';
+
+/** A task is also the next action, a count and a log entry of its lead. */
+const changedBy = (task: Task | undefined) =>
+  task
+    ? [
+        'Task' as const,
+        'LeadList' as const,
+        'Home' as const,
+        ...(task.lead_id ? [{ type: 'Lead' as const, id: task.lead_id }] : []),
+      ]
+    : [];
 
 const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getTasks: build.query<TaskList, TaskArgs>({
       extraOptions: BY_LOCATION,
-      query: (params) => ({ url: '/tasks', params }),
+      query: ({ type, owner, ...params }) => ({
+        url: '/tasks',
+        params: { ...params, task_type: type && TASK_TYPE_OF[type], assigned_to: owner },
+      }),
+      transformResponse: (list: TaskListItems) => toTaskList(list),
       providesTags: ['Task', 'LeadList'],
     }),
     /** Done: the next step, if any, becomes the customer's next task and next action. */
@@ -13,13 +37,19 @@ const tasksApi = baseApi.injectEndpoints({
       query: ({ id, next }) => ({
         url: `/tasks/${encodeURIComponent(id)}/complete`,
         method: 'POST',
-        body: { next },
+        body: { next: next && toTaskStep(next) },
       }),
-      invalidatesTags: (result) => (result ? ['Task', 'LeadList', 'Home'] : []),
+      transformResponse: (item: TaskItem) => toTask(item),
+      invalidatesTags: changedBy,
     }),
     createTask: build.mutation<Task, CreateTaskDto>({
-      query: (body) => ({ url: '/tasks', method: 'POST', body }),
-      invalidatesTags: (result) => (result ? ['Task', 'LeadList', 'Home'] : []),
+      query: ({ lead_id: leadId, ...step }) => ({
+        url: '/tasks',
+        method: 'POST',
+        body: { lead_id: leadId, ...toTaskStep(step) },
+      }),
+      transformResponse: (item: TaskItem) => toTask(item),
+      invalidatesTags: changedBy,
     }),
   }),
 });
