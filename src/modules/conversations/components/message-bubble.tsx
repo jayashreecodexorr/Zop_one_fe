@@ -9,7 +9,7 @@ import { CONVERSATION_TEXT } from '../conversations.constants';
 import { firstNameOf } from '../conversations.utils';
 import type { MessageBubbleProps } from './conversations-props.types';
 
-/** Sent messages on the right in colour with their status, the customer's on the left in white. */
+/** Sent messages on the right in grey with their status, the customer's on the left in white. */
 export function MessageBubble({ event, onRetry }: MessageBubbleProps) {
   const isOutgoing = event.direction === 'outgoing';
   const isFailed = isOutgoing && event.status === 'failed';
@@ -21,7 +21,7 @@ export function MessageBubble({ event, onRetry }: MessageBubbleProps) {
         isOutgoing && 'flex-row-reverse self-end',
       )}
     >
-      <Avatar name={event.author} size="sm" isSolid={!isOutgoing} />
+      <Avatar name={event.author} size="sm" />
       <div
         className={cn(
           'rounded-xl px-3 py-1.5',
@@ -29,7 +29,7 @@ export function MessageBubble({ event, onRetry }: MessageBubbleProps) {
           isFailed && 'opacity-80',
         )}
       >
-        <p className={cn('text-[11px] font-medium', isOutgoing && 'text-right')}>
+        <p className={cn('text-caption font-medium', isOutgoing && 'text-right')}>
           {firstNameOf(event.author)} • {CHANNEL_LABELS[event.channel]}
         </p>
         {event.attachments.length > 0 && (
@@ -42,7 +42,7 @@ export function MessageBubble({ event, onRetry }: MessageBubbleProps) {
         {event.text && <p className="wrap-anywhere whitespace-pre-wrap">{event.text}</p>}
         <p
           className={cn(
-            'text-muted flex items-center gap-1.5 text-[11px]',
+            'text-muted flex items-center gap-1.5 text-caption',
             isOutgoing && 'justify-end',
           )}
         >

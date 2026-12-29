@@ -23,7 +23,7 @@ export function BoardColumn({ stage, count, items, isLoading, onOpenDialog }: Bo
       <header className="flex items-center gap-2 px-3 py-2.5 text-xs font-semibold">
         <span className={cn('size-2 rounded-full', dot)} />
         {label}
-        <span className="text-muted ml-auto rounded-full bg-white px-2 py-0.5 text-[11px]">
+        <span className="text-muted ml-auto rounded-full bg-white px-2 py-0.5 text-caption">
           {count}
         </span>
       </header>

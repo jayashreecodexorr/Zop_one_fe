@@ -15,7 +15,7 @@ export function NoteBubble({ event, leadId }: NoteBubbleProps) {
   const { pin, isPinning } = usePinNote(leadId);
   return (
     <div className="bg-note flex items-center gap-2.5 rounded-xl px-3 py-1">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink">
         <SquarePen size={15} />
       </span>
       <div className="min-w-0 flex-1">

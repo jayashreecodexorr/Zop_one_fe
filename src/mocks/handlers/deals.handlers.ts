@@ -2,7 +2,6 @@ import { http } from 'msw';
 import { hasPermission } from '@/modules/auth';
 import { DEAL_STAGE_ORDER, type DealStatus } from '@/modules/deals';
 import { DEALS, isSoldIn, lastDealSync, syncDeals } from '../data/deals.data';
-import { withActiveTenant } from '../data/locations.data';
 import { locationIdsInView } from '../data/scope.data';
 import { crmUserOf } from '../data/users.data';
 import { apiUrl, dayFromToday, failure, notFound, success } from '../mock-utils';
@@ -24,7 +23,7 @@ const isThisWeek = (iso: string | null): boolean => {
 
 /** Deals of the request: the chosen locations, and only their own without leads.viewAll. */
 const dealsInView = (request: Request): MockDeal[] => {
-  const user = withActiveTenant(crmUserOf(request));
+  const user = crmUserOf(request);
   const locationIds = locationIdsInView(request);
   const canViewAll = hasPermission(user, 'leads.viewAll');
   return DEALS.filter(

@@ -18,7 +18,7 @@ export function Header({ panel, user, onOpenMenu }: HeaderProps) {
   const current = currentNavItem(pathname, PANELS[panel]);
 
   return (
-    <header className="h-header border-line sticky top-0 z-20 flex shrink-0 items-center gap-3 border-b bg-white px-3.5">
+    <header className="h-header sticky top-0 z-20 flex shrink-0 items-center gap-3 bg-white px-4">
       <IconButton
         icon={Menu}
         label={LAYOUT_TEXT.OPEN_MENU}

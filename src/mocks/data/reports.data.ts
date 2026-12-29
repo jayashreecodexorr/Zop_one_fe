@@ -1,6 +1,6 @@
 import type { UserSummary } from '@/shared/types/user.types';
 import type { PersonStat, SourceStat } from '../settings.types';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { USERS } from './users.data';
 
 /** This month in Cardora Brampton by lead source; the leads add up to 248 and the sold to 31. */

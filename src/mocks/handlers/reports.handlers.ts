@@ -3,7 +3,6 @@ import { hasPermission } from '@/modules/auth';
 import type { Report, ReportKpis, SourceRow } from '@/modules/reports';
 import type { UserSummary } from '@/shared/types/user.types';
 import { DEALS, isSoldIn } from '../data/deals.data';
-import { withActiveTenant } from '../data/locations.data';
 import { LAST_MONTH_FACTOR, PERSON_STATS, SOURCE_STATS_BY_LOCATION } from '../data/reports.data';
 import { locationIdsInView } from '../data/scope.data';
 import { LAST_MONTH, TARGETS, THIS_MONTH } from '../data/targets.data';
@@ -27,7 +26,7 @@ export const reportsHandlers = [
     const isLastMonth = params.get('range') === 'last_month';
     const month = isLastMonth ? LAST_MONTH : THIS_MONTH;
     const factor = isLastMonth ? LAST_MONTH_FACTOR : 1;
-    const user = withActiveTenant(crmUserOf(request));
+    const user = crmUserOf(request);
     const canSeeTeam = hasPermission(user, 'reports.team');
     const locationIds = locationIdsInView(request);
     const inView = PERSON_STATS.filter(({ location_id: locationId }) =>

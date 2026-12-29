@@ -89,15 +89,3 @@ export const ROLES: Readonly<Record<RoleKey, MockRole>> = {
     permissions: ['appointments.view', 'showroom.manage', 'leads.create', 'teamChat.view'],
   },
 };
-
-/** A super admin's read-only view sees every screen of the dealership and changes nothing. */
-export const VIEW_PERMISSIONS: Permission[] = [
-  ...WORK,
-  'dashboard.view',
-  'leads.viewAll',
-  'bdcQueue.view',
-  'reports.view',
-  'reports.team',
-];
-
-export const SUPER_ADMIN_ROLE = 'Super Admin';

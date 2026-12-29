@@ -13,7 +13,7 @@ export function VehicleInterestCard({ leadId, vehicles, onOpenTab }: VehicleInte
   return (
     <Card padding="sm">
       <header className="mb-1 flex items-center justify-between gap-3">
-        <h2 className="font-semibold">
+        <h2 className="text-subheading font-bold">
           {DETAIL_TEXT.VEHICLE_INTEREST} ({vehicles.length})
         </h2>
         <Link
@@ -31,7 +31,7 @@ export function VehicleInterestCard({ leadId, vehicles, onOpenTab }: VehicleInte
               onClick={() => onOpenTab('vehicles')}
               className={cn(
                 'flex min-h-[clamp(38px,18dvh-86px,56px)] w-full items-center gap-2.5 px-1.5 text-left text-xs',
-                isPrimary ? 'border-primary/30 bg-tint/50 rounded-md border' : 'hover:bg-slate-50',
+                isPrimary ? 'rounded-md bg-white' : 'hover:bg-slate-50',
               )}
             >
               {/* The same frame as the inventory list: photo or car icon, photo count in the corner */}
@@ -48,7 +48,7 @@ export function VehicleInterestCard({ leadId, vehicles, onOpenTab }: VehicleInte
                   <Car size={18} />
                 )}
                 {inventory && inventory.photo_count > 0 && (
-                  <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/70 px-1 text-[9px] font-semibold text-white">
+                  <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/70 px-1 text-micro font-semibold text-white">
                     {inventory.photo_count}
                   </span>
                 )}

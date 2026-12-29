@@ -70,7 +70,7 @@ export function AppointmentCard({ lead }: LeadSectionProps) {
     <Card padding="sm" className="flex flex-wrap items-center gap-2.5">
       <CalendarClock size={16} className="mt-0.5 shrink-0 self-start" />
       <div className="min-w-0 flex-1">
-        <h2 className="flex items-center gap-2 font-semibold">
+        <h2 className="flex items-center gap-2 text-subheading font-bold">
           {APPOINTMENT_TEXT.TITLE}
           {isInShowroom && <Badge tone="info">{VISIT_TEXT.IN_SHOWROOM}</Badge>}
         </h2>

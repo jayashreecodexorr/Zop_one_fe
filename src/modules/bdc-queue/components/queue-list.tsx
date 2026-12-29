@@ -19,7 +19,7 @@ export function QueueList({ list, filter, onFilterChange, activeId, onPick }: Qu
   return (
     <Card padding="none" className="flex min-h-0 flex-col lg:w-80 lg:shrink-0">
       <header className="border-line flex flex-col gap-2 border-b px-3 py-2.5">
-        <h2 className="font-semibold">
+        <h2 className="text-subheading font-bold">
           {QUEUE_TEXT.MY_QUEUE} <span className="text-muted">{list?.counts.all ?? '…'}</span>
         </h2>
         <Tabs

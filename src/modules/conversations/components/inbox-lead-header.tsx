@@ -30,10 +30,10 @@ export function InboxLeadHeader({ lead, isPanelOpen, onBack }: InboxLeadHeaderPr
         onClick={onBack}
         className="lg:hidden"
       />
-      <Avatar name={lead.name} size="lg" isSolid />
+      <Avatar name={lead.name} size="lg" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={leadPath(lead.id)} className="hover:text-primary">
+          <Link href={leadPath(lead.id)} className="hover:underline">
             <h1 className="text-title font-bold">{lead.name}</h1>
           </Link>
           <EngagementBadge engagement={lead.engagement} />

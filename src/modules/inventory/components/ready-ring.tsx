@@ -35,7 +35,7 @@ export function ReadyRing({ value }: ReadyRingProps) {
           className={cn('fill-none', isFull ? 'stroke-success' : 'stroke-warning')}
         />
       </svg>
-      <span className={cn('text-[10px] font-bold', isFull ? 'text-success' : 'text-warning')}>
+      <span className={cn('text-micro font-bold', isFull ? 'text-success' : 'text-warning')}>
         {value}
       </span>
     </span>

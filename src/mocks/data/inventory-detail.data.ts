@@ -9,7 +9,7 @@ import { JOURNEY_STEPS } from '@/modules/leads';
 import type { MockLead } from '../mocks.types';
 import { activityAt } from '../mock-utils';
 import { LEADS } from './leads.data';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { INVENTORY, isInspected } from './vehicles.data';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

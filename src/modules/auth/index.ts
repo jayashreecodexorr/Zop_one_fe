@@ -8,13 +8,6 @@ export {
   useLogoutMutation,
   useStartViewSessionMutation,
 } from './auth.api';
-export {
-  DEMO_ACCOUNTS,
-  DEMO_EXPIRED_OTP,
-  DEMO_INVITES,
-  DEMO_OTP,
-  DEMO_PASSWORD,
-} from './auth.constants';
 export type {
   AcceptInviteDto,
   ChangePasswordDto,
@@ -24,12 +17,10 @@ export type {
   PermissionNeed,
   ForgotPasswordDto,
   ForgotPasswordResult,
-  InviteCodeDto,
   InviteInfo,
   LoginDto,
   LoginResult,
   ResetPasswordDto,
-  VerifyInviteCodeDto,
   VerifyResetCodeDto,
   ViewSessionDto,
 } from './auth.types';

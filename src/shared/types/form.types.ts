@@ -14,3 +14,13 @@ export interface FormField {
   error: string | undefined;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
+
+export interface FormErrorProps {
+  message: string | undefined;
+}
+
+/** An element the user types text in. */
+export type TextInput = HTMLInputElement | HTMLTextAreaElement;
+
+/** digits: a whole number; decimal: with one point; tel: a phone number. */
+export type InputKind = 'text' | 'tel' | 'digits' | 'decimal';

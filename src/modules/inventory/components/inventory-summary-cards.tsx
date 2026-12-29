@@ -29,7 +29,7 @@ export function InventorySummaryCards({ summary }: InventorySummaryCardsProps) {
             </span>
             <span className="min-w-0">
               <span className="block text-xl leading-6 font-bold">{formatNumber(item.value)}</span>
-              <span className="text-muted block truncate text-[12.5px]">{item.label}</span>
+              <span className="text-muted block truncate text-xs">{item.label}</span>
             </span>
           </div>
         );

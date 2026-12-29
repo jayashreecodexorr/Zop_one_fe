@@ -19,7 +19,7 @@ import type { InterestSectionProps } from './vehicle-interest-props.types';
 import { VehicleLinks } from './vehicle-links';
 
 /** A dropdown that lines up with the plain values next to it. */
-const IN_GRID = '[&>button]:h-5 [&>button]:pl-0 [&>button]:text-sm';
+const IN_GRID = 'align-top [&>button]:h-5 [&>button]:pl-0 [&>button]:text-value';
 
 /** The customer's interest in this vehicle, the test drive and links to its records. */
 export function InterestDetails({ vehicle }: InterestSectionProps) {
@@ -42,6 +42,7 @@ export function InterestDetails({ vehicle }: InterestSectionProps) {
       <PanelSection
         icon={Target}
         title={VEHICLE_INTEREST_TEXT.INTEREST_TITLE}
+        isIndented
         action={
           <Button
             variant="outline"

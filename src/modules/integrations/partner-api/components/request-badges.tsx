@@ -8,7 +8,7 @@ export function MethodBadge({ method }: MethodBadgeProps) {
   return (
     <span
       className={cn(
-        'inline-block w-11 shrink-0 rounded px-1 py-0.5 text-center text-[10px] font-bold',
+        'inline-block w-11 shrink-0 rounded px-1 py-0.5 text-center text-micro font-bold',
         METHOD_CLASSES[method],
       )}
     >

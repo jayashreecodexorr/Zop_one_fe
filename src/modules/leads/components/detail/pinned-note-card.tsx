@@ -10,13 +10,13 @@ export function PinnedNoteCard({ leadId, note }: PinnedNoteCardProps) {
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <section className="rounded-card relative flex items-center gap-2.5 border border-amber-200 bg-note px-3 py-1.5">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-600">
+    <section className="rounded-card relative flex items-center gap-2.5 bg-note px-3 py-1.5">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-md">
         <Pin size={16} className="rotate-45" />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold">{DETAIL_TEXT.PINNED_NOTE}</h2>
-        <p className="text-[11px]">{note.body}</p>
+        <h2 className="text-subheading font-bold">{DETAIL_TEXT.PINNED_NOTE}</h2>
+        <p className="text-compact">{note.body}</p>
       </div>
       {note.is_mine && (
         <div className="absolute top-0 right-1">

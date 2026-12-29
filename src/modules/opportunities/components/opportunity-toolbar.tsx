@@ -48,7 +48,7 @@ export function OpportunityToolbar({
         placeholder={OPPORTUNITY_TEXT.SEARCH_VEHICLE}
         value={vehicle}
         onChange={(event) => setVehicle(event.target.value)}
-        className="h-9 w-44 rounded-md bg-white text-[13px]"
+        className="h-8.5 w-44 rounded-md bg-white text-compact"
       />
       <FilterSelect
         label={OPPORTUNITY_TEXT.DAYS}

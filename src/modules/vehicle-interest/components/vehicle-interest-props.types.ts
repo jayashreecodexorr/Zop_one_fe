@@ -44,6 +44,8 @@ export interface VehiclePickerProps {
 }
 
 export interface PanelSectionProps {
+  /** Lines the content up with the title instead of the icon. */
+  isIndented?: boolean;
   icon: LucideIcon;
   title: string;
   /** Small text below the title. */

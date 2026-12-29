@@ -29,11 +29,11 @@ export function Card({
         >
           <h2
             className={cn(
-              'flex items-center gap-1.5',
-              padding === 'sm' ? 'font-semibold' : 'text-heading font-bold',
+              'flex items-center gap-2',
+              padding === 'sm' ? 'text-subheading font-bold' : 'text-section font-bold',
             )}
           >
-            {Icon && <Icon size={15} />}
+            {Icon && <Icon size={padding === 'sm' ? 18 : 20} />}
             {title}
           </h2>
           {action}

@@ -18,7 +18,7 @@ import { DocumentsCard } from './documents-card';
 import { DownPaymentCard } from './down-payment-card';
 import { FinanceNotesCard } from './finance-notes-card';
 
-const PANEL = 'border-line rounded-card shadow-card min-h-0 overflow-y-auto border bg-white';
+const PANEL = 'rounded-card min-h-0 overflow-y-auto';
 /** Less space around the sections and values, so the application fits a laptop screen. */
 const COMPACT =
   '@container flex flex-col px-4 py-3 [&_dd]:mt-0 [&_dl]:gap-y-1.5 [&_section]:py-2 [&_section>div]:gap-1.5 [&_section_header_button]:h-7';
@@ -84,7 +84,7 @@ export function CreditTab({ leadId }: CreditTabProps) {
           />
         ))}
       </section>
-      <aside className={`${PANEL} ${COMPACT}`}>
+      <aside className={`bg-panel ${PANEL} ${COMPACT}`}>
         <CreditStatusCard application={application} />
         <DownPaymentCard application={application} />
         <DocumentsCard application={application} />

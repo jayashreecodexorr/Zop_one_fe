@@ -14,7 +14,7 @@ export function VehiclePhotos({ vehicle: { photos } }: InterestSectionProps) {
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-slate-100">
+      <div className="aspect-[12/7] w-full overflow-hidden rounded-lg bg-slate-100">
         {main && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={main} alt={VEHICLE_INTEREST_TEXT.PHOTO_OF} className="size-full object-cover" />
@@ -27,7 +27,7 @@ export function VehiclePhotos({ vehicle: { photos } }: InterestSectionProps) {
             type="button"
             aria-label={`${VEHICLE_INTEREST_TEXT.PHOTO_OF} ${index + 2}`}
             onClick={() => setShown(index + 1)}
-            className="aspect-square overflow-hidden rounded-md bg-slate-100"
+            className="aspect-[4/3] overflow-hidden rounded-md bg-slate-100"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo} alt="" className="size-full object-cover" />
@@ -38,7 +38,7 @@ export function VehiclePhotos({ vehicle: { photos } }: InterestSectionProps) {
             type="button"
             aria-label={VEHICLE_INTEREST_TEXT.ALL_PHOTOS}
             onClick={() => setIsOpen(true)}
-            className="bg-ink flex aspect-square items-center justify-center rounded-md text-sm font-semibold text-white"
+            className="bg-ink flex aspect-[4/3] items-center justify-center rounded-md text-sm font-semibold text-white"
           >
             +{more}
           </button>

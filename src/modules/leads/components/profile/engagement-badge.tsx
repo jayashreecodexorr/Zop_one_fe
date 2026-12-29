@@ -1,5 +1,5 @@
-import { Activity } from 'lucide-react';
 import { Badge } from '@/shared/components/ui/badge';
+import { cn } from '@/shared/utils/cn';
 import { ENGAGEMENTS } from '../../lead-profile.constants';
 import type { EngagementBadgeProps } from '../../lead-profile.types';
 
@@ -7,8 +7,14 @@ import type { EngagementBadgeProps } from '../../lead-profile.types';
 export function EngagementBadge({ engagement }: EngagementBadgeProps) {
   const { label, tone } = ENGAGEMENTS[engagement];
   return (
-    <Badge tone={tone} icon={Activity}>
-      {label}
-    </Badge>
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        className={cn(
+          'size-2 rounded-full',
+          tone === 'success' ? 'bg-success' : tone === 'danger' ? 'bg-danger' : 'bg-slate-400',
+        )}
+      />
+      <Badge tone={tone}>{label}</Badge>
+    </span>
   );
 }

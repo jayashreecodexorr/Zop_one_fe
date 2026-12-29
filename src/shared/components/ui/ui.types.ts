@@ -5,6 +5,7 @@ import type {
   ComponentProps,
   DialogHTMLAttributes,
   InputHTMLAttributes,
+  MouseEventHandler,
   ReactNode,
   SubmitEventHandler,
 } from 'react';
@@ -171,6 +172,8 @@ export interface ModalProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>
 
 export interface DialogProps {
   title: string;
+  /** The dialog cannot be closed, for example while the API runs. */
+  isLocked?: boolean;
   /** Shown before the title, for example a logo. */
   leading?: ReactNode;
   onClose: () => void;
@@ -179,18 +182,18 @@ export interface DialogProps {
   children: ReactNode;
 }
 
-export interface FormErrorProps {
-  message: string | undefined;
-}
-
 export interface FormProps {
   submitLabel: string;
+  /** Set it only while the API runs: the button shows it, and the dialog cannot be closed. */
+  busyLabel?: string;
   /** The error of the API; errors of single fields are shown by the fields. */
   error: { message?: string } | undefined;
   isDisabled: boolean;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   /** Adds a cancel button. */
   onCancel?: () => void;
+  /** Another button of a dialog, between Cancel and the submit button. */
+  extraAction?: { label: string; onClick: MouseEventHandler<HTMLButtonElement> };
   children: ReactNode;
 }
 
@@ -270,22 +273,12 @@ export interface SwitchProps {
 }
 
 export interface LogoProps {
+  /** Shows the letter mark without the name. */
+  isMarkOnly?: boolean;
   /** `light` has white text for dark backgrounds, `dark` has dark text for light ones. */
   tone: 'light' | 'dark';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
-}
-
-export interface ConfirmDialogProps {
-  title: string;
-  confirmLabel: string;
-  /** Red button for an action that takes something away. */
-  isDanger?: boolean;
-  isLoading: boolean;
-  error: string | undefined;
-  onConfirm: () => void;
-  onClose: () => void;
-  children: ReactNode;
 }
 
 export interface ProgressBarProps {

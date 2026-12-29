@@ -1,7 +1,7 @@
 import { hasPermission, type Permission } from '@/modules/auth';
 import type { MockLead } from '../mocks.types';
 import { LEADS } from './leads.data';
-import { locationsOf, withActiveTenant } from './locations.data';
+import { locationsOf } from './locations.data';
 import { crmUserOf } from './users.data';
 
 /** The location chosen in the sidebar, sent as ?locationId; none means all the user's locations. */
@@ -32,4 +32,4 @@ export const locationIdsInView = (request: Request): string[] => {
 
 /** Whether the user of the request has the permission in the dealership they work in. */
 export const can = (request: Request, permission: Permission): boolean =>
-  hasPermission(withActiveTenant(crmUserOf(request)), permission);
+  hasPermission(crmUserOf(request), permission);

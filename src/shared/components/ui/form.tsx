@@ -1,8 +1,9 @@
+import type { FormErrorProps } from '../../types/form.types';
 import { COMMON_TEXT } from '../../constants/text.constants';
 import { cn } from '../../utils/cn';
 import { Button } from './button';
 import { Dialog } from './dialog';
-import type { FormDialogProps, FormErrorProps, FormProps } from './ui.types';
+import type { FormDialogProps, FormProps } from './ui.types';
 
 export function FormError({ message }: FormErrorProps) {
   return message ? (
@@ -16,10 +17,19 @@ export function FormError({ message }: FormErrorProps) {
  * Fields, the error of the API and the buttons. Use it together with useForm. In a dialog (with
  * `onCancel`) the fields scroll; the error and the buttons stay at the bottom.
  */
-export function Form({ submitLabel, error, isDisabled, onSubmit, onCancel, children }: FormProps) {
+export function Form({
+  submitLabel,
+  busyLabel,
+  error,
+  isDisabled,
+  onSubmit,
+  onCancel,
+  extraAction,
+  children,
+}: FormProps) {
   const submitButton = (
-    <Button type="submit" disabled={isDisabled}>
-      {submitLabel}
+    <Button type="submit" disabled={isDisabled || Boolean(busyLabel)}>
+      {busyLabel ?? submitLabel}
     </Button>
   );
 
@@ -38,9 +48,18 @@ export function Form({ submitLabel, error, isDisabled, onSubmit, onCancel, child
       <FormError message={error?.message} />
       {onCancel ? (
         <footer className="flex shrink-0 justify-end gap-2">
-          <Button variant="outline" onClick={onCancel}>
+          <Button variant="outline" disabled={Boolean(busyLabel)} onClick={onCancel}>
             {COMMON_TEXT.CANCEL}
           </Button>
+          {extraAction && (
+            <Button
+              variant="outline"
+              disabled={isDisabled || Boolean(busyLabel)}
+              onClick={extraAction.onClick}
+            >
+              {extraAction.label}
+            </Button>
+          )}
           {submitButton}
         </footer>
       ) : (
@@ -52,7 +71,13 @@ export function Form({ submitLabel, error, isDisabled, onSubmit, onCancel, child
 
 export function FormDialog({ title, leading, onClose, size, ...props }: FormDialogProps) {
   return (
-    <Dialog title={title} leading={leading} onClose={onClose} size={size}>
+    <Dialog
+      title={title}
+      leading={leading}
+      onClose={onClose}
+      size={size}
+      isLocked={Boolean(props.busyLabel)}
+    >
       <Form onCancel={onClose} {...props} />
     </Dialog>
   );

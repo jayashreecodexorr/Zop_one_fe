@@ -1,4 +1,3 @@
-import { DEMO_ACCOUNTS } from '@/modules/auth';
 import type { DealershipProfile, SettingsRole, Team, TeamMember } from '@/modules/settings';
 import type { RoleKey } from '../mocks.types';
 import type { MockMember } from '../settings.types';
@@ -43,7 +42,7 @@ export const SETTINGS_ROLES: SettingsRole[] = ROLE_KEYS.map((key) => ({
 export const MEMBERS: MockMember[] = [
   {
     user: USERS.harpreet,
-    email: DEMO_ACCOUNTS.owner.email,
+    email: 'harpreet@cardora.example',
     role_id: roleId('OWNER'),
     team_ids: ['team-management'],
     status: 'active',
@@ -52,7 +51,7 @@ export const MEMBERS: MockMember[] = [
   },
   {
     user: USERS.priya,
-    email: DEMO_ACCOUNTS.manager.email,
+    email: 'priya@cardora.example',
     role_id: roleId('SALES_MANAGER'),
     team_ids: ['team-management'],
     status: 'active',
@@ -70,7 +69,7 @@ export const MEMBERS: MockMember[] = [
   })),
   {
     user: USERS.sam,
-    email: DEMO_ACCOUNTS.bdc.email,
+    email: 'sam@cardora.example',
     role_id: roleId('BDC'),
     team_ids: ['team-bdc'],
     status: 'active',
@@ -79,10 +78,9 @@ export const MEMBERS: MockMember[] = [
   },
   {
     user: USERS.mia,
-    email: DEMO_ACCOUNTS.receptionist.email,
+    email: 'mia@cardora.example',
     role_id: roleId('RECEPTIONIST'),
     team_ids: ['team-front-desk'],
-    // She has not set her password yet; the demo login still lets her in
     status: 'invited',
     last_active_at: null,
     invitedAt: hoursAgo(48),

@@ -1,12 +1,134 @@
 @import 'tailwindcss';
 
+/*
+ * THE ONE THEME FILE. Every page, for dealerships and for super admins, takes its font, text
+ * sizes, colours and corners from here. Change a value here and it changes everywhere; never
+ * write a raw size or colour (`text-[13px]`, `#5b3df5`, `bg-violet-100`) in a component.
+ */
 @theme {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* ---------- Font: loaded in src/app/layout.tsx ---------- */
+  --font-sans: var(--font-app), system-ui, sans-serif;
 
-  --text-title: 20px;
+  /* Space between letters of all text; closer to 0 is wider */
+  --tracking-app: -0.012em;
+
+  /* ---------- Text sizes, small to large ---------- */
+  /* Numbers on photos and tiny badges, steps of the journey */
+  --text-micro: 10px;
+  --text-micro--line-height: 13px;
+  /* Times, second lines and group titles */
+  --text-caption: 11.5px;
+  --text-caption--line-height: 15px;
+  /* Tables, badges and helper text */
+  --text-xs: 12px;
+  --text-xs--line-height: 17px;
+  /* Small grey label above a value */
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  /* Dense lists, dropdowns and small buttons */
+  --text-compact: 13px;
+  --text-compact--line-height: 18px;
+  /* Normal text of the app and of inputs */
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-button: 14px;
+  --text-button--line-height: 18px;
+  --text-tab: 14.5px;
+  --text-tab--line-height: 20px;
+  /* Items of the sidebar */
+  --text-nav: 14.5px;
+  --text-nav--line-height: 20px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  /* The value below a label */
+  --text-value: 14.5px;
+  --text-value--line-height: 20px;
+  /* Title of a card in a side panel */
+  --text-subheading: 15px;
+  --text-subheading--line-height: 20px;
+  --text-lg: 17px;
+  --text-lg--line-height: 24px;
+  /* Title of a card, or of a section inside a page */
+  --text-section: 17px;
+  --text-section--line-height: 24px;
+  /* First title of a page or panel, and of a dialog */
+  --text-heading: 19px;
+  --text-heading--line-height: 26px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  /* Name of a customer or vehicle, title of a page */
+  --text-title: 21.5px;
   --text-title--line-height: 28px;
-  --text-heading: 16px;
-  --text-heading--line-height: 24px;
+  --text-2xl: 22px;
+  --text-2xl--line-height: 30px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+
+  /* ---------- Colours: black, white and grey ---------- */
+  /* Main buttons, open tab, links and selected things */
+  --color-primary: #101010;
+  --color-primary-hover: #333333;
+  /* Text */
+  --color-ink: #101010;
+  --color-muted: #555555;
+  /* Backgrounds: the page, the sidebar, grey side panels, table heads and boxes inside a card */
+  --color-canvas: #ffffff;
+  --color-sidebar: #f7f7f7;
+  --color-panel: #f6f6f6;
+  --color-page: #f6f6f6;
+  --color-field: #f4f4f4;
+  /* Selected rows, chips and grey pills */
+  --color-tint: #ebebeb;
+  --color-nav-active: #e9e9e9;
+  --color-nav-active-ink: #101010;
+  --color-avatar: #ededed;
+  /* Borders and lines */
+  --color-line: #e6e6e6;
+  /* Our own message bubble, and an internal note */
+  --color-sent: #efefef;
+  --color-note: #f6f6f6;
+
+  /* ---------- Status: green is good, red is overdue or failed, the rest is grey ---------- */
+  --color-success: #17691f;
+  --color-success-soft: #dff3dc;
+  --color-danger: #b42318;
+  --color-danger-hover: #8f1c13;
+  --color-danger-soft: #fce6e1;
+  --color-warning: #5f5f5f;
+  --color-warning-soft: #ececec;
+  --color-info: #3d3d3d;
+  --color-info-soft: #efefef;
+
+  /* Greys of hover states, empty bars and skeletons */
+  --color-slate-50: #f4f4f4;
+  --color-slate-100: #eeeeee;
+  --color-slate-200: #e3e3e3;
+  --color-slate-300: #cfcfcf;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #6b6b6b;
+  --color-slate-600: #4a4a4a;
+  --color-slate-700: #2b2b2b;
+  --color-slate-800: #1c1c1c;
+  --color-slate-900: #101010;
+
+  /* ---------- Corners and shadow ---------- */
+  /* Buttons, badges, inputs */
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  /* Cards and side panels */
+  --radius-card: 16px;
+  --shadow-card: none;
+
+  /* ---------- Sizes of the frame ---------- */
+  --spacing-sidebar: 200px;
+  /* The sidebar after a click on its arrow: icons only */
+  --spacing-sidebar-small: 60px;
+  --spacing-header: 54px;
+  /* Height of a page below the header */
+  --spacing-fitted: calc(100dvh - 54px);
 
   /* The loading line above the header: fast at first, then slower, never quite full */
   --animate-route-progress: route-progress 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
@@ -18,45 +140,15 @@
       width: 90%;
     }
   }
-
-  --spacing-header: 52px;
-  /* Height of a page below the header */
-  --spacing-fitted: calc(100dvh - 52px);
-
-  --color-sidebar: #ffffff;
-  /* Background behind the cards of every page */
-  --color-canvas: #eef1f8;
-  --color-primary: #5b3df5;
-  --color-primary-hover: #4c2fe0;
-  --color-tint: #ede9fe;
-  --color-nav-active: #f3f0ff;
-  --color-nav-active-ink: #6d28d9;
-  --color-page: #f8fafc;
-  --color-line: #e5e7eb;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-success: #16a34a;
-  --color-success-soft: #dcfce7;
-  --color-warning: #ea580c;
-  --color-warning-soft: #ffedd5;
-  --color-danger: #dc2626;
-  --color-danger-soft: #fee2e2;
-  --color-info: #2563eb;
-  --color-info-soft: #dbeafe;
-  /* Message bubble of our own side */
-  --color-sent: #efebff;
-  --color-note: #fffbeb;
-
-  /* Small corners everywhere: cards, boxes, inputs and buttons */
-  --radius-card: 6px;
-  --radius-xl: 6px;
-  --radius-lg: 6px;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
 }
 
 @layer base {
   body {
-    @apply text-ink bg-canvas text-sm antialiased;
+    @apply text-ink bg-canvas tracking-app text-sm antialiased;
+  }
+
+  input {
+    accent-color: var(--color-primary);
   }
 
   button:not(:disabled),

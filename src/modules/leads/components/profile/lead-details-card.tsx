@@ -1,7 +1,6 @@
 import { ClipboardList } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
 import { formatCurrency } from '@/shared/utils/format-currency';
 import { LEAD_TYPES } from '../../leads.constants';
@@ -23,13 +22,15 @@ export function LeadDetailsCard({ lead }: LeadCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const { profile } = lead;
   const rows: LabelledValue[] = [
+    { label: PROFILE_TEXT.TYPE, value: CUSTOMER_KINDS[profile.customer_kind] },
+    { label: PROFILE_TEXT.INTEREST, value: LEAD_TYPES[lead.purchase_type] },
     { label: PROFILE_TEXT.BUDGET, value: budgetOf(profile) },
     {
       label: PROFILE_TEXT.PAYMENT_GOAL,
       value:
         profile.payment_goal === null
           ? PROFILE_TEXT.NOT_SET
-          : `~ ${money(profile.payment_goal)} ${PROFILE_TEXT.PER_MONTH}`,
+          : `~${money(profile.payment_goal)} ${PROFILE_TEXT.PER_MONTH}`,
     },
     { label: PROFILE_TEXT.DOWN_PAYMENT, value: money(profile.max_down_payment) },
     {
@@ -49,21 +50,13 @@ export function LeadDetailsCard({ lead }: LeadCardProps) {
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className="border-line rounded-md border px-2 py-0.5 text-xs font-medium hover:bg-slate-50"
+          className="border-line rounded-md border bg-white px-2.5 py-1 text-xs font-medium hover:bg-slate-50"
         >
           {PROFILE_TEXT.EDIT}
         </button>
       }
     >
-      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-xs">
-        <dt className="text-muted">{PROFILE_TEXT.TYPE}</dt>
-        <dd>
-          <Badge tone="neutral">{CUSTOMER_KINDS[profile.customer_kind]}</Badge>
-        </dd>
-        <dt className="text-muted">{PROFILE_TEXT.INTEREST}</dt>
-        <dd>
-          <Badge tone="neutral">{LEAD_TYPES[lead.purchase_type]}</Badge>
-        </dd>
+      <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-y-1.5 text-xs">
         {rows.map(({ label, value }) => (
           <div key={label} className="contents">
             <dt className="text-muted">{label}</dt>

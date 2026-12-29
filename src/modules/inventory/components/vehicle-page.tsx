@@ -56,7 +56,7 @@ export function VehiclePage({ id }: VehiclePageProps) {
   return (
     <Page isFitted={tab === 'leads'}>
       {breadcrumb}
-      <section className="border-line rounded-card shadow-card flex shrink-0 flex-col gap-3 border bg-white px-4 pt-3 [&_[role=group]]:border-b-0">
+      <section className="flex shrink-0 flex-col gap-3 px-2 pt-1">
         <VehicleHeader vehicle={vehicle} order={savedOrder ? savedOrder.split(',') : []} />
         <Tabs
           label={INVENTORY_TEXT.TABS_LABEL}

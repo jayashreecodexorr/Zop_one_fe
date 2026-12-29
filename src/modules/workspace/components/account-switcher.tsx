@@ -28,7 +28,7 @@ function AccountOption({ account, isCurrent, isDisabled, note, onPick }: Account
       <Avatar name={account.tenant_name} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{account.tenant_name}</span>
-        <span className="text-muted block truncate text-[11px]">
+        <span className="text-muted block truncate text-caption">
           {note ? <span className="text-warning">{note}</span> : account.location_name}
         </span>
       </span>
@@ -69,12 +69,12 @@ export function AccountSwitcher({ user }: AccountSwitcherProps) {
       label={WORKSPACE_TEXT.SWITCH}
       current={
         <>
-          <Avatar name={current?.tenant_name ?? user.tenant?.name ?? ''} size="sm" />
+          <Avatar name={current?.tenant_name ?? user.tenant?.name ?? ''} />
           <span className="min-w-0 flex-1 leading-tight">
-            <span className="block truncate text-[13px] font-semibold">
+            <span className="block truncate text-button font-bold">
               {current?.tenant_name ?? user.tenant?.name}
             </span>
-            <span className="text-muted block truncate text-[11px]">
+            <span className="text-muted block truncate text-caption">
               {current?.location_name ?? workspace?.locations[0]?.name}
             </span>
           </span>

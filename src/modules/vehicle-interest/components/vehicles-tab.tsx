@@ -14,7 +14,7 @@ import { VehiclePicker } from './vehicle-picker';
 import type { VehiclesTabProps } from './vehicle-interest-props.types';
 import { WorksheetPanel } from './worksheet-panel';
 
-const PANEL = 'border-line rounded-card shadow-card min-w-0 border bg-white';
+const PANEL = 'rounded-card min-w-0';
 
 /** The vehicles the customer wants: one shown at a time, with its worksheet on the right. */
 export function VehiclesTab({ leadId }: VehiclesTabProps) {
@@ -40,8 +40,8 @@ export function VehiclesTab({ leadId }: VehiclesTabProps) {
   }
 
   return (
-    <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]">
-      <section className={`${PANEL} @container flex flex-col px-4 py-2.5`}>
+    <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
+      <section className={`${PANEL} @container flex flex-col px-3 py-3`}>
         <VehiclePicker
           leadId={leadId}
           vehicles={vehicles}
@@ -51,7 +51,7 @@ export function VehiclesTab({ leadId }: VehiclesTabProps) {
         <InterestVehicle key={vehicle.id} vehicle={vehicle} />
         <InterestDetails vehicle={vehicle} />
       </section>
-      <aside className={`${PANEL} flex flex-col px-4 py-2.5`}>
+      <aside className={`bg-panel ${PANEL} flex flex-col px-5 py-3`}>
         <WorksheetPanel vehicle={vehicle} />
       </aside>
     </div>

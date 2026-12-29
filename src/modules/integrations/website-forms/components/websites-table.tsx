@@ -43,9 +43,9 @@ function SiteRow({ site, onRevoke, onViewLog }: SiteRowProps) {
     <tr className={cn(isRevoked ? 'text-muted bg-slate-50/60' : 'hover:bg-slate-50')}>
       <td className={`${CELL} pl-3`}>
         <span className={cn('block font-semibold', !isRevoked && 'text-ink')}>{name}</span>
-        <span className="text-muted text-[11px]">{domain}</span>
+        <span className="text-muted text-caption">{domain}</span>
       </td>
-      <td className={`${CELL} font-mono text-[11px]`}>{maskedKey(site)}</td>
+      <td className={`${CELL} font-mono text-caption`}>{maskedKey(site)}</td>
       <td className={CELL}>{leadsCount}</td>
       <td className={CELL}>{lastLeadAt ? agoOf(lastLeadAt) : WEBSITE_TEXT.NONE}</td>
       <td className={CELL}>
@@ -143,7 +143,7 @@ export function WebsitesTable({ onCreated, onViewLog }: WebsitesTableProps) {
               setSearch(target.value);
               setPage(1);
             }}
-            className="h-9 w-64 bg-white"
+            className="h-8.5 w-64 bg-white"
           />
           <Button onClick={() => setIsAdding(true)}>
             <Plus size={16} />

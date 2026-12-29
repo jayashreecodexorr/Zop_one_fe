@@ -17,7 +17,7 @@ export function Timeline({ events, leadId, onRetry }: TimelineProps) {
     <div ref={ref} className="flex-1 overflow-y-auto px-3 pb-2 [scrollbar-width:thin]">
       {days.map(({ heading, events: dayEvents }) => (
         <section key={heading} className="flex flex-col gap-1.5">
-          <h3 className="before:bg-line after:bg-line mt-1.5 flex items-center text-[11px] font-medium before:h-px before:flex-1 after:h-px after:flex-1">
+          <h3 className="before:bg-line after:bg-line mt-1.5 flex items-center text-caption font-medium before:h-px before:flex-1 after:h-px after:flex-1">
             <span className="rounded-full bg-slate-100 px-2.5 py-0.5">{heading}</span>
           </h3>
           {dayEvents.map((event) => (

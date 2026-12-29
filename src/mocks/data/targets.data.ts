@@ -1,6 +1,6 @@
 import { TODAY_DATE } from '../mock-utils';
 import type { MockTarget } from '../mocks.types';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { USERS } from './users.data';
 
 /** "2026-12": the month of the demo. */

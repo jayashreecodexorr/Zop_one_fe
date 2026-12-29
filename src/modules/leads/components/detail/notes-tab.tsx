@@ -25,7 +25,7 @@ export function NotesTab({ lead }: LeadSectionProps) {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto p-2">
       <header className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold">
+        <h2 className="text-subheading font-bold">
           {NOTES_TEXT.NOTES} ({notes?.length ?? lead.notes_count})
         </h2>
         {canChange && (
@@ -45,7 +45,7 @@ export function NotesTab({ lead }: LeadSectionProps) {
             key={note.id}
             className={cn(
               'flex items-start gap-2 rounded-md border px-3 py-2',
-              note.is_pinned ? 'bg-note border-amber-200' : 'border-line bg-white',
+              note.is_pinned ? 'bg-note border-line' : 'border-line bg-white',
             )}
           >
             <div className="min-w-0 flex-1">
@@ -54,7 +54,7 @@ export function NotesTab({ lead }: LeadSectionProps) {
                 <span className="text-muted">{formatDateTime(note.at)}</span>
                 {note.is_pinned && <Badge tone="warning">{NOTES_TEXT.PINNED}</Badge>}
               </p>
-              <p className="mt-0.5 text-[13px] whitespace-pre-line">{note.body}</p>
+              <p className="mt-0.5 text-compact whitespace-pre-line">{note.body}</p>
             </div>
             {canChange && (
               <IconButton

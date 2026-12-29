@@ -99,7 +99,7 @@ export function OpportunityCardView({
         <Link
           href={leadPath(card.lead_id)}
           onClick={(event) => event.stopPropagation()}
-          className="truncate text-[13px] font-semibold hover:underline"
+          className="truncate text-compact font-semibold hover:underline"
         >
           {card.name}
         </Link>

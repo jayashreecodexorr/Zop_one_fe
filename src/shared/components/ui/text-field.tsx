@@ -2,7 +2,9 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useId, useState } from 'react';
 import { INLINE_FIELD } from '../../constants/field.constants';
 import { COMMON_TEXT } from '../../constants/text.constants';
+import { PASSWORD_MAX_BYTES } from '../../constants/validation.constants';
 import { cn } from '../../utils/cn';
+import { KEEP_TEXT } from '../../utils/input-rules';
 import { IconButton } from './icon-button';
 import type { TextFieldProps } from './ui.types';
 
@@ -37,6 +39,7 @@ export function TextField({
               isPassword ? 'pr-11' : 'pr-3',
               error ? 'border-danger' : 'border-line',
             )}
+            {...(isPassword && { ...KEEP_TEXT, maxLength: PASSWORD_MAX_BYTES })}
             {...props}
           />
         </label>

@@ -7,7 +7,7 @@ import type { SidebarSwitcherProps } from './layout.types';
  * admin has no dropdown here, on the platform or while viewing a dealership.
  */
 export function SidebarSwitcher({ user }: SidebarSwitcherProps) {
-  const isSuperAdmin = panelOf(user) === 'master' || user.is_read_only;
+  const isSuperAdmin = panelOf(user) === 'admin' || user.is_read_only;
   if (isSuperAdmin || !user.tenant) return null;
   return <AccountSwitcher user={user} />;
 }

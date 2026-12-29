@@ -2,9 +2,11 @@
 
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { AuthLayout } from '@/modules/auth';
 import { Form } from '@/shared/components/ui/form';
 import { TextField } from '@/shared/components/ui/text-field';
+import { COMMON_TEXT } from '@/shared/constants/text.constants';
 import { useForm } from '@/shared/hooks/use-form';
 import { notify } from '@/shared/utils/notify';
 import { email, required } from '@/shared/utils/validation';
@@ -24,15 +26,20 @@ export function AddAccountPage({ initialEmail, isReauth }: AddAccountPageProps) 
     { email: initialEmail, password: '' },
     { email, password: required },
   );
-  const [linkAccount, { isLoading, error, isUninitialized }] = useLinkAccountMutation();
+  const [linkAccount, { error, isUninitialized }] = useLinkAccountMutation();
+  // Stays on until the other account opens, so the button cannot be pressed twice
+  const [isBusy, setIsBusy] = useState(false);
   const reauthError =
     isReauth && isUninitialized ? { message: WORKSPACE_TEXT.REAUTH_ERROR } : undefined;
 
   const handleSubmit = form.submit(async (values) => {
+    setIsBusy(true);
     const { data } = await linkAccount(values);
-    if (!data) return;
-    await enterAccount(data.access_token);
-    notify.success(WORKSPACE_TEXT.SWITCHED_ACCOUNT);
+    if (data && (await enterAccount(data.access_token))) {
+      notify.success(WORKSPACE_TEXT.SWITCHED_ACCOUNT);
+      return;
+    }
+    setIsBusy(false);
   });
 
   return (
@@ -50,8 +57,9 @@ export function AddAccountPage({ initialEmail, isReauth }: AddAccountPageProps) 
       </button>
       <Form
         submitLabel={WORKSPACE_TEXT.SIGN_IN}
+        busyLabel={isBusy ? COMMON_TEXT.BUSY : undefined}
         error={error ?? reauthError}
-        isDisabled={isLoading}
+        isDisabled={isBusy}
         onSubmit={handleSubmit}
       >
         <TextField

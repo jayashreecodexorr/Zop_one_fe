@@ -30,7 +30,7 @@ export function ChatList({ channels, activeId, onPick }: ChatListProps) {
           aria-current={isActive}
           onClick={() => onPick(channel.id)}
           className={cn(
-            'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-slate-100',
+            'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-compact hover:bg-slate-100',
             isActive && 'bg-nav-active text-nav-active-ink',
             hasUnread && 'font-semibold',
           )}
@@ -53,7 +53,7 @@ export function ChatList({ channels, activeId, onPick }: ChatListProps) {
             {channel.name}
           </span>
           {hasUnread && (
-            <span className="bg-primary rounded-full px-1.5 text-[10px] font-semibold text-white">
+            <span className="bg-primary rounded-full px-1.5 text-micro font-semibold text-white">
               {channel.unread}
             </span>
           )}
@@ -64,7 +64,7 @@ export function ChatList({ channels, activeId, onPick }: ChatListProps) {
 
   const section = (kind: ChatChannel['kind'], title: string, addLabel: string) => (
     <div>
-      <h2 className="text-muted flex items-center justify-between pr-0.5 pl-2 text-[11px] font-semibold uppercase">
+      <h2 className="text-muted flex items-center justify-between pr-0.5 pl-2 text-caption font-semibold uppercase">
         {title}
         <IconButton
           icon={Plus}
@@ -85,7 +85,7 @@ export function ChatList({ channels, activeId, onPick }: ChatListProps) {
         placeholder={CHAT_TEXT.SEARCH_CHATS}
         value={search}
         onChange={({ target }) => setSearch(target.value)}
-        className="h-8 w-full text-[13px]"
+        className="h-8 w-full text-compact"
       />
       {!shown && <Skeleton className="h-40" />}
       {shown?.length === 0 && <p className="text-muted px-2 text-xs">{CHAT_TEXT.NO_CHATS}</p>}

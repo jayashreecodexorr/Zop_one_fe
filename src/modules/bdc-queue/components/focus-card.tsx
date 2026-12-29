@@ -47,7 +47,7 @@ export function FocusCard({ item, position, total, onPrevious, onNext }: FocusCa
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Avatar name={item.customer} size="lg" isSolid />
+        <Avatar name={item.customer} size="lg" />
         <div className="min-w-0 flex-1">
           <h2 className="text-heading flex items-center gap-2 font-bold">
             {item.customer} <Badge tone={reason.tone}>{reason.label}</Badge>

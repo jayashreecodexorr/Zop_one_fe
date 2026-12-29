@@ -95,7 +95,7 @@ export function InventoryPage({ filters }: InventoryPageProps) {
     }
     return (
       <>
-        <div className="flex min-h-0 flex-1 flex-col overflow-x-auto [&_th]:text-[11px] [&_th]:tracking-wide [&_th]:uppercase [&_th_button]:uppercase [&_thead]:bg-[color-mix(in_srgb,var(--color-tint)_60%,white)]">
+        <div className="flex min-h-0 flex-1 flex-col overflow-x-auto [&_th]:text-caption [&_th]:tracking-wide [&_th]:uppercase [&_th_button]:uppercase [&_thead]:bg-[color-mix(in_srgb,var(--color-tint)_60%,white)]">
           <div className="flex min-h-0 min-w-320 flex-1 flex-col">
             <InventoryTable
               vehicles={data.items}

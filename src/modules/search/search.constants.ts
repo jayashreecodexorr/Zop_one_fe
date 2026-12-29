@@ -1,4 +1,4 @@
-import { CarFront, Handshake, ShieldUser, UserRound } from 'lucide-react';
+import { CarFront, Handshake, UserRound, Users } from 'lucide-react';
 import { customerPath, leadPath, ROUTES } from '@/shared/constants/routes.constants';
 import type { ListSearch, ResultGroup, SearchResult } from './search.types';
 
@@ -18,7 +18,7 @@ export const LIST_SEARCHES: readonly ListSearch[] = [
 
 /** The groups of the results, in this order. */
 export const RESULT_GROUPS: readonly ResultGroup[] = [
-  { type: 'lead', label: 'Leads', icon: ShieldUser },
+  { type: 'lead', label: 'Leads', icon: Users },
   { type: 'customer', label: 'Customers', icon: UserRound },
   { type: 'vehicle', label: 'Vehicles', icon: CarFront },
   { type: 'deal', label: 'Deals', icon: Handshake },

@@ -12,11 +12,22 @@ const PLACEMENTS = {
 } as const;
 
 /** The title stays on top; a long body scrolls inside the dialog, which never grows past the screen. */
-export function Dialog({ title, leading, onClose, size = 'md', children }: DialogProps) {
+export function Dialog({
+  title,
+  leading,
+  onClose,
+  size = 'md',
+  isLocked = false,
+  children,
+}: DialogProps) {
   return (
     <Modal
       label={title}
-      onClose={onClose}
+      onClose={() => {
+        if (!isLocked) onClose();
+      }}
+      // Without this, a second Esc makes Chrome close the dialog anyway
+      closedby={isLocked ? 'none' : undefined}
       className={`flex-col overflow-hidden ${PLACEMENTS[size]} bg-white p-6 shadow-xl backdrop:bg-slate-900/40 open:flex`}
     >
       <header className="mb-5 flex shrink-0 items-center justify-between">
@@ -24,7 +35,7 @@ export function Dialog({ title, leading, onClose, size = 'md', children }: Dialo
           {leading}
           <h2 className="text-heading font-bold">{title}</h2>
         </div>
-        <IconButton icon={X} label={COMMON_TEXT.CLOSE} onClick={onClose} />
+        <IconButton icon={X} label={COMMON_TEXT.CLOSE} disabled={isLocked} onClick={onClose} />
       </header>
       {/* flex-auto, not flex-1: Safari shrinks a 0 basis to nothing when the dialog has only a max height */}
       <div className="flex min-h-0 flex-auto flex-col">{children}</div>

@@ -18,7 +18,7 @@ export function NotificationList({ onNavigate }: NotificationListProps) {
   return (
     <div className="flex min-h-0 flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold">{CHAT_TEXT.NOTIFICATIONS}</h2>
+        <h2 className="text-subheading font-bold">{CHAT_TEXT.NOTIFICATIONS}</h2>
         <Button
           size="sm"
           variant="ghost"
@@ -66,7 +66,7 @@ export function NotificationList({ onNavigate }: NotificationListProps) {
                   </span>
                   <span className="text-muted line-clamp-2">{item.body}</span>
                 </span>
-                <span className="text-muted shrink-0 text-[11px]">{formatShort(item.at)}</span>
+                <span className="text-muted shrink-0 text-caption">{formatShort(item.at)}</span>
               </Link>
             </li>
           );

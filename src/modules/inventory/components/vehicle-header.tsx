@@ -81,7 +81,7 @@ function VehicleStats({ vehicle }: VehicleSectionProps) {
               C
             </a>
           ) : (
-            <span className="text-muted text-[11px]">{INVENTORY_TEXT.NO_CARFAX}</span>
+            <span className="text-muted text-caption">{INVENTORY_TEXT.NO_CARFAX}</span>
           )}
         </dd>
         <dt className="text-muted">{INVENTORY_TEXT.CARFAX}</dt>
@@ -138,7 +138,7 @@ export function VehicleHeader({ vehicle, order }: VehicleHeaderProps) {
         <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
           <CopyValue label={INVENTORY_TEXT.STOCK} value={vehicle.stock_number} />
           <span className="text-muted">·</span>
-          <span className="font-mono">
+          <span>
             <CopyValue label={INVENTORY_TEXT.VIN} value={vehicle.vin} />
           </span>
           {/* The colour with its name, so a white swatch never looks like an empty box */}

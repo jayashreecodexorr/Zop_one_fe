@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useState } from 'react';
 import type { FormField, FormRules } from '../types/form.types';
 
 /** Values and validation of a form. Errors are shown after the first try to submit. */
@@ -17,7 +17,7 @@ export function useForm<T extends Record<keyof T, string>>(initialValues: T, rul
   });
 
   const submit =
-    (onValid: (values: T) => Promise<void>) => (event: SubmitEvent<HTMLFormElement>) => {
+    (onValid: (values: T) => Promise<void>) => (event: Pick<Event, 'preventDefault'>) => {
       event.preventDefault();
       setIsChecked(true);
       for (const name in values) if (errorOf(name)) return;

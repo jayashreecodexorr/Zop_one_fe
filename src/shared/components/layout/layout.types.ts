@@ -58,6 +58,10 @@ export interface SidebarProps {
   user: CurrentUser;
   /** Runs after a link is clicked; the mobile drawer closes itself with it. */
   onNavigate?: () => void;
+  /** True after a click on the arrow: only the icons show. */
+  isSmall?: boolean;
+  /** Makes the sidebar small or wide; without it, as in the mobile drawer, there is no arrow. */
+  onToggleSize?: () => void;
 }
 
 export interface NavBadgeProps {
@@ -68,6 +72,8 @@ export interface NavBadgeProps {
 
 export interface SidebarItemProps {
   item: NavItem;
+  /** True when only the icon shows. */
+  isSmall?: boolean;
   /** The menu item of the open page. */
   current: NavItem | undefined;
   onNavigate?: () => void;

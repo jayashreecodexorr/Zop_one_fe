@@ -19,13 +19,13 @@ import type { LogCardProps } from './lead-detail.types';
 const LOG_SIZE = 5;
 
 const PERSON = { icon: UserRound, className: 'bg-tint text-primary' } as const;
-const NOTE = { icon: SquarePen, className: 'bg-amber-100 text-amber-600' } as const;
+const NOTE = { icon: SquarePen, className: 'bg-tint text-primary' } as const;
 const LOG_ICONS = {
   status: PERSON,
   assigned: PERSON,
   note_pinned: NOTE,
-  journey: { icon: ChartSpline, className: 'bg-emerald-100 text-emerald-600' },
-  event: { icon: CalendarCheck, className: 'bg-sky-100 text-sky-600' },
+  journey: { icon: ChartSpline, className: 'bg-success-soft text-success' },
+  event: { icon: CalendarCheck, className: 'bg-tint text-primary' },
 } as const;
 
 const logText = (entry: LeadLogEntry): string => {
@@ -57,7 +57,7 @@ export function LogCard({ log, onOpenTab }: LogCardProps) {
           <button
             type="button"
             onClick={() => onOpenTab('activity')}
-            className="hover:text-primary flex items-center gap-1 text-xs font-medium"
+            className="flex hover:underline items-center gap-1 text-xs font-medium"
           >
             {DETAIL_TEXT.VIEW_ALL}
             <ChevronRight size={14} />
@@ -65,7 +65,7 @@ export function LogCard({ log, onOpenTab }: LogCardProps) {
         )
       }
     >
-      <ul className="flex flex-1 flex-col gap-1 text-[11px]">
+      <ul className="flex flex-1 flex-col gap-1 text-caption">
         {(onOpenTab ? log.slice(-LOG_SIZE) : log).map((entry) => {
           const { icon: Icon, className } = LOG_ICONS[entry.type];
           const text = logText(entry);

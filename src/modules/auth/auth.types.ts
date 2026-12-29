@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TenantStatus } from '@/modules/platform';
+import type { TenantStatus } from '@/modules/admin/tenants';
 import type { FormField } from '@/shared/types/form.types';
 
 export interface LoginDto {
@@ -49,21 +49,12 @@ export interface InviteInfo {
   has_account: boolean;
 }
 
-/** Body of POST /auth/invites/send-code, which emails a code to the invited email. */
-export interface InviteCodeDto {
-  token: string;
-}
-
-/** Body of POST /auth/invites/verify-code: checks the code before the password is asked. */
-export interface VerifyInviteCodeDto extends InviteCodeDto {
-  otp: string;
-}
-
 /**
  * Body of POST /auth/accept-invite; the answer is a LoginResult, so the person is logged in. The
  * passwords are sent only when the email has no login yet.
  */
-export interface AcceptInviteDto extends VerifyInviteCodeDto {
+export interface AcceptInviteDto {
+  token: string;
   password?: string;
   confirm_password?: string;
 }
@@ -137,13 +128,6 @@ export interface AuthState {
   accessToken: string | null;
 }
 
-export interface DemoAccount {
-  name: string;
-  /** Shown next to the name on the mock sign-in list. */
-  role: string;
-  email: string;
-}
-
 export interface OtpBoxesProps {
   value: string;
   onChange: (value: string) => void;
@@ -166,8 +150,6 @@ export interface CodeStepProps {
   onVerify: (otp: string) => void;
   onResend: () => void;
 }
-
-export type InviteStep = 'verify' | 'password' | 'done';
 
 export interface StrengthLevel {
   label: string;

@@ -31,7 +31,7 @@ export const SETTINGS_TEXT = {
   ACTIONS: 'Member actions',
   YOU: 'You',
   NEVER: 'Never',
-  DISABLE_TITLE: 'Deactivate this member?',
+  DISABLE_TITLE: 'Deactivate this member',
   DISABLE: 'Deactivate',
   DISABLE_TEXT:
     'They cannot sign in any more. Their notes and activity stay; enable them again any time.',
@@ -43,7 +43,7 @@ export const SETTINGS_TEXT = {
   REASSIGNED: 'open leads moved',
   CHOOSE_MEMBER: 'Choose a member',
   CANCELLED: 'Invite cancelled',
-  CANCEL_TITLE: 'Cancel this invite?',
+  CANCEL_TITLE: 'Cancel this invite',
   CANCEL_TEXT: 'The invite link stops working. You can invite them again later.',
   CANCEL_INVITE: 'Cancel invite',
   MORE: 'More actions for',

@@ -83,7 +83,7 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
         )}
       </Card>
       <Card padding="none">
-        <h2 className="border-line border-b px-3 py-2 font-semibold">
+        <h2 className="border-line border-b px-3 py-2 text-subheading font-bold">
           {CUSTOMERS_TEXT.LEADS} ({customer.leads.length})
         </h2>
         {customer.leads.length === 0 && (
@@ -100,7 +100,7 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
                   className="flex items-center gap-3 px-3 py-2 text-xs hover:bg-slate-50"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-medium">
+                    <span className="block text-compact font-medium">
                       {lead.vehicle ?? CUSTOMERS_TEXT.NO_VEHICLE}
                     </span>
                     <span className="text-muted">

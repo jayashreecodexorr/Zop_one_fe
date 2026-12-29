@@ -46,7 +46,7 @@ export function NextActionCard({ lead, variant = 'full' }: NextActionCardProps) 
     <Card padding="sm" className="flex items-center gap-2.5">
       <CalendarDays size={16} className="mt-0.5 shrink-0 self-start" />
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold">{DETAIL_TEXT.NEXT_ACTION}</h2>
+        <h2 className="text-subheading font-bold">{DETAIL_TEXT.NEXT_ACTION}</h2>
         {isPassedCall ? (
           <p>
             {APPOINTMENT_TEXT.RESCHEDULE}

@@ -21,7 +21,7 @@ export function ReadOnlyBanner({ tenantName }: ReadOnlyBannerProps) {
       notify.error(error.message);
       return;
     }
-    // The dealership's data must not stay in the cache of the Master Panel
+    // The dealership's data must not stay in the cache of the Admin Panel
     dispatch(baseApi.util.resetApiState());
     router.replace(ROUTES.TENANTS);
   };
@@ -29,7 +29,7 @@ export function ReadOnlyBanner({ tenantName }: ReadOnlyBannerProps) {
   return (
     <div
       role="status"
-      className="bg-warning-soft text-warning flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2"
+      className="bg-primary flex text-white flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2"
     >
       <Eye size={16} />
       <p className="flex-1">

@@ -54,7 +54,7 @@ export const WORKSHEET_STATUSES: Readonly<Record<WorksheetStatus, LabelledTone>>
 };
 
 /** An earlier version that a newer one replaced. */
-export const REVISED: LabelledTone = { label: 'Revised', tone: 'neutral' };
+export const REVISED: LabelledTone = { label: 'Revised', tone: 'success' };
 
 export const FREQUENCY_SHORT = { monthly: 'month', bi_weekly: '2 weeks', weekly: 'week' } as const;
 

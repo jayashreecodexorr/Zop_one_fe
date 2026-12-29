@@ -16,7 +16,7 @@ function DateCell({ at, className }: DateCellProps) {
   return (
     <td className={cn(CELL, className)}>
       <span className="block whitespace-nowrap">{formatDay(at)}</span>
-      <span className="text-muted block text-[11px]">{formatTime(at)}</span>
+      <span className="text-muted block text-caption">{formatTime(at)}</span>
     </td>
   );
 }
@@ -39,7 +39,7 @@ export function InventoryRow({ vehicle, onOpen }: InventoryRowProps) {
           ) : (
             <Car size={22} className="text-muted" />
           )}
-          <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/70 px-1 text-[9px] font-semibold text-white">
+          <span className="absolute right-0.5 bottom-0.5 rounded bg-slate-900/70 px-1 text-micro font-semibold text-white">
             {photoCount > 0 ? photoCount : INVENTORY_TEXT.NO_PHOTOS}
           </span>
         </span>
@@ -51,15 +51,15 @@ export function InventoryRow({ vehicle, onOpen }: InventoryRowProps) {
             event.stopPropagation();
             onOpen();
           }}
-          className="hover:text-primary text-left text-sm font-semibold"
+          className="text-left hover:underline text-sm font-semibold"
         >
           {vehicleName(vehicle)}
         </button>
-        <span className="text-muted block font-mono text-[11px]">
+        <span className="text-muted block text-caption">
           {vin} · {INVENTORY_TEXT.STOCK}
           {stockNumber}
         </span>
-        <span className="text-muted block text-[11px]">
+        <span className="text-muted block text-caption">
           {color} · {formatNumber(kilometres)} {INVENTORY_TEXT.KM}
         </span>
       </td>
@@ -71,7 +71,7 @@ export function InventoryRow({ vehicle, onOpen }: InventoryRowProps) {
       </td>
       <td className={CELL}>
         <DaysInStockBadge days={vehicle.days_in_stock} />
-        <span className="text-muted block text-[11px]">{formatDay(vehicle.stocked_at)}</span>
+        <span className="text-muted block text-caption">{formatDay(vehicle.stocked_at)}</span>
       </td>
       <td className={CELL}>
         {formatNumber(kilometres)} {INVENTORY_TEXT.KM}

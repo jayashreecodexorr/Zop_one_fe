@@ -1,7 +1,7 @@
 import type { DealPayment } from '@/modules/deals';
 import { dayFromToday } from '../mock-utils';
 import type { DealPlan, MockDeal, MockLead, OpenDealSeed } from '../mocks.types';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { THIS_MONTH } from './targets.data';
 import { USERS } from './users.data';
 import { VEHICLE_NAMES } from './vehicles.data';

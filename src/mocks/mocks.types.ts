@@ -1,5 +1,5 @@
 import type { ImportPreview } from '@/modules/imports';
-import type { CurrentUser, Permission } from '@/modules/auth';
+import type { Permission } from '@/modules/auth';
 import type { ConversationSummary } from '@/modules/conversations';
 import type {
   CreateLeadDto,
@@ -15,8 +15,6 @@ import type { Deal } from '@/modules/deals';
 import type { ApiKey, ApiRequestLog } from '@/modules/integrations';
 import type { Task } from '@/modules/tasks';
 import type { OpportunityStage } from '@/modules/opportunities';
-import type { TenantDetail, TenantLocation, TenantStatus, DmsStatus } from '@/modules/platform';
-import type { PlatformUserStatus } from '@/modules/platform-users';
 import type { Channel } from '@/shared/types/common.types';
 import type { UserSummary } from '@/shared/types/user.types';
 
@@ -105,7 +103,6 @@ export interface KeyParams {
   key: string;
 }
 
-/** One tenant a demo user belongs to, and the locations they see there. */
 /** Keys of the default roles of the mock; real roles are rows of the roles table. */
 export type RoleKey =
   'OWNER' | 'GENERAL_MANAGER' | 'SALES_MANAGER' | 'SALES' | 'BDC' | 'RECEPTIONIST';
@@ -115,58 +112,10 @@ export interface MockRole {
   permissions: Permission[];
 }
 
-export interface MockMembership {
-  dealer_id: string;
-  name: string;
-  roleKey: RoleKey;
-  /** Null sees every active location, as an owner does. */
-  locationIds: string[] | null;
-}
-
-/** A dealership as the database keeps it: soft deleted, and counted when it is listed. */
-export interface MockTenant extends TenantDetail {
-  deletedAt: string | null;
-  /** Mock only: older branches of Cardora that the CRM location filter still shows; never sent by the platform APIs. */
-  moreLocations?: TenantLocation[];
-}
-
-/** A seeded dealership: owner, status, city of its location, users and the ZOP link. */
-export interface TenantSeed {
-  name: string;
-  owner_name: string;
-  /** The email of an owner who has a login already. */
-  ownerEmail?: string;
-  phone: string;
-  status: TenantStatus;
-  city: string;
-  users_count: number;
-  dms_status: DmsStatus;
-}
-
-export interface TokenParams {
-  token: string;
-}
-
-/** The dealership a super admin looks at in a read-only view. */
-export type ViewedTenant = NonNullable<CurrentUser['tenant']>;
-
-/** Name, email, status and the day of the last login (null: never) of a super admin. */
-export type PlatformUserSeed = [string, string, PlatformUserStatus, number | null];
-
 /** The status and fixed message of an error code. */
 export interface ApiErrorInfo {
   status: number;
   message: string;
-}
-
-/** One line of the audit log of read-only views (the view_sessions table). */
-export interface MockViewSession {
-  id: string;
-  adminId: string;
-  dealer_id: string;
-  started_at: string;
-  /** Null while the view is open. */
-  endedAt: string | null;
 }
 
 /** A deal with the facts the mock needs to scope and plan it. */

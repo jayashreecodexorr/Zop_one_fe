@@ -3,6 +3,7 @@ import { CheckboxList } from '@/shared/components/ui/checkbox-list';
 import { FormDialog } from '@/shared/components/ui/form';
 import { SelectField } from '@/shared/components/ui/select';
 import { TextField } from '@/shared/components/ui/text-field';
+import { SHORT_NAME_MAX } from '@/shared/constants/validation.constants';
 import { notify } from '@/shared/utils/notify';
 import { useCreateTeamMutation, useUpdateTeamMutation } from '../settings.api';
 import { SETTINGS_TEXT } from '../settings.constants';
@@ -50,6 +51,7 @@ export function TeamDialog({ team, editing, onClose }: TeamDialogProps) {
     >
       <TextField
         label={SETTINGS_TEXT.TEAM_NAME}
+        maxLength={SHORT_NAME_MAX}
         isRequired
         value={values.name}
         error={isChecked && !name ? SETTINGS_TEXT.TEAM_REQUIRED : undefined}

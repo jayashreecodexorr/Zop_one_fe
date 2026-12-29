@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronRight, FileText, Layers } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, File, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/badge';
 import { quotePath } from '@/shared/constants/routes.constants';
@@ -22,22 +22,22 @@ export function QuoteHistory({ vehicle }: InterestSectionProps) {
       title={VEHICLE_INTEREST_TEXT.HISTORY}
       badge={<Badge tone="neutral">{vehicle.worksheets.length}</Badge>}
     >
-      <ul className="divide-line flex flex-col divide-y text-[13px]">
+      <ul className="divide-line flex flex-col divide-y text-sm">
         {vehicle.worksheets.map((worksheet, index) => {
           const isReplaced = index > 0 && worksheet.status !== 'accepted';
           const { label, tone } = isReplaced ? REVISED : WORKSHEET_STATUSES[worksheet.status];
           return (
             <li key={worksheet.id}>
               <details className="group">
-                <summary className="flex list-none items-center gap-2 py-0.5">
-                  <FileText size={16} className="shrink-0" />
+                <summary className="flex list-none items-center gap-3 py-1.5">
+                  <File size={16} className="shrink-0" />
                   <span className="min-w-0 flex-1 truncate">
                     V{worksheet.version_number} · {dayOrDash(worksheet.created_at)}
                   </span>
                   <Badge tone={tone}>{label}</Badge>
                   <ChevronRight size={16} className="shrink-0 group-open:rotate-90" />
                 </summary>
-                <div className="flex items-center justify-between gap-2 pb-1 pl-6">
+                <div className="flex items-center justify-between gap-2 pb-1.5 pl-7">
                   <span className="text-muted min-w-0 truncate">
                     ${worksheet.payment_amount.toFixed(2)}
                     {VEHICLE_INTEREST_TEXT.PER}

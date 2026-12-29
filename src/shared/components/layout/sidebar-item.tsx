@@ -4,7 +4,7 @@ import type { SidebarItemProps } from './layout.types';
 import { NavBadge, ROW } from './nav-badge';
 
 /** One menu item. */
-export function SidebarItem({ item, current, onNavigate }: SidebarItemProps) {
+export function SidebarItem({ item, current, isSmall = false, onNavigate }: SidebarItemProps) {
   const { icon: Icon, label, href, badge } = item;
   const isActive = current === item;
 
@@ -13,15 +13,19 @@ export function SidebarItem({ item, current, onNavigate }: SidebarItemProps) {
       href={href}
       onClick={onNavigate}
       aria-label={label}
+      title={isSmall ? label : undefined}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
         ROW,
-        isActive ? 'bg-tint text-primary font-semibold' : 'text-slate-700 hover:bg-slate-100',
+        isActive
+          ? 'bg-nav-active text-nav-active-ink font-bold'
+          : 'text-ink font-medium hover:bg-slate-100',
+        isSmall && 'justify-center',
       )}
     >
-      <Icon size={17} className="shrink-0" />
-      <span className="flex-1">{label}</span>
-      {badge !== undefined && <NavBadge count={badge} isActive={isActive} />}
+      <Icon size={19} strokeWidth={1.75} className="shrink-0" />
+      {!isSmall && <span className="flex-1">{label}</span>}
+      {!isSmall && badge !== undefined && <NavBadge count={badge} isActive={isActive} />}
     </Link>
   );
 }

@@ -9,7 +9,7 @@ import type { ActiveCallPanelProps } from '../calls.types';
 import { formatClock, secondsSince } from '../calls.utils';
 
 const TICK_MS = 1000;
-const TOGGLE = 'flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-[11px]';
+const TOGGLE = 'flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-caption';
 
 /** The dark panel of the call that is going on: timer, controls, notes and the outcome. */
 export function ActiveCallPanel({ call }: ActiveCallPanelProps) {
@@ -27,7 +27,7 @@ export function ActiveCallPanel({ call }: ActiveCallPanelProps) {
 
   return (
     <section className="rounded-card flex flex-col gap-4 bg-slate-900 p-5 text-white lg:w-80 lg:shrink-0">
-      <p className="text-xs text-emerald-300">● {CALLS_TEXT.ACTIVE}</p>
+      <p className="text-xs text-success-soft">● {CALLS_TEXT.ACTIVE}</p>
       <div className="text-center">
         <p className="text-4xl font-bold tabular-nums">{formatClock(seconds)}</p>
         <p className="mt-1 text-lg font-semibold">{call.customer ?? call.number}</p>
@@ -79,8 +79,8 @@ export function ActiveCallPanel({ call }: ActiveCallPanelProps) {
             aria-pressed={outcome === value}
             onClick={() => setOutcome(value)}
             className={cn(
-              'rounded-full px-2.5 py-1 text-[11px]',
-              outcome === value ? 'bg-emerald-400 text-slate-900' : 'bg-white/10',
+              'rounded-full px-2.5 py-1 text-caption',
+              outcome === value ? 'bg-white text-slate-900' : 'bg-white/10',
             )}
           >
             {label}

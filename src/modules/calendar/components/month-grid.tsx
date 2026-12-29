@@ -13,7 +13,7 @@ export function MonthGrid({ day, events, onOpen, onPickDay }: MonthGridProps) {
   return (
     <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-[auto_repeat(6,minmax(0,1fr))]">
       {cells.slice(0, 7).map((cell) => (
-        <span key={cell} className="text-muted py-1.5 text-center text-[11px] font-medium">
+        <span key={cell} className="text-muted py-1.5 text-center text-caption font-medium">
           {weekdayOf(cell)}
         </span>
       ))}

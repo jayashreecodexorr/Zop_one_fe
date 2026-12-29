@@ -4,7 +4,6 @@ import { hasPermission } from '@/modules/auth';
 import type { CompleteTaskDto, CreateTaskDto, Task, TaskView } from '@/modules/tasks';
 import { localDateTime } from '@/shared/utils/format-date';
 import { LEADS } from '../data/leads.data';
-import { withActiveTenant } from '../data/locations.data';
 import { locationIdsInView } from '../data/scope.data';
 import { nextTaskId, TASK_STATS, TASKS } from '../data/tasks.data';
 import { crmUserOf } from '../data/users.data';
@@ -34,7 +33,7 @@ const byDue = (a: Task, b: Task): number => a.due_at.localeCompare(b.due_at);
 
 export const tasksHandlers = [
   http.get<never>(apiUrl('/tasks'), ({ request }) => {
-    const user = withActiveTenant(crmUserOf(request));
+    const user = crmUserOf(request);
     const params = new URL(request.url).searchParams;
     const canViewTeam = hasPermission(user, 'leads.viewAll');
     const leadId = params.get('lead_id');

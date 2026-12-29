@@ -131,7 +131,7 @@ export const MessageItem = memo(function MessageItem({
       <li className="group flex flex-col items-end gap-1">
         <div className="bg-sent max-w-[75%] rounded-xl rounded-tr-sm px-3 py-1.5">
           {body}
-          <p className="text-muted mt-0.5 flex items-center justify-end gap-1.5 text-[11px]">
+          <p className="text-muted mt-0.5 flex items-center justify-end gap-1.5 text-caption">
             {status === 'failed' && onRetry && (
               <>
                 <span className="text-danger font-medium">{MESSAGE_STATUS_TEXT.failed}</span>
@@ -160,7 +160,7 @@ export const MessageItem = memo(function MessageItem({
         <p className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="font-semibold">{author.name}</span>
           {author.title && (
-            <span className="bg-page text-muted rounded px-1.5 py-px text-[10px] font-medium">
+            <span className="bg-page text-muted rounded px-1.5 py-px text-micro font-medium">
               {author.title}
             </span>
           )}

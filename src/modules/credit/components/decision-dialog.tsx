@@ -68,12 +68,14 @@ export function DecisionDialog({ application, onClose }: DecisionDialogProps) {
         {amountField('approved_amount', `${CREDIT_TEXT.APPROVED_AMOUNT} ($)`)}
         <TextField
           label={CREDIT_TEXT.RATE}
+          maxLength={5}
           inputMode="decimal"
           value={form.interest_rate_pct}
           onChange={({ target }) => change({ interest_rate_pct: target.value })}
         />
         <TextField
           label={CREDIT_TEXT.TERM}
+          maxLength={3}
           inputMode="numeric"
           value={form.term_months}
           onChange={({ target }) => change({ term_months: target.value })}

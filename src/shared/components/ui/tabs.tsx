@@ -3,24 +3,24 @@ import type { TabsProps } from './ui.types';
 
 const STYLES = {
   underline: {
-    list: 'border-line shrink-0 gap-2 border-b',
-    tab: 'rounded-t-md border-b-2 px-2 py-2',
-    active: 'border-primary text-primary font-semibold',
-    idle: 'hover:text-primary border-transparent font-medium text-slate-600',
+    list: 'border-line shrink-0 gap-3 border-b',
+    tab: 'rounded-t-md border-b-2 px-2.5 py-2 text-tab',
+    active: 'border-primary text-primary font-bold',
+    idle: 'hover:text-primary border-transparent font-medium',
   },
   /** Underline spacing on top of a box; the line below belongs to the box. */
   boxed: {
     list: 'gap-2',
-    tab: 'border-b-2 px-2 pb-2',
-    active: 'border-primary text-primary font-semibold',
-    idle: 'hover:text-primary border-transparent font-medium text-slate-600',
+    tab: 'border-b-2 px-2.5 pb-2 text-tab',
+    active: 'border-primary text-primary font-bold',
+    idle: 'hover:text-primary border-transparent font-medium',
   },
   /** For narrow columns; the line below belongs to the parent. */
   compact: {
     list: 'gap-1',
     tab: 'border-b-2 px-1 pb-1.5 text-xs',
-    active: 'border-primary text-primary font-semibold',
-    idle: 'hover:text-primary border-transparent font-medium text-slate-600',
+    active: 'border-primary text-primary font-bold',
+    idle: 'hover:text-primary border-transparent font-medium',
   },
   chips: {
     list: 'gap-1',
@@ -76,12 +76,12 @@ export function Tabs<T extends string>({
             {item.count !== undefined && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[11px]',
+                  'min-w-5.5 rounded-full px-1.5 py-0.5 text-center text-xs font-medium',
                   isActive
                     ? variant === 'pills'
                       ? PILL_COUNT
-                      : 'bg-tint text-primary'
-                    : 'text-muted bg-slate-100',
+                      : 'bg-tint text-ink'
+                    : 'text-ink bg-tint',
                 )}
               >
                 {item.count}

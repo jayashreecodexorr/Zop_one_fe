@@ -3,7 +3,7 @@ import type { UserSummary } from '@/shared/types/user.types';
 import { dayFromToday } from '../mock-utils';
 import type { MockLead, MockQueueEntry, QueueSeed } from '../mocks.types';
 import { LEADS } from './leads.data';
-import { LOCATIONS } from './platform.data';
+import { LOCATIONS } from './locations.data';
 import { USERS } from './users.data';
 import { vehicleByName } from './vehicles.data';
 
