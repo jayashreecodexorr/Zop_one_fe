@@ -7,10 +7,12 @@ export function Badge({ tone, icon: Icon, children }: BadgeProps) {
     <span
       className={cn(
         'inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        // The tick is a filled circle
+        '[&_.lucide-circle-check]:fill-success [&_.lucide-circle-check]:text-success-soft',
         TONE_CLASSES[tone],
       )}
     >
-      {Icon && <Icon size={12} />}
+      {Icon && <Icon size={14} />}
       {children}
     </span>
   );

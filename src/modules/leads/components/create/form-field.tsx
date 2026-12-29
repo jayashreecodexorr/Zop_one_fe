@@ -2,7 +2,7 @@ import { SelectBox } from '@/shared/components/ui/select';
 import { cn } from '@/shared/utils/cn';
 import type { FormFieldProps, FormInputProps, FormSelectProps } from './lead-create.types';
 
-const LABEL = 'text-[12.5px] font-semibold text-gray-700';
+const LABEL = 'text-xs font-semibold text-ink';
 const BOX = 'h-9 w-full rounded-lg border bg-white text-sm';
 
 function Label({ label, isRequired }: Pick<FormFieldProps, 'label' | 'isRequired'>) {
@@ -45,18 +45,16 @@ export function FormInput({
         className={cn(
           BOX,
           'flex items-center focus-within:border-primary',
-          error ? 'border-danger' : 'border-gray-300',
+          error ? 'border-danger' : 'border-line',
           props.readOnly && 'bg-slate-50',
         )}
       >
         {prefix && (
-          <span className="shrink-0 border-r border-gray-200 pr-2.5 pl-3 text-gray-500">
-            {prefix}
-          </span>
+          <span className="shrink-0 border-r border-line pr-2.5 pl-3 text-muted">{prefix}</span>
         )}
         <input
           aria-invalid={error !== undefined}
-          className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-3 outline-none placeholder:text-gray-500"
+          className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-3 outline-none placeholder:text-muted"
           {...props}
         />
       </span>
@@ -91,7 +89,7 @@ export function FormSelect<T extends string>({
           onChange={(next) => onChange(options.find((item) => item.value === next)?.value ?? '')}
           onClear={placeholder === undefined ? undefined : () => onChange('')}
           className={cn(
-            'flex w-full [&>button]:h-9 [&>button]:w-full [&>button]:rounded-lg [&>button]:border-gray-300 [&>button]:text-sm',
+            'flex w-full [&>button]:h-9 [&>button]:w-full [&>button]:rounded-lg [&>button]:border-line [&>button]:text-sm',
             icon ? '[&>button]:pl-12' : '[&>button]:pl-3',
           )}
         />

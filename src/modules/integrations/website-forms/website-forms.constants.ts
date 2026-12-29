@@ -52,7 +52,7 @@ export const WEBSITE_TEXT = {
   SEND_TEST: 'Send test',
   TEST_SENT: 'Test lead sent: it is in Leads now.',
   REVOKE: 'Revoke',
-  REVOKE_TITLE: 'Revoke this website\u2019s key?',
+  REVOKE_TITLE: 'Revoke this website\u2019s key',
   REVOKE_TEXT: 'Its forms stop sending leads at once. Leads already in the CRM stay.',
   REVOKED: 'Key revoked.',
   NONE: '—',

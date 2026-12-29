@@ -44,7 +44,7 @@ function KeyRow({ apiKey, canManage, onAction }: KeyRowProps) {
     <tr className={cn(isOver ? 'text-muted bg-slate-50/60' : 'hover:bg-slate-50')}>
       <td className={`${CELL} pl-3`}>
         <span className={cn('block font-semibold', !isOver && 'text-ink')}>{name}</span>
-        <span className="text-muted font-mono text-[11px]">
+        <span className="text-muted font-mono text-caption">
           {maskedKey(apiKey)} · {PARTNER_TEXT.CREATED_ON} {formatDay(createdAt)}
         </span>
       </td>

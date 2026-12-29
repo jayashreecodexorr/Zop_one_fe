@@ -2,6 +2,7 @@ import { Image as ImageIcon, LayoutTemplate, Paperclip, Send, Smile } from 'luci
 import dynamic from 'next/dynamic';
 import { useRef, useState } from 'react';
 import { useGetMeQuery } from '@/modules/auth';
+import { TEXTAREA_MAX } from '@/shared/constants/validation.constants';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { Select } from '@/shared/components/ui/select';
@@ -141,6 +142,7 @@ export function Composer({ conversationId, customerName, onSend }: ComposerProps
           aria-label={label}
           placeholder={label}
           value={text}
+          maxLength={TEXTAREA_MAX}
           onChange={(event) => setText(event.target.value)}
           className="placeholder:text-muted h-7 w-full bg-transparent px-1 outline-none"
         />

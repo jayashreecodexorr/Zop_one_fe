@@ -15,12 +15,12 @@ export function JourneyTab({ lead }: LeadSectionProps) {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto p-2">
       <Card padding="sm">
-        <h2 className="mb-2 font-semibold">{NOTES_TEXT.JOURNEY}</h2>
+        <h2 className="mb-2 text-subheading font-bold">{NOTES_TEXT.JOURNEY}</h2>
         <Stepper steps={JOURNEY_STEPS} current={lead.journey_stage} />
       </Card>
       <JourneyNextStep lead={lead} />
       <Card padding="sm">
-        <h2 className="mb-2 font-semibold">{JOURNEY_TEXT.HISTORY}</h2>
+        <h2 className="mb-2 text-subheading font-bold">{JOURNEY_TEXT.HISTORY}</h2>
         <ol className="flex flex-col">
           {journeyRowsOf(lead).map((row) => (
             <li key={row.value} className="flex gap-3 pb-3 last:pb-0">

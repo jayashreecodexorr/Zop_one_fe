@@ -88,8 +88,8 @@ export const {
 export const isUnauthorized = (error: ApiRequestError | SerializedError | undefined): boolean =>
   error !== undefined && 'status' in error && error.status === UNAUTHORIZED_STATUS;
 
-/** Users without a tenant work in the Master Panel, all others in the CRM. */
-export const panelOf = (user: CurrentUser): PanelKey => (user.tenant ? 'crm' : 'master');
+/** Users without a tenant work in the Admin Panel, all others in the CRM. */
+export const panelOf = (user: CurrentUser): PanelKey => (user.tenant ? 'crm' : 'admin');
 
 /** True when the user has the permission, or one of the list. Nothing required is always true. */
 export const hasPermission = (user: CurrentUser, required?: PermissionNeed): boolean => {
@@ -100,6 +100,6 @@ export const hasPermission = (user: CurrentUser, required?: PermissionNeed): boo
 
 /** The first page of a user after the login: the first main screen the role may open. */
 export const homeOf = (user: CurrentUser): string =>
-  panelOf(user) === 'master'
-    ? PANELS.master.home
+  panelOf(user) === 'admin'
+    ? PANELS.admin.home
     : (CRM_HOMES.find(({ permission }) => hasPermission(user, permission))?.href ?? ROUTES.LEADS);

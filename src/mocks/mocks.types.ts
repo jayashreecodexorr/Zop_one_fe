@@ -15,8 +15,13 @@ import type { Deal } from '@/modules/deals';
 import type { ApiKey, ApiRequestLog } from '@/modules/integrations';
 import type { Task } from '@/modules/tasks';
 import type { OpportunityStage } from '@/modules/opportunities';
-import type { TenantDetail, TenantLocation, TenantStatus, DmsStatus } from '@/modules/platform';
-import type { PlatformUserStatus } from '@/modules/platform-users';
+import type {
+  TenantDetail,
+  TenantLocation,
+  TenantStatus,
+  DmsStatus,
+} from '@/modules/admin/tenants';
+import type { PlatformUserStatus } from '@/modules/admin/platform-users';
 import type { Channel } from '@/shared/types/common.types';
 import type { UserSummary } from '@/shared/types/user.types';
 

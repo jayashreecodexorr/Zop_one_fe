@@ -29,7 +29,7 @@ export function TimeGrid({ days, events, onOpen, onPickDay }: TimeGridProps) {
           <div key={day} className="flex flex-1 flex-col items-center gap-1 py-2">
             <span
               className={cn(
-                'text-[11px] font-medium',
+                'text-caption font-medium',
                 day === today ? 'text-primary' : 'text-muted',
               )}
             >
@@ -52,7 +52,7 @@ export function TimeGrid({ days, events, onOpen, onPickDay }: TimeGridProps) {
             {HOURS.map((hour) => (
               <div key={hour} className="relative" style={{ height: HOUR_PX }}>
                 {hour > 0 && (
-                  <span className="text-muted absolute -top-2 right-2 text-[10px]">
+                  <span className="text-muted absolute -top-2 right-2 text-micro">
                     {hourLabel(hour)}
                   </span>
                 )}

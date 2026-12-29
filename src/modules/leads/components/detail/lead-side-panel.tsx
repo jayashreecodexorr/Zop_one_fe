@@ -15,7 +15,7 @@ import { VehicleInterestCard } from './vehicle-interest-card';
 export function LeadSidePanel({ lead, onOpenTab }: LeadSidePanelProps) {
   return (
     <aside
-      className={`${CARD_GROUP} min-h-0 min-w-0 [scrollbar-width:none] *:shrink-0 md:overflow-y-auto`}
+      className={`${CARD_GROUP} min-h-0 min-w-0 [&>section]:mx-4 [&>section]:px-0 [scrollbar-width:none] *:shrink-0 md:overflow-y-auto`}
     >
       <AssignmentCard lead={lead} />
       {lead.pinned_note && <PinnedNoteCard leadId={lead.id} note={lead.pinned_note} />}

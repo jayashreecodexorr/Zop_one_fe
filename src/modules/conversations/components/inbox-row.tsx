@@ -33,23 +33,23 @@ export const InboxRow = memo(function InboxRow({
         )}
       >
         {isUnread && <span className="bg-success absolute left-1.5 size-1.5 rounded-full" />}
-        <Avatar name={name} size="lg" isSolid={isActive} />
+        <Avatar name={name} size="lg" />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[13px] font-semibold">{name}</span>
-            <span className={cn('shrink-0 text-[11px]', !isUnread && 'text-muted')}>
+            <span className="truncate text-compact font-semibold">{name}</span>
+            <span className={cn('shrink-0 text-caption', !isUnread && 'text-muted')}>
               {formatShort(lastMessageAt)}
             </span>
           </span>
           <span className="flex items-center justify-between gap-2">
             <span className={cn('truncate', !isUnread && 'text-muted')}>{lastMessage}</span>
             {isUnread && (
-              <span className="bg-success flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white">
+              <span className="bg-success flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-micro font-semibold text-white">
                 {unreadCount}
               </span>
             )}
           </span>
-          <span className="text-muted mt-0.5 flex items-start gap-1.5 text-[11px]">
+          <span className="text-muted mt-0.5 flex items-start gap-1.5 text-caption">
             <ChannelIcon channel={channel} size={13} />
             <span>{[source, campaign].filter(Boolean).join(' • ')}</span>
           </span>

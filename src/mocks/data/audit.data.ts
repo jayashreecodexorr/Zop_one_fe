@@ -1,4 +1,4 @@
-import type { AuditAction, AuditEntry } from '@/modules/audit-log';
+import type { AuditAction, AuditEntry } from '@/modules/admin/audit-log';
 import { dayFromToday } from '../mock-utils';
 import { SUPER_ADMIN } from './users.data';
 

@@ -44,7 +44,7 @@ export function CodeBlock({ title, variants }: CodeBlockProps) {
           {PARTNER_TEXT.COPY}
         </button>
       </figcaption>
-      <pre className="max-h-80 overflow-auto p-3 text-[11px] leading-relaxed">{shown.code}</pre>
+      <pre className="max-h-80 overflow-auto p-3 text-caption leading-relaxed">{shown.code}</pre>
     </figure>
   );
 }

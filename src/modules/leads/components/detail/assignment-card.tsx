@@ -34,7 +34,7 @@ export function AssignmentCard({ lead }: LeadSectionProps) {
         <span className="grid min-w-0 flex-1 grid-cols-2 gap-3">
           {people.map(({ role, person }) => (
             <span key={role} className="min-w-0">
-              <span className="text-muted block text-[11px]">{role}</span>
+              <span className="text-muted block text-caption">{role}</span>
               <span className="flex items-center gap-1.5 text-xs font-medium">
                 {person ? (
                   <>

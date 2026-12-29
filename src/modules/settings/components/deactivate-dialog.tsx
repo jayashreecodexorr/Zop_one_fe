@@ -33,13 +33,15 @@ export function DeactivateDialog({ team, member, onClose }: MemberDialogProps) {
       </p>
       <p className="text-muted">{SETTINGS_TEXT.DISABLE_TEXT}</p>
       {member.open_leads_count > 0 && (
-        <SelectField
-          label={`${SETTINGS_TEXT.REASSIGN} ${member.open_leads_count} ${SETTINGS_TEXT.OPEN_LEADS} to`}
-          placeholder={SETTINGS_TEXT.LEAVE_UNASSIGNED}
-          options={reassignTargets(team, member)}
-          value={reassignToId}
-          onChange={setReassignToId}
-        />
+        <div className="pt-2 text-left">
+          <SelectField
+            label={`${SETTINGS_TEXT.REASSIGN} ${member.open_leads_count} ${SETTINGS_TEXT.OPEN_LEADS} to`}
+            placeholder={SETTINGS_TEXT.LEAVE_UNASSIGNED}
+            options={reassignTargets(team, member)}
+            value={reassignToId}
+            onChange={setReassignToId}
+          />
+        </div>
       )}
     </ConfirmDialog>
   );

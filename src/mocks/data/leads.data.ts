@@ -53,7 +53,7 @@ const ACTIONS: Pick<LeadNextAction, 'type' | 'title'>[] = [
 ];
 
 /** Repeats a list for ever. */
-const pick = <T>(list: readonly [T, ...T[]] | readonly T[], index: number): T => {
+const pick = <T>(list: readonly T[], index: number): T => {
   const item = list[index % list.length];
   if (item === undefined) throw new Error('The list is empty');
   return item;

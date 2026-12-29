@@ -45,7 +45,7 @@ export function CalendarHeader({
           placeholder={CALENDAR_TEXT.SEARCH}
           value={search}
           onChange={(input) => onSearchChange(input.target.value)}
-          className="h-9 w-60 bg-white"
+          className="h-8.5 w-60 bg-white"
         />
         <Select
           label={CALENDAR_TEXT.VIEW}

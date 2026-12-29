@@ -9,7 +9,8 @@ export function ProfileDetails({ user }: ProfileDetailsProps) {
     { label: PROFILE_TEXT.NAME, value: user.name },
     { label: PROFILE_TEXT.EMAIL, value: user.email },
     { label: PROFILE_TEXT.ROLE, value: user.role_name },
-    { label: PROFILE_TEXT.DEALERSHIP, value: user.tenant?.name ?? PROFILE_TEXT.PLATFORM },
+    // A super admin belongs to no dealership
+    ...(user.tenant ? [{ label: PROFILE_TEXT.DEALERSHIP, value: user.tenant.name }] : []),
     {
       label: PROFILE_TEXT.ACCESS,
       value: user.is_read_only ? PROFILE_TEXT.READ_ONLY : PROFILE_TEXT.FULL_ACCESS,

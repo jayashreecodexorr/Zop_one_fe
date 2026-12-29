@@ -85,10 +85,10 @@ export const NOTIFICATION_FILTERS: readonly NotificationFilterOption[] = [
 
 export const NOTIFICATION_KINDS: Readonly<Record<NotificationKind, NotificationKindConfig>> = {
   mention: { icon: AtSign, tone: 'bg-tint text-primary' },
-  lead_assigned: { icon: UserPlus, tone: 'bg-sky-50 text-sky-700' },
-  sms_reply: { icon: MessageSquareText, tone: 'bg-emerald-50 text-emerald-700' },
-  deal_created: { icon: BadgeDollarSign, tone: 'bg-amber-50 text-amber-700' },
-  appointment_confirmed: { icon: CalendarCheck, tone: 'bg-violet-50 text-violet-700' },
+  lead_assigned: { icon: UserPlus, tone: 'bg-tint text-primary' },
+  sms_reply: { icon: MessageSquareText, tone: 'bg-success-soft text-success' },
+  deal_created: { icon: BadgeDollarSign, tone: 'bg-tint text-primary' },
+  appointment_confirmed: { icon: CalendarCheck, tone: 'bg-success-soft text-success' },
 };
 
 export const FIRST_CHANNEL = 'brampton-sales';

@@ -28,8 +28,8 @@ endpoints exist in the backend yet.
 - **Link errors:** wrong email or password is 401 `INVALID_CREDENTIALS`; the user's own login is 400
   `VALIDATION_FAILED`; a login without an open dealership is 403 `TENANT_SUSPENDED`.
 - **One-way:** the linked user, logged in on their own, never sees the account that linked them.
-- **Who:** only users with `dealership.manage` see the accounts and Add account. A super admin has no dropdown in the
-  sidebar.
+- **Who:** only users with `dealership.manage` see the accounts and Add account. A super admin who views
+  a dealership gets the list of dealerships there instead (`DealershipSwitcher` of admin/tenants).
 - **Change password:** `POST /auth/change-password` in a linked account is 403 `FORBIDDEN`, so the user menu hides
   Change password there; switch back to your own account to change it.
 - **Audit log:** add account, switch and re-auth are written to it.

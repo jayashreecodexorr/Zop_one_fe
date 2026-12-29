@@ -14,7 +14,7 @@ export function InquiriesTab({ lead }: LeadSectionProps) {
 
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto p-2">
-      <h2 className="font-semibold">
+      <h2 className="text-subheading font-bold">
         {NOTES_TEXT.INQUIRIES} ({inquiries?.length ?? lead.inquiries_count})
       </h2>
       {!inquiries && <Skeleton className="h-20" />}
@@ -40,7 +40,7 @@ export function InquiriesTab({ lead }: LeadSectionProps) {
                   {vehicle}
                 </p>
               )}
-              <p className="mt-1 text-[13px]">{message || NOTES_TEXT.NO_MESSAGE}</p>
+              <p className="mt-1 text-compact">{message || NOTES_TEXT.NO_MESSAGE}</p>
             </div>
           </li>
         ))}

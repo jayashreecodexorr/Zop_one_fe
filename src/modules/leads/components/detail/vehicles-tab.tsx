@@ -34,7 +34,7 @@ export function VehiclesTab({ lead }: LeadSectionProps) {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto p-2">
       <header className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold">
+        <h2 className="text-subheading font-bold">
           {DETAIL_TEXT.VEHICLE_INTEREST} ({lead.vehicles.length})
         </h2>
         {canChange && (
@@ -72,7 +72,7 @@ export function VehiclesTab({ lead }: LeadSectionProps) {
                 )}
               </div>
               <div className="flex flex-1 flex-col gap-1 p-2">
-                <p className="truncate text-[13px] font-semibold">{name}</p>
+                <p className="truncate text-compact font-semibold">{name}</p>
                 {inventory ? (
                   <>
                     <p className="text-muted">

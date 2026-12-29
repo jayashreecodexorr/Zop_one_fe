@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Permission } from '@/modules/auth';
 import { FormDialog } from '@/shared/components/ui/form';
 import { TextField } from '@/shared/components/ui/text-field';
+import { SHORT_NAME_MAX } from '@/shared/constants/validation.constants';
 import { notify } from '@/shared/utils/notify';
 import { useCreateRoleMutation, useUpdateRoleMutation } from '../settings.api';
 import { PERMISSION_ROWS, SETTINGS_TEXT } from '../settings.constants';
@@ -55,6 +56,7 @@ export function RoleDialog({ role, onClose }: RoleDialogProps) {
     >
       <TextField
         label={SETTINGS_TEXT.ROLE_NAME}
+        maxLength={SHORT_NAME_MAX}
         value={name}
         error={isChecked && !name.trim() ? SETTINGS_TEXT.REQUIRED_NAME : undefined}
         onChange={({ target }) => setName(target.value)}
@@ -62,7 +64,7 @@ export function RoleDialog({ role, onClose }: RoleDialogProps) {
       <p className="text-muted text-xs">{SETTINGS_TEXT.ROLE_HINT}</p>
       {GROUPS.map((group) => (
         <fieldset key={group} className="flex flex-col gap-1.5">
-          <legend className="text-muted mb-1 text-[11px] font-semibold uppercase">{group}</legend>
+          <legend className="text-muted mb-1 text-caption font-semibold uppercase">{group}</legend>
           <div className="grid grid-cols-2 gap-1.5">
             {CHOICES.filter((row) => row.group === group).map(({ label }) => (
               <label key={label} className="flex items-center gap-2 text-sm">

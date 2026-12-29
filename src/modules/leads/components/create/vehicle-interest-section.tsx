@@ -42,11 +42,11 @@ export function VehicleInterestSection({
           value={search}
           autoFocus={isSearching}
           onChange={({ target }) => setSearch(target.value)}
-          className="h-9 rounded-lg border-gray-300 bg-white"
+          className="h-9 rounded-lg border-line bg-white"
         />
       )}
       {showsSearch && query && (
-        <div className="rounded-lg border border-gray-200 px-3">
+        <div className="rounded-lg border border-line px-3">
           {isFetching && !results && (
             <p className="text-muted py-3">{CREATE_LEAD_TEXT.SEARCHING}</p>
           )}
@@ -101,7 +101,7 @@ export function VehicleInterestSection({
             return (
               <li
                 key={vehicle.id}
-                className="flex items-center gap-3.5 rounded-[10px] border border-violet-300 bg-violet-50/60 p-3.5"
+                className="flex items-center gap-3.5 rounded-lg border border-line bg-panel p-3.5"
               >
                 <Image
                   src={vehicle.image_url}
@@ -114,7 +114,7 @@ export function VehicleInterestSection({
                   <span className="font-bold">
                     {name} <span className="ml-1">{formatCurrency(vehicle.advertised_price)}</span>
                   </span>
-                  <span className="text-[13px] text-gray-500">
+                  <span className="text-compact text-muted">
                     {CREATE_LEAD_TEXT.STOCK}
                     {vehicle.stock_number} · {formatNumber(vehicle.odometer_km)}{' '}
                     {CREATE_LEAD_TEXT.KILOMETRES} · {CONDITIONS[vehicle.condition]} ·{' '}

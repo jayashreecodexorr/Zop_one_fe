@@ -67,7 +67,7 @@ export function DropdownList({
         else delete list.dataset.placed;
         onOpenChange(isNowOpen);
       }}
-      className="border-line m-0 max-h-64 max-w-[calc(100vw-8px)] overflow-y-auto rounded-xl border bg-white p-1 text-[13px] opacity-0 shadow-lg data-placed:opacity-100 [inset:auto]"
+      className="border-line m-0 max-h-64 max-w-[calc(100vw-8px)] overflow-y-auto rounded-xl border bg-white p-1 text-compact opacity-0 shadow-lg data-placed:opacity-100 [inset:auto]"
     >
       {options.length === 0 && <li className="text-muted px-3 py-1.5">{COMMON_TEXT.NO_RESULTS}</li>}
       {options.map((option, index) => {

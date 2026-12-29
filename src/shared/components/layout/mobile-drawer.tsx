@@ -12,7 +12,7 @@ export function MobileDrawer({ panel, user, onClose }: MobileDrawerProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-0 h-dvh max-h-none w-60 backdrop:bg-slate-900/50"
+      className="m-0 h-dvh max-h-none w-sidebar backdrop:bg-slate-900/50"
     >
       <Sidebar panel={panel} user={user} onNavigate={onClose} />
     </Modal>

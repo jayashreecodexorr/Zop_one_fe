@@ -38,7 +38,7 @@ export function RequestedItemsCard({ lead }: LeadCardProps) {
       title={PROFILE_TEXT.REQUESTED_ITEMS}
       icon={FileText}
       action={
-        <span className="text-muted text-xs font-semibold">
+        <span className="text-xs font-semibold">
           {received} / {items.length}
         </span>
       }

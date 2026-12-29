@@ -101,8 +101,8 @@ export function HeaderSearch() {
 
   return (
     <div ref={boxRef} className="relative w-full max-w-xl min-w-0">
-      <label className="border-line bg-page text-muted focus-within:border-primary flex h-9 items-center gap-2 rounded-lg border px-3 focus-within:bg-white">
-        <Search size={16} className="shrink-0" />
+      <label className="bg-field text-ink focus-within:border-primary flex h-8.5 items-center gap-2 rounded-lg border border-transparent px-3.5 focus-within:bg-white">
+        <Search size={17} className="shrink-0" />
         <input
           ref={inputRef}
           value={text}
@@ -118,7 +118,9 @@ export function HeaderSearch() {
           className="text-ink placeholder:text-muted min-w-0 flex-1 bg-transparent outline-none"
         />
         {!text && (
-          <kbd className="shrink-0 font-sans text-xs max-sm:hidden">{SEARCH_TEXT.SHORTCUT}</kbd>
+          <kbd className="shrink-0 font-sans text-compact max-sm:hidden">
+            {SEARCH_TEXT.SHORTCUT}
+          </kbd>
         )}
       </label>
       {isOpen && !list && text.trim() && (
@@ -134,7 +136,7 @@ export function HeaderSearch() {
             if (items.length === 0) return null;
             return (
               <section key={type} className="mb-1">
-                <h2 className="text-muted px-3 pt-2 pb-1 text-[11px] font-semibold uppercase">
+                <h2 className="text-muted px-3 pt-2 pb-1 text-caption font-semibold uppercase">
                   {label}
                 </h2>
                 {items.map((item) => {

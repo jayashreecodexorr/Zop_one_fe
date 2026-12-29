@@ -26,8 +26,8 @@ export function FlagButton({ lead }: LeadCardProps) {
       className={cn(
         'flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors',
         lead.is_flagged
-          ? 'border-red-200 bg-red-50 text-red-600'
-          : 'border-line text-muted bg-white hover:text-red-600',
+          ? 'border-danger/20 bg-danger-soft text-danger'
+          : 'border-line text-muted bg-white hover:text-danger',
       )}
     >
       <Flag size={16} className={cn(lead.is_flagged && 'fill-current')} />

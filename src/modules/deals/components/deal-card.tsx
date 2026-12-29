@@ -22,11 +22,14 @@ export const DealCard = memo(function DealCard({ deal }: DealCardProps) {
     <article className="border-line flex flex-col gap-1.5 rounded-lg border bg-white p-2.5 text-xs shadow-xs">
       <div className="flex items-start justify-between gap-2">
         {deal.lead_id ? (
-          <Link href={leadPath(deal.lead_id)} className="text-[13px] font-semibold hover:underline">
+          <Link
+            href={leadPath(deal.lead_id)}
+            className="text-compact font-semibold hover:underline"
+          >
             {deal.customer}
           </Link>
         ) : (
-          <span className="text-[13px] font-semibold">{deal.customer}</span>
+          <span className="text-compact font-semibold">{deal.customer}</span>
         )}
         <Badge tone={payment.tone}>{payment.label}</Badge>
       </div>

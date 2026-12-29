@@ -25,8 +25,8 @@ export function ChannelIcon({ channel, size = 18 }: ChannelIconProps) {
   }
   return (
     <svg
-      // Instagram and Facebook are white on a colored badge, so they need room around them
-      viewBox={channel === 'whatsapp' ? '0 0 24 24' : '-6 -6 36 36'}
+      // Facebook is white on a black badge, so it needs room around it
+      viewBox={channel === 'facebook' ? '-6 -6 36 36' : '0 0 24 24'}
       width={size}
       height={size}
       fill={channel === 'facebook' ? 'currentColor' : 'none'}

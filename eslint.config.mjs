@@ -15,7 +15,8 @@ const MOCK_IMPORTS = {
   message: 'Data comes from the API. Only src/mocks and the mock provider use mock data.',
 };
 const MODULE_INTERNALS = {
-  group: ['@/modules/*/*'],
+  // The Admin Panel is a folder of modules: admin/tenants, admin/platform-users, ...
+  group: ['@/modules/*/*', '!@/modules/admin/*', '@/modules/admin/*/*'],
   message: "Import another module only through its index.ts ('@/modules/leads').",
 };
 

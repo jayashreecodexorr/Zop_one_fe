@@ -18,14 +18,14 @@ export function IconButton({
       title={label}
       className={cn(
         'relative flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40',
-        isActive ? 'bg-tint text-primary' : 'text-slate-700 hover:bg-slate-100',
+        isActive ? 'bg-tint text-primary' : 'text-ink hover:bg-slate-100',
         className,
       )}
       {...props}
     >
       <Icon size={iconSize} />
       {count > 0 && (
-        <span className="bg-danger absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white">
+        <span className="bg-primary absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-micro font-semibold text-white">
           {count}
         </span>
       )}

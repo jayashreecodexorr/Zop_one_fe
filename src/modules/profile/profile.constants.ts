@@ -19,7 +19,6 @@ export const PROFILE_TEXT = {
   ROLE: 'Role',
   DEALERSHIP: 'Dealership',
   ACCESS: 'Access',
-  PLATFORM: 'zop.CRM Platform',
   FULL_ACCESS: 'Full access',
   READ_ONLY: 'Read-only view',
 } as const;

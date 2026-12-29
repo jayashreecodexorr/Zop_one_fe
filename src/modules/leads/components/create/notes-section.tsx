@@ -11,7 +11,7 @@ export function NotesSection({ value, onChange }: NotesSectionProps) {
         placeholder={CREATE_LEAD_TEXT.NOTE_PLACEHOLDER}
         value={value}
         onChange={({ target }) => onChange(target.value)}
-        className="min-h-20 w-full flex-1 resize-y rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm placeholder:text-gray-500"
+        className="min-h-20 w-full flex-1 resize-y rounded-lg border border-line bg-white px-3 py-2.5 text-sm placeholder:text-muted"
       />
     </SectionCard>
   );

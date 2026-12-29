@@ -32,12 +32,7 @@ export function InboxSidePanel({ lead, isOpen, onToggle, onOpenTab }: InboxSideP
     <>
       <div className="col-start-2 row-start-1 flex w-86 flex-col gap-3 self-start pt-2 pr-3 max-[1400px]:hidden">
         <div className="flex items-center justify-end gap-2">
-          <ButtonLink
-            href={leadPath(lead.id)}
-            variant="outline"
-            size="sm"
-            className="border-primary text-primary"
-          >
+          <ButtonLink href={leadPath(lead.id)} variant="outline" size="sm">
             <SquareArrowOutUpRight size={14} />
             {CONVERSATION_TEXT.OPEN_LEAD}
           </ButtonLink>

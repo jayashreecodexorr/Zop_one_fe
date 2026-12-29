@@ -54,7 +54,7 @@ export const AUTH_TEXT = {
   DONE_TITLE: "You're all set",
   JOINED: 'You joined',
   GO_TO_DASHBOARD: 'Go to dashboard',
-  OPEN_MASTER: 'Open the super admin panel',
+  OPEN_ADMIN: 'Open the super admin panel',
   BACK: 'Back',
   PASSWORD_STRENGTH: 'Password strength',
   NEW_PASSWORD_SUBTITLE: 'Choose a new password for',

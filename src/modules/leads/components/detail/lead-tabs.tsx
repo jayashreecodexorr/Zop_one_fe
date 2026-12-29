@@ -8,10 +8,11 @@ export function LeadTabs({ lead, items, value, onChange }: LeadTabsProps) {
   return (
     <Tabs
       label={DETAIL_TEXT.TABS}
-      items={items.map((item) => {
-        const count = counts[item.value];
-        return { value: item.value, label: count ? `${item.label} (${count})` : item.label };
-      })}
+      items={items.map((item) => ({
+        value: item.value,
+        label: item.label,
+        count: counts[item.value] || undefined,
+      }))}
       value={value}
       onChange={onChange}
     />

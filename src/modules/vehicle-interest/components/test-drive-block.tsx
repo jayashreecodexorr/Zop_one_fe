@@ -22,6 +22,7 @@ export function TestDriveBlock({ vehicle }: InterestSectionProps) {
       <PanelSection
         icon={SteeringWheel}
         title={VEHICLE_INTEREST_TEXT.TEST_DRIVE}
+        isIndented
         badge={
           drive && (
             <Badge
@@ -44,9 +45,9 @@ export function TestDriveBlock({ vehicle }: InterestSectionProps) {
           </Button>
         }
       >
-        <div className="grid gap-x-4 gap-y-1 @lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="flex flex-col gap-1.5">
           {drive ? (
-            <p className="truncate text-[13px] font-medium">
+            <p className="truncate text-sm font-medium">
               {driveAt && `${formatDay(driveAt)} · ${formatTime(driveAt)} · `}
               {drive.employee_name}
             </p>
@@ -55,8 +56,8 @@ export function TestDriveBlock({ vehicle }: InterestSectionProps) {
           )}
           {feedback && (
             <div className="min-w-0">
-              <p className="text-muted text-xs">{VEHICLE_INTEREST_TEXT.FEEDBACK}</p>
-              <p className="text-[13px]">{feedback}</p>
+              <p className="text-muted text-label">{VEHICLE_INTEREST_TEXT.FEEDBACK}</p>
+              <p className="text-sm">{feedback}</p>
             </div>
           )}
         </div>

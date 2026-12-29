@@ -22,7 +22,7 @@ export function IntegrationCard({ integration }: IntegrationCardProps) {
           <ProviderIcon provider={key} />
         </span>
         <span className="min-w-0 flex-1">
-          <Link href={href} className="text-heading hover:text-primary block font-bold">
+          <Link href={href} className="text-heading block font-bold hover:underline">
             {name}
           </Link>
           <Badge tone={look.tone}>{look.label}</Badge>

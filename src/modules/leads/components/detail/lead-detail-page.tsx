@@ -85,9 +85,9 @@ export function LeadDetailPage({
   return (
     <Page isFitted={tab !== 'vehicles'} isFilled>
       {breadcrumb}
-      {/* One white card for the lead's header and its tabs; the card's edge replaces the tab line */}
+      {/* The lead's header and its tabs */}
       <div className="bg-canvas z-15 -mt-2 shrink-0 pt-2 [@media(min-height:560px)]:sticky [@media(min-height:560px)]:top-header">
-        <div className="border-line rounded-card shadow-card flex flex-col gap-2 border bg-white px-4 pt-3 [&_[role=group]]:border-b-0">
+        <div className="flex flex-col gap-2 px-2 pt-1">
           <LeadHeader
             lead={lead}
             hasJourney={tab === 'conversation'}
@@ -101,13 +101,13 @@ export function LeadDetailPage({
       {tab === 'vehicles' || tab === 'credit' || tab === 'appraisals' ? (
         <LeadTabContext value={setTab}>{{ vehicles, credit, appraisals }[tab]}</LeadTabContext>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[250px_minmax(0,1fr)_300px] 2xl:grid-cols-[280px_minmax(0,1fr)_340px]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[264px_minmax(0,1fr)_320px] 2xl:grid-cols-[264px_minmax(0,1fr)_340px]">
           <aside
-            className={`${CARD_GROUP} min-h-0 min-w-0 overflow-y-auto [scrollbar-width:none] *:shrink-0 max-xl:hidden`}
+            className={`${CARD_GROUP} min-h-0 min-w-0 overflow-y-auto [&>section]:mx-4 [&>section]:px-0 [scrollbar-width:none] *:shrink-0 max-xl:hidden`}
           >
             <LeadInfoCards lead={lead} />
           </aside>
-          <section className="border-line rounded-card min-h-0 min-w-0 overflow-hidden border bg-white max-md:h-[75dvh]">
+          <section className="min-h-0 min-w-0 overflow-hidden bg-white max-md:h-[75dvh]">
             <LeadTabContent tab={tab} lead={lead} conversation={conversation} tasks={tasks} />
           </section>
           <LeadSidePanel lead={lead} onOpenTab={setTab} />

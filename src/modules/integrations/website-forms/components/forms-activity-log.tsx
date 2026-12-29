@@ -75,7 +75,7 @@ export function FormsActivityLog({ site, onClearSite }: FormsActivityLogProps) {
             setSearch(target.value);
             setPage(1);
           }}
-          className="h-9 w-full bg-white sm:w-72"
+          className="h-8.5 w-full bg-white sm:w-72"
         />
         {site && (
           <span className="bg-tint text-primary flex h-9 items-center gap-1.5 rounded-md pr-1 pl-3 text-xs font-medium">

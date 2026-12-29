@@ -18,7 +18,7 @@ export function VehicleStatus({ vehicle }: VehicleStatusProps) {
         <span className={cn('size-1.5 rounded-full', STATUS_DOTS[vehicle.availability])} />
         {VEHICLE_STATUSES[vehicle.availability].label}
       </span>
-      <span className="text-muted text-[11px]">{vehicle.sub_status}</span>
+      <span className="text-muted text-caption">{vehicle.sub_status}</span>
     </span>
   );
 }

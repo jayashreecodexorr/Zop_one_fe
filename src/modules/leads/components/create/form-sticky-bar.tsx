@@ -13,8 +13,8 @@ export function FormStickyBar({
   anotherValue,
 }: FormStickyBarProps) {
   return (
-    <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-gray-200 bg-white px-6 py-2.5">
-      <p className="flex-1 text-[12.5px] text-gray-500">{CREATE_LEAD_TEXT.REQUIRED_HINT}</p>
+    <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-line bg-white px-6 py-2.5">
+      <p className="flex-1 text-xs text-muted">{CREATE_LEAD_TEXT.REQUIRED_HINT}</p>
       <ButtonLink href={cancelHref} variant="outline" className={BUTTON}>
         {CREATE_LEAD_TEXT.CANCEL}
       </ButtonLink>

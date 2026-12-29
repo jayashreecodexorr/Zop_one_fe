@@ -1,4 +1,5 @@
 import { http } from 'msw';
+import { DEMO_PASSWORD } from '@/modules/auth';
 import type {
   CreatedTenant,
   CreateTenantDto,
@@ -7,10 +8,11 @@ import type {
   TenantStatus,
   TenantStatusDto,
   UpdateTenantDto,
-} from '@/modules/platform';
+} from '@/modules/admin/tenants';
 import type { EmailResult } from '@/shared/types/api.types';
 import { addAudit } from '../data/audit.data';
 import { closeInvites, issueInvite } from '../data/invites.data';
+import { addOwnerAccount } from '../data/owner-account.data';
 import {
   CITIES,
   findTenant,
@@ -29,14 +31,14 @@ const emailUsed = () =>
   failure('ALREADY_EXISTS', 'This email already has a login. Use another email');
 
 /** Checks of the body that the backend's validation would make. */
-const invalidBody = ({ name, location }: CreateTenantDto) => {
+const invalidBody = ({ name, location }: UpdateTenantDto) => {
   if (!location.name.trim() || !location.city.trim()) {
     return failure('VALIDATION_FAILED', 'Location name and city are required');
   }
   return name.trim() ? undefined : failure('VALIDATION_FAILED', 'Dealership name is required');
 };
 
-const toOwner = ({ owner }: CreateTenantDto) => ({
+const toOwner = ({ owner }: UpdateTenantDto) => ({
   name: owner.name.trim(),
   email: owner.email.trim().toLowerCase(),
   phone: owner.phone.trim(),
@@ -101,7 +103,7 @@ export const platformHandlers = [
     const tenant: MockTenant = {
       id: crypto.randomUUID(),
       name: dto.name.trim(),
-      status: 'INVITED',
+      status: dto.send_invite ? 'INVITED' : 'ACTIVE',
       owner,
       logo_url: dto.logo_url,
       users_count: 1,
@@ -112,8 +114,13 @@ export const platformHandlers = [
     };
     TENANTS.unshift(tenant);
     addAudit('tenant.created', tenant.name, `Created with ${tenant.location.name}`);
-    issueInvite(tenant.id);
-    const result: CreatedTenant = { tenant: toListItem(tenant), email_sent: true };
+    if (dto.send_invite) issueInvite(tenant.id);
+    else addOwnerAccount(tenant, DEMO_PASSWORD);
+    const result: CreatedTenant = {
+      tenant: toListItem(tenant),
+      email_sent: dto.send_invite ? true : null,
+      initial_password: dto.send_invite ? null : DEMO_PASSWORD,
+    };
     return created(result, 'Created successfully');
   }),
   http.patch<IdParams, UpdateTenantDto>(
@@ -145,26 +152,24 @@ export const platformHandlers = [
       if (!UUID.test(params.id)) return failure('VALIDATION_FAILED', 'The id must be a UUID');
       const tenant = findTenant(params.id);
       if (!tenant) return notFound();
+      const { action } = await request.json();
+      if (action === 'delete') {
+        tenant.deletedAt = new Date().toISOString();
+        closeInvites(tenant.id);
+        return success(null, 'Deleted successfully');
+      }
       if (tenant.status === 'INVITED') {
         return failure('INVALID_STATE', 'The owner has not accepted the invite yet');
       }
-      tenant.status = (await request.json()).status;
+      tenant.status = action === 'activate' ? 'ACTIVE' : 'SUSPENDED';
       addAudit(
         tenant.status === 'SUSPENDED' ? 'tenant.suspended' : 'tenant.activated',
         tenant.name,
-        tenant.status === 'SUSPENDED' ? 'Suspended from the Dealerships list' : 'Activated again',
+        tenant.status === 'SUSPENDED' ? 'Deactivated from the Dealerships list' : 'Activated again',
       );
       return success(toListItem(tenant), 'Updated successfully');
     },
   ),
-  http.delete<IdParams>(apiUrl('/admin/tenants/:id'), ({ params }) => {
-    if (!UUID.test(params.id)) return failure('VALIDATION_FAILED', 'The id must be a UUID');
-    const tenant = findTenant(params.id);
-    if (!tenant) return notFound();
-    tenant.deletedAt = new Date().toISOString();
-    closeInvites(tenant.id);
-    return success(null, 'Deleted successfully');
-  }),
   http.post<IdParams>(apiUrl('/admin/tenants/:id/resend-invite'), ({ params }) => {
     if (!UUID.test(params.id)) return failure('VALIDATION_FAILED', 'The id must be a UUID');
     const tenant = findTenant(params.id);

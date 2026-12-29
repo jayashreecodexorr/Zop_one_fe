@@ -17,18 +17,15 @@ export function Breadcrumb({ parent, current }: BreadcrumbProps) {
   if (!slot) return null;
 
   return createPortal(
-    <nav aria-label={LAYOUT_TEXT.BREADCRUMB} className="flex min-w-0 items-center gap-1.5">
-      <Link
-        href={parent.href}
-        className="text-muted hover:text-primary flex shrink-0 items-center gap-2.5"
-      >
+    <nav aria-label={LAYOUT_TEXT.BREADCRUMB} className="text-tab flex min-w-0 items-center gap-1.5">
+      <Link href={parent.href} className="flex hover:underline shrink-0 items-center gap-2.5">
         <ArrowLeft size={18} className="text-ink" />
         {parent.label}
       </Link>
       {current && (
         <>
           <span className="text-muted">/</span>
-          <span aria-current="page" className="truncate font-medium">
+          <span aria-current="page" className="truncate font-bold">
             {current}
           </span>
         </>

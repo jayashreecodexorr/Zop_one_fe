@@ -45,10 +45,10 @@ export const amountOf = (text: string): number | null => {
 };
 
 export const REQUESTED_ITEMS: Readonly<Record<RequestedItemKey, string>> = {
-  drivers_license: "Driver's License",
-  insurance: 'Proof of Insurance',
-  proof_of_income: 'Proof of Income (Pay Stub)',
-  trade_payoff: 'Trade Payoff',
+  drivers_license: "Driver's license",
+  insurance: 'Proof of insurance',
+  proof_of_income: 'Proof of income (pay stub)',
+  trade_payoff: 'Trade payoff',
 };
 
 export const REQUESTED_STATUSES: Readonly<Record<RequestedItemStatus, string>> = {
@@ -66,17 +66,17 @@ export const PROFILE_TEXT = {
   TYPE: 'Type',
   INTEREST: 'Interest',
   BUDGET: 'Budget',
-  PAYMENT_GOAL: 'Payment Goal',
-  DOWN_PAYMENT: 'Down Payment',
+  PAYMENT_GOAL: 'Payment goal',
+  DOWN_PAYMENT: 'Down payment',
   TIMEFRAME: 'Timeframe',
-  PER_MONTH: '/ month',
+  PER_MONTH: 'per month',
   NOT_SET: '—',
   SCORE: 'Score',
   SOFT_PULL: 'Soft Pull',
   HARD_PULL: 'Hard Pull',
   TRADE: 'Trade Information',
   NO_TRADE: 'No trade-in.',
-  TRADE_VALUE: 'Trade Value',
+  TRADE_VALUE: 'Trade value',
   PAYOFF: 'Payoff',
   EQUITY: 'Equity',
   TRADE_AGREED: 'Customer agrees to trade value',
@@ -111,4 +111,4 @@ export const PROFILE_TEXT = {
 
 /** Several cards in one box: the box has the border, a line splits the cards inside it. */
 export const CARD_GROUP =
-  'border-line rounded-card shadow-card flex flex-col border bg-white *:rounded-none *:border-0 *:shadow-none [&>*+*]:border-line [&>*+*]:border-t [&>:first-child]:rounded-t-card [&>:last-child]:rounded-b-card';
+  'rounded-card bg-panel flex flex-col *:rounded-none *:border-0 *:bg-transparent [&>*+*]:border-line [&>*+*]:border-t [&>:first-child]:rounded-t-card [&>:last-child]:rounded-b-card';

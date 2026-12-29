@@ -66,7 +66,7 @@ export function RolesSection({ tabs }: TeamTabProps) {
                     <tr className="bg-page">
                       <th
                         colSpan={roles.length + 1}
-                        className="text-muted px-3 py-1.5 text-left text-[11px] font-semibold uppercase"
+                        className="text-muted px-3 py-1.5 text-left text-caption font-semibold uppercase"
                       >
                         {row.group}
                       </th>

@@ -67,7 +67,7 @@ export function ChatThread({ channel }: ChatThreadProps) {
     <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="border-line relative flex shrink-0 items-center gap-2 border-b px-4 py-2">
         <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-1 font-semibold">
+          <h2 className="flex items-center gap-1 text-subheading font-bold">
             {isChannel && <Hash size={15} className="text-muted" />}
             {channel?.name}
           </h2>
@@ -119,7 +119,7 @@ export function ChatThread({ channel }: ChatThreadProps) {
             value={search}
             autoFocus
             onChange={({ target }) => setSearch(target.value)}
-            className="h-8 w-full text-[13px]"
+            className="h-8 w-full text-compact"
           />
         </div>
       )}
@@ -132,7 +132,7 @@ export function ChatThread({ channel }: ChatThreadProps) {
         {shown &&
           groupMessagesByDay(shown).map(({ label, messages: dayMessages }) => (
             <li key={label} className="flex flex-col gap-4">
-              <h3 className="before:bg-line after:bg-line flex items-center text-[11px] font-medium before:h-px before:flex-1 after:h-px after:flex-1">
+              <h3 className="before:bg-line after:bg-line flex items-center text-caption font-medium before:h-px before:flex-1 after:h-px after:flex-1">
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5">{label}</span>
               </h3>
               <ul className="flex flex-col gap-4">

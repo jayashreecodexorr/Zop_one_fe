@@ -87,7 +87,7 @@ export function ActivityLog() {
             setSearch(target.value);
             setPage(1);
           }}
-          className="h-9 w-full bg-white sm:w-64"
+          className="h-8.5 w-full bg-white sm:w-64"
         />
         <FilterSelect
           label={PARTNER_TEXT.STATUS}

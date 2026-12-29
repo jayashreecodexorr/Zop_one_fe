@@ -3,7 +3,7 @@ import type {
   CreatePlatformUserDto,
   PlatformUser,
   PlatformUserStatusDto,
-} from '@/modules/platform-users';
+} from '@/modules/admin/platform-users';
 import { issuePlatformInvite } from '../data/invites.data';
 import { PLATFORM_USERS } from '../data/platform-users.data';
 import { userOf } from '../data/users.data';

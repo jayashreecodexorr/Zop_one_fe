@@ -29,7 +29,7 @@ export const CALENDAR_TEXT = {
 } as const;
 
 export const CALENDAR_KINDS: Readonly<Record<CalendarKind, CalendarKindConfig>> = {
-  appointment: { label: 'Appointments', color: 'bg-info text-white', accent: 'accent-info' },
+  appointment: { label: 'Appointments', color: 'bg-primary text-white', accent: 'accent-primary' },
   test_drive: { label: 'Test drives', color: 'bg-success text-white', accent: 'accent-success' },
   task: { label: 'Tasks', color: 'bg-warning text-white', accent: 'accent-warning' },
 };

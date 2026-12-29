@@ -33,14 +33,14 @@ export function BudgetTradeInSection({
           onChange={(timeframe) => onChange({ timeframe })}
         />
         <FormField label={CREATE_LEAD_TEXT.HAS_TRADE}>
-          <span className="flex h-9 items-center justify-between rounded-lg border border-gray-300 bg-white px-3 text-sm">
+          <span className="flex h-9 items-center justify-between rounded-lg border border-line bg-white px-3 text-sm">
             {hasTradeIn ? CREATE_LEAD_TEXT.YES : CREATE_LEAD_TEXT.NO}
             <Switch label={CREATE_LEAD_TEXT.HAS_TRADE} isOn={hasTradeIn} onChange={onToggle} />
           </span>
         </FormField>
       </div>
       {hasTradeIn && (
-        <div className="grid gap-x-4 gap-y-2.5 rounded-[10px] border border-[#eef0f3] bg-slate-50 p-3 sm:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-2.5 rounded-lg border border-line bg-slate-50 p-3 sm:grid-cols-2">
           <FormInput
             label={CREATE_LEAD_TEXT.TRADE_VEHICLE}
             isRequired

@@ -10,8 +10,8 @@ export type Channel = MessageChannel | 'call';
 /** Channels that open with a link to a phone number or email address. */
 export type ContactChannel = 'call' | 'sms' | 'whatsapp' | 'email';
 
-/** Master Panel for super admins, CRM for the users of a tenant. */
-export type PanelKey = 'crm' | 'master';
+/** Admin Panel for super admins, CRM for the users of a tenant. */
+export type PanelKey = 'crm' | 'admin';
 
 export interface SelectOption<T extends string> {
   value: T;

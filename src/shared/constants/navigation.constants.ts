@@ -14,7 +14,6 @@ import {
   // PhoneCall, (Calls is hidden from the menu for now)
   ScrollText,
   Settings,
-  ShieldUser,
   Target,
   UserCog,
   UserRound,
@@ -30,7 +29,7 @@ import { ROUTES } from './routes.constants';
  */
 const MAIN_NAVIGATION: readonly NavItem[] = [
   { label: 'Dashboard', href: ROUTES.DASHBOARD, icon: House, permission: 'dashboard.view' },
-  { label: 'Leads', href: ROUTES.LEADS, icon: ShieldUser, permission: 'leads.view', badge: 12 },
+  { label: 'Leads', href: ROUTES.LEADS, icon: Users, permission: 'leads.view', badge: 12 },
   {
     label: 'Conversations',
     href: ROUTES.CONVERSATIONS,
@@ -106,7 +105,7 @@ const SETTINGS_NAVIGATION: NavItem = {
   permission: 'dealership.manage',
 };
 
-const MASTER_NAVIGATION: readonly NavItem[] = [
+const ADMIN_NAVIGATION: readonly NavItem[] = [
   { label: 'Dealerships', href: ROUTES.TENANTS, icon: Building2 },
   { label: 'Platform users', href: ROUTES.PLATFORM_USERS, icon: UserCog },
   { label: 'Audit log', href: ROUTES.AUDIT_LOG, icon: ScrollText },
@@ -115,10 +114,10 @@ const MASTER_NAVIGATION: readonly NavItem[] = [
 /** `home` is the page that opens after the login; CRM users go to CRM_HOMES instead. */
 export const PANELS: Readonly<Record<PanelKey, PanelConfig>> = {
   crm: { home: ROUTES.DASHBOARD, items: MAIN_NAVIGATION, footerItem: SETTINGS_NAVIGATION },
-  master: {
+  admin: {
     home: ROUTES.TENANTS,
     label: 'Super admin',
-    items: MASTER_NAVIGATION,
+    items: ADMIN_NAVIGATION,
     footerItem: { label: 'Settings', href: ROUTES.PLATFORM_SETTINGS, icon: Settings },
   },
 };

@@ -11,7 +11,7 @@ import type { FilterSelectProps, SelectBoxProps, SelectFieldProps, SelectProps }
 const TRIGGER = {
   icon: 'flex size-8 items-center justify-center rounded-md',
   plain: 'flex h-6.5 items-center rounded-md bg-transparent pr-5 pl-1 text-xs',
-  box: 'border-line flex h-9 w-full items-center rounded-md border bg-white pr-7 text-[13px]',
+  box: 'border-line flex h-8.5 w-full items-center rounded-md border bg-white pr-7 text-button',
 } as const;
 
 /** The one dropdown of the app: a button that opens the shared option list. */

@@ -6,7 +6,7 @@ const COLUMNS = {
   3: 'grid-cols-2 sm:grid-cols-3',
   4: 'grid-cols-2 sm:grid-cols-4',
   // Five or six only when the panel around it is wide enough
-  5: 'grid-cols-2 sm:grid-cols-3 @3xl:grid-cols-5',
+  5: 'grid-cols-2 sm:grid-cols-3 @4xl:grid-cols-5',
   6: 'grid-cols-2 sm:grid-cols-3 @3xl:grid-cols-6',
 };
 
@@ -16,8 +16,8 @@ export function DetailGrid({ items, columns = 3 }: DetailGridProps) {
     <dl className={cn('grid gap-x-4 gap-y-3', COLUMNS[columns])}>
       {items.map(({ label, value }) => (
         <div key={label} className="min-w-0">
-          <dt className="text-muted text-xs">{label}</dt>
-          <dd className="mt-0.5 truncate text-sm">{value}</dd>
+          <dt className="text-muted text-label">{label}</dt>
+          <dd className="mt-0.5 truncate text-value font-medium">{value}</dd>
         </div>
       ))}
     </dl>

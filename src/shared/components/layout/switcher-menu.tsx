@@ -4,8 +4,7 @@ import { useCloseOutside } from '../../hooks/use-close-outside';
 import { cn } from '../../utils/cn';
 import type { SwitcherMenuProps, SwitcherSectionProps } from './layout.types';
 
-const TRIGGER =
-  'border-line text-ink flex w-full items-center gap-2 rounded-lg border bg-white px-2 py-1.5 text-left';
+const TRIGGER = 'text-ink flex w-full items-center gap-2 rounded-xl bg-white px-2 py-2 text-left';
 
 /** Card at the top of the sidebar; with menu content it opens a dropdown, else it only shows where the user works. */
 export function SwitcherMenu({ label, current, children }: SwitcherMenuProps) {
@@ -48,7 +47,7 @@ export function SwitcherMenu({ label, current, children }: SwitcherMenuProps) {
 export function SwitcherSection({ title, children }: SwitcherSectionProps) {
   return (
     <section className="not-first:border-line not-first:mt-1 not-first:border-t">
-      <p className="text-muted px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase">{title}</p>
+      <p className="text-muted px-3 pt-2 pb-0.5 text-micro font-semibold uppercase">{title}</p>
       {children}
     </section>
   );

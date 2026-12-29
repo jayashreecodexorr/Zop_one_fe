@@ -22,8 +22,8 @@ export function ChipGroup<T extends string>({
             className={cn(
               'h-8 rounded-lg border px-3 text-sm whitespace-nowrap transition-colors',
               isSelected
-                ? 'border-primary bg-tint/50 text-primary font-semibold'
-                : 'border-gray-200 text-gray-700 hover:bg-slate-50',
+                ? 'border-primary text-primary font-semibold'
+                : 'border-line text-ink hover:bg-slate-50',
             )}
           >
             {option.label}

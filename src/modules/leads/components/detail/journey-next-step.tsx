@@ -101,7 +101,7 @@ export function JourneyNextStep({ lead }: LeadSectionProps) {
   return (
     <Card padding="sm" className="flex flex-wrap items-center gap-2">
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold">{JOURNEY_TEXT.NEXT_STEP}</h2>
+        <h2 className="text-subheading font-bold">{JOURNEY_TEXT.NEXT_STEP}</h2>
         <p className="text-muted text-xs">
           {isOpen || stage === 'sold' ? NEXT_STEP_HINTS[stage] : JOURNEY_TEXT.CLOSED}
         </p>

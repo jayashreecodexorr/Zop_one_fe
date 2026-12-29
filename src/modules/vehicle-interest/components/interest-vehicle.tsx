@@ -32,10 +32,10 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
     );
 
   return (
-    <div className="grid gap-5 pb-2 @lg:grid-cols-[242px_minmax(0,1fr)] [@media(min-height:850px)]:@lg:grid-cols-[380px_minmax(0,1fr)]">
+    <div className="grid gap-6 pb-4 @lg:grid-cols-[min(53%,var(--spacing-photo))_minmax(0,1fr)]">
       <VehiclePhotos vehicle={vehicle} />
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="truncate text-lg leading-6 font-bold" title={vehicle.name}>
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <h3 className="truncate text-xl font-bold" title={vehicle.name}>
           {vehicle.name}
         </h3>
         <div className="flex flex-wrap items-center gap-2 [&_.lucide-star]:fill-current">
@@ -55,7 +55,7 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
             <Badge tone="neutral">{VEHICLE_INTEREST_TEXT.NOT_IN_STOCK}</Badge>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 text-[13px]">
+        <div className="flex flex-col gap-0.5 text-compact font-medium">
           {inventory && (
             <p>
               {VEHICLE_INTEREST_TEXT.STOCK}
@@ -76,7 +76,7 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
             )}
           </p>
         </div>
-        <div className="[&_dd]:mt-0 [&_dd]:font-semibold [&_dl]:gap-y-1.5">
+        <div className="max-w-specs [&_dd]:mt-0 [&_dd]:font-semibold">
           <DetailGrid
             items={[
               {
@@ -104,12 +104,13 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
               className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-2"
             >
               {VEHICLE_INTEREST_TEXT.VIEW_INVENTORY}
-              <ArrowUpRight size={14} />
+              <ArrowUpRight size={16} />
             </Link>
           )}
           {(inventory ?? !vehicle.is_primary) && (
             <ActionMenu
               label={VEHICLE_INTEREST_TEXT.ACTIONS}
+              hasBorder
               actions={[
                 ...(vehicle.is_primary ? [] : [VEHICLE_INTEREST_TEXT.SET_PRIMARY]),
                 ...(inventory ? [VEHICLE_INTEREST_TEXT.COPY_STOCK] : []),

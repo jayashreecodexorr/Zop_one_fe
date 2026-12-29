@@ -79,7 +79,7 @@ export function ProviderPanel({ integration, isBackFromSignIn }: ProviderPanelPr
       )}
       {isDisconnecting && (
         <ConfirmDialog
-          title={`${INTEGRATIONS_TEXT.DISCONNECT} ${name}?`}
+          title={`${INTEGRATIONS_TEXT.DISCONNECT} ${name}`}
           confirmLabel={INTEGRATIONS_TEXT.DISCONNECT}
           isDanger
           isLoading={disconnecting.isLoading}

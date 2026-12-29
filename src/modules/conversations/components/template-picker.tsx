@@ -15,7 +15,7 @@ export function TemplatePicker({ firstName, agentName, onSelect }: TemplatePicke
       aria-label={CONVERSATION_TEXT.TEMPLATES}
       className="border-line flex max-h-72 w-80 flex-col overflow-y-auto rounded-md border bg-white p-1"
     >
-      <p className="text-muted px-2 py-1 text-[11px] font-semibold uppercase">
+      <p className="text-muted px-2 py-1 text-caption font-semibold uppercase">
         {CONVERSATION_TEXT.TEMPLATES}
       </p>
       {!templates && <Skeleton className="m-1 h-16" />}
@@ -31,7 +31,7 @@ export function TemplatePicker({ firstName, agentName, onSelect }: TemplatePicke
           className="rounded-md px-2 py-1.5 text-left hover:bg-slate-50"
         >
           <span className="block text-xs font-medium">{name}</span>
-          <span className="text-muted line-clamp-2 text-[11px]">{fill(text)}</span>
+          <span className="text-muted line-clamp-2 text-caption">{fill(text)}</span>
         </button>
       ))}
     </div>

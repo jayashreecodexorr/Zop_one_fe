@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TenantStatus } from '@/modules/platform';
+import type { TenantStatus } from '@/modules/admin/tenants';
 import type { FormField } from '@/shared/types/form.types';
 
 export interface LoginDto {

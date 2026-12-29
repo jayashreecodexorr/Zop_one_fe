@@ -1,4 +1,4 @@
-import type { City, LocationDto, TenantListItem, TenantLocation } from '@/modules/platform';
+import type { City, LocationDto, TenantListItem, TenantLocation } from '@/modules/admin/tenants';
 import { decemberDate } from '../mock-utils';
 import type { MockTenant, TenantSeed } from '../mocks.types';
 import { DEALERSHIP, findAccount, NORTHWAY_OWNER, OWNER } from './users.data';
@@ -86,7 +86,10 @@ const emailOf = (name: string): string => `${name.toLowerCase().replace(' ', '.'
 const locationOf = (id: string, name: string, city: string): TenantLocation => ({
   id,
   name,
+  street_address: '100 Main Street',
   city,
+  country: 'Canada',
+  postal_code: 'L6Y 1N2',
   status: 'ACTIVE',
 });
 
@@ -183,11 +186,14 @@ const saveCity = (name: string): string => {
 
 /** The location as the backend saves it: trimmed, with its city in the shared list. */
 export const toSavedLocation = (
-  { name, city }: LocationDto,
+  { name, street_address: street, city, country, postal_code: postalCode }: LocationDto,
   current?: TenantLocation,
 ): TenantLocation => ({
   id: current?.id ?? `loc_${crypto.randomUUID().replaceAll('-', '').slice(0, 9)}`,
   name: name.trim(),
+  street_address: street.trim(),
   city: saveCity(city),
+  country: country.trim(),
+  postal_code: postalCode.trim(),
   status: current?.status ?? 'ACTIVE',
 });

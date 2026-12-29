@@ -4,7 +4,7 @@ import type { StepDotProps, StepperProps } from './ui.types';
 
 const DOT_STATES = {
   done: 'border-success bg-success text-white',
-  current: 'border-success bg-white ring-2 ring-success-soft',
+  current: 'border-success bg-white',
   upcoming: 'border-slate-200 bg-slate-200',
 } as const;
 
@@ -59,7 +59,7 @@ export function Stepper<T extends string>({
             {!isCompact && (
               <span
                 className={cn(
-                  'text-center text-[10px] leading-tight tracking-tighter whitespace-nowrap',
+                  'text-center text-micro leading-tight tracking-tighter whitespace-nowrap',
                   index <= currentIndex ? 'text-ink font-medium' : 'text-slate-600',
                 )}
               >

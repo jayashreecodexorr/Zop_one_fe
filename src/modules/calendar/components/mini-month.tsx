@@ -37,7 +37,7 @@ export function MiniMonth({ day, onPick }: MiniMonthProps) {
           />
         </div>
       </div>
-      <div className="grid grid-cols-7 text-center text-[11px]">
+      <div className="grid grid-cols-7 text-center text-caption">
         {WEEKDAY_LETTERS.map((letter, index) => (
           <span key={index} className="text-muted py-1 font-medium">
             {letter}

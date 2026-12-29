@@ -47,5 +47,3 @@ export const newLeadPath = (fromLeadId: string): string =>
 export const quotePath = (id: string): string => `${leadPath(id)}/quote`;
 
 export const editLeadPath = (id: string): string => `${leadPath(id)}/edit`;
-
-export const tenantPath = (id: string): string => `${ROUTES.TENANTS}/${id}`;

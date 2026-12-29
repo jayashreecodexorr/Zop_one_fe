@@ -1,4 +1,4 @@
-import type { PlatformUser } from '@/modules/platform-users';
+import type { PlatformUser } from '@/modules/admin/platform-users';
 import { decemberDate } from '../mock-utils';
 import type { PlatformUserSeed } from '../mocks.types';
 import { SUPER_ADMIN } from './users.data';

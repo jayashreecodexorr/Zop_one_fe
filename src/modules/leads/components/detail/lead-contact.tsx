@@ -3,7 +3,7 @@ import { ChannelIcon } from '@/shared/components/ui/channel-icon';
 import { contactLinks } from '@/shared/utils/contact-links';
 import type { LeadSectionProps } from './lead-detail.types';
 
-const CONTACT_LINK = 'flex items-center gap-1.5 hover:text-primary';
+const CONTACT_LINK = 'flex items-center gap-1.5 hover:underline';
 
 /** Phone, email and WhatsApp of the lead in one line. */
 export function LeadContact({ lead }: LeadSectionProps) {

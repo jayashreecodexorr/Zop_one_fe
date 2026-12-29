@@ -25,7 +25,7 @@ export function InviteDone({ invite }: InviteDoneProps) {
           void enterApp();
         }}
       >
-        {invite.tenant_name ? AUTH_TEXT.GO_TO_DASHBOARD : AUTH_TEXT.OPEN_MASTER}
+        {invite.tenant_name ? AUTH_TEXT.GO_TO_DASHBOARD : AUTH_TEXT.OPEN_ADMIN}
       </Button>
     </div>
   );

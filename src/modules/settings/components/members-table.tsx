@@ -57,7 +57,7 @@ export function MembersTable({ team, members, onAction }: MembersTableProps) {
             <td className={CELL}>{teamNames(member)}</td>
             <td className={CELL}>
               <Badge tone={status.tone}>{status.label}</Badge>
-              {invite && <span className="text-muted mt-0.5 block text-[11px]">{invite}</span>}
+              {invite && <span className="text-muted mt-0.5 block text-caption">{invite}</span>}
             </td>
             <td className={CELL}>{member.open_leads_count}</td>
             <td className={`${CELL} text-muted`}>

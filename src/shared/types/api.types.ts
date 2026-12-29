@@ -22,6 +22,7 @@ export type ApiErrorCode =
   | 'TENANT_SUSPENDED'
   | 'INVITE_USED'
   | 'LINK_REAUTH_REQUIRED'
+  | 'RATE_LIMITED'
   /** The member was disabled or got another role: every request is refused until a new login. */
   | 'SESSION_ENDED';
 
