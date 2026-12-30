@@ -1,10 +1,18 @@
-import type { LeadDetail, LeadNextAction, LeadSource, LeadStatus, LeadType } from '@/modules/leads';
+import type {
+  LeadDetail,
+  LeadNextAction,
+  LeadSource,
+  LeadStatus,
+  PurchaseType,
+} from '@/modules/leads';
 import type { Channel, ContactChannel } from '@/shared/types/common.types';
+import type { UserSummary } from '@/shared/types/user.types';
 import { december } from '../mock-utils';
 import type { MockLead } from '../mocks.types';
 import { MICHAEL_LOG, seedLogOf } from './lead-log.data';
 import { dealInfoOf } from './lead-profile.data';
 import { noteSummaryOf } from './lead-notes.data';
+import { demoJourneyOf } from './journey.data';
 import { seedPipeline } from './pipeline.data';
 import { locationOfLead, LOCATIONS } from './locations.data';
 import { DEALERSHIP, USERS } from './users.data';
@@ -33,8 +41,8 @@ const SOURCES: LeadSource[] = [
   'phone_up',
   'referral',
 ];
-const ACTIVE_STATUSES: LeadStatus[] = ['working', 'open', 'nurture'];
-const TYPES: LeadType[] = ['finance', 'lease', 'finance', 'cash'];
+const ACTIVE_STATUSES: LeadStatus[] = ['working', 'not_contacted', 'returning_later'];
+const TYPES: PurchaseType[] = ['finance', 'undecided', 'finance', 'cash'];
 const CHANNELS: Channel[] = ['sms', 'email', 'call', 'whatsapp', 'instagram', 'facebook'];
 const CONTACT_CHANNELS: ContactChannel[][] = [
   ['call', 'whatsapp', 'email'],
@@ -62,11 +70,11 @@ const pick = <T>(list: readonly T[], index: number): T => {
 const FIRST_LEADS: Partial<MockLead>[] = [
   {
     owner: USERS.devin,
-    source: 'meta_ads',
-    campaign: CAMPAIGN,
+    source_id: 'meta_ads',
+    campaign_id: CAMPAIGN,
     phone: '+1 (416) 555-0199',
     email: 'michael.smith@email.com',
-    status_code: 'open',
+    status_code: 'not_contacted',
     purchase_type: 'finance',
     journey_stage: 'appointment',
     vehicles: ['2024 Honda Civic EX', '2023 Toyota Camry SE', '2024 Hyundai Elantra'],
@@ -83,7 +91,7 @@ const FIRST_LEADS: Partial<MockLead>[] = [
   },
   {
     owner: USERS.laura,
-    status_code: 'open',
+    status_code: 'not_contacted',
     journey_stage: 'appointment',
     appointment: { starts_at: december(8, '14:00'), purpose: 'Showroom Visit', is_confirmed: true },
   },
@@ -95,7 +103,7 @@ const FIRST_LEADS: Partial<MockLead>[] = [
   },
   {
     owner: USERS.sam,
-    status_code: 'open',
+    status_code: 'not_contacted',
     journey_stage: 'created',
     is_untouched: true,
     is_unread: true,
@@ -103,7 +111,7 @@ const FIRST_LEADS: Partial<MockLead>[] = [
   { owner: USERS.vivek, status_code: 'working', journey_stage: 'visit', is_in_showroom: true },
   {
     owner: USERS.devin,
-    status_code: 'nurture',
+    status_code: 'returning_later',
     journey_stage: 'numbers',
     is_be_back: true,
     follow_up: 'overdue',
@@ -155,8 +163,8 @@ const generateLead = (index: number): MockLead => {
   };
   const statusOf = (): LeadStatus => {
     if (isSold) return 'sold';
-    if (isUntouched) return 'open';
-    return has(230, 240) ? 'junk' : pick(ACTIVE_STATUSES, index);
+    if (isUntouched) return 'not_contacted';
+    return has(230, 240) ? 'junk_lead' : pick(ACTIVE_STATUSES, index);
   };
 
   return {
@@ -166,8 +174,8 @@ const generateLead = (index: number): MockLead => {
     email: `${name.toLowerCase().replace(' ', '.')}@example.com`,
     contact_channels: pick(CONTACT_CHANNELS, index),
     owner: has(0, 39) ? USERS.devin : pick(OTHER_OWNERS, index),
-    source,
-    campaign: source === 'meta_ads' ? CAMPAIGN : null,
+    source_id: source,
+    campaign_id: source === 'meta_ads' ? CAMPAIGN : null,
     status_code: statusOf(),
     purchase_type: pick(TYPES, index),
     journey_stage: stageOf(),
@@ -238,33 +246,39 @@ const MICHAEL_DETAIL: Partial<LeadDetail> = {
     { key: 'form_name', value: 'Civic Test Drive Form' },
     { key: 'budget', value: '$30,000' },
   ],
-  inquiries_count: 3,
-  tasks_count: 1,
 };
 
 /** The vehicle of lead-1 with quotes; they stay with it when the primary changes. */
 const QUOTED_VEHICLE = '2024 Honda Civic EX';
 
-const seededDetail = (lead: MockLead): Omit<LeadDetail, 'pinned_note' | 'notes_count'> => ({
+/** The BDC agent who works on every demo lead with a salesperson. */
+const seededBdc = ({ owner }: MockLead): UserSummary[] =>
+  owner && owner.id !== USERS.sam.id ? [USERS.sam] : [];
+
+const seededDetail = (lead: MockLead): Omit<LeadDetail, 'pinned_note'> => ({
   ...lead,
+  journey: demoJourneyOf(lead),
   conversation_id: lead.id.replace('lead', 'conversation'),
   dealership: Object.values(LOCATIONS).find(({ id }) => id === lead.store_id)?.name ?? DEALERSHIP,
   customer_id: lead.id.replace('lead', 'customer'),
-  bdc_agent: lead.owner?.id === USERS.sam.id ? null : USERS.sam,
+  bdc: lead.bdc ?? seededBdc(lead),
   vehicles: lead.vehicles.map((name, index) => ({
     name,
     is_primary: index === 0,
     inventory: vehicleByName(name),
     quotes_count: lead.id === 'lead-1' && name === QUOTED_VEHICLE ? 2 : 0,
   })),
-  extra_details: lead.source === 'website' ? WEBSITE_EXTRAS : [],
-  inquiries_count: 1,
-  tasks_count: lead.next_action ? 1 : 0,
+  extra_details: lead.source_id === 'website' ? WEBSITE_EXTRAS : [],
+  tab_counts: {
+    inquiries: 1,
+    appraisals: 0,
+    vehicles: lead.vehicles.length,
+    tasks: lead.next_action ? 1 : 0,
+    notes: 0,
+  },
   delivery_stage: lead.status_code === 'sold' ? 'prep' : null,
   ...dealInfoOf(lead),
   ...(lead.id === 'lead-1' && MICHAEL_DETAIL),
-  // Values set on Create or Edit Lead win over the seeded ones
-  ...(lead.bdc_agent !== undefined && { bdc_agent: lead.bdc_agent }),
 });
 
 /** The seeded detail; its log is the lead's, seeded first and then every change in the demo. */

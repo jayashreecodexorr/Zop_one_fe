@@ -4,6 +4,7 @@ import { CarFront, FileUp } from 'lucide-react';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { useState } from 'react';
 import { useCan } from '@/modules/auth';
+import { useLeadOptions } from '@/modules/leads';
 import { ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
@@ -48,7 +49,8 @@ export function InventoryPage({ filters }: InventoryPageProps) {
     { skip: summary?.is_connected === false },
   );
   const reset = () => setPage(1);
-  const chips = chipsOf(filters);
+  const { labelOf } = useLeadOptions();
+  const chips = chipsOf(filters, (status) => labelOf('availability', status));
   const applyFilters = (next: InventoryFilters) =>
     router.replace(`${ROUTES.INVENTORY}${queryOf(next)}`);
 

@@ -1,6 +1,5 @@
 import type { UpdateLeadDto } from '@/modules/leads';
 import { BY_LOCATION, baseApi } from '@/services/base-api';
-import { JOURNEY_STAGE_OF } from './opportunities.constants';
 import type {
   LostOpportunity,
   MoveStageArgs,
@@ -26,7 +25,7 @@ const opportunitiesApi = baseApi.injectEndpoints({
       query: ({ id, stage }) => ({
         url: `/leads/${encodeURIComponent(id)}`,
         method: 'PATCH',
-        body: { journey_stage: JOURNEY_STAGE_OF[stage] } satisfies UpdateLeadDto,
+        body: { journey_step: { code: stage, is_done: true } } satisfies UpdateLeadDto,
       }),
       async onQueryStarted({ id, stage, board }, { dispatch, queryFulfilled }) {
         const patch = dispatch(

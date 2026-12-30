@@ -1,4 +1,3 @@
-import { LEAD_SOURCES } from '@/modules/leads';
 import type { Report, ReportTab } from './reports.types';
 
 const PERCENT = 100;
@@ -15,8 +14,12 @@ const quote = (cell: string | number): string => {
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 
-/** The rows of a tab as CSV, the first row the headers. */
-export const csvOf = (report: Report, tab: ReportTab): string => {
+/** The rows of a tab as CSV, the first row the headers; `sourceName` is the label of a source. */
+export const csvOf = (
+  report: Report,
+  tab: ReportTab,
+  sourceName: (source: string) => string,
+): string => {
   const rows: (string | number)[][] =
     tab === 'sales'
       ? [
@@ -27,7 +30,7 @@ export const csvOf = (report: Report, tab: ReportTab): string => {
         ? [
             ['Source', 'Leads', 'Appointments', 'Sold'],
             ...report.sources.map((row) => [
-              LEAD_SOURCES[row.source],
+              sourceName(row.source),
               row.leads,
               row.appointments,
               row.sold,

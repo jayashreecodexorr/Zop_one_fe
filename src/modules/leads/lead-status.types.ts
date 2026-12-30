@@ -1,4 +1,4 @@
-/** open, nurture, lost and junk are of older leads; sold never changes again. */
+/** The 19 statuses of the field dictionary; sold never changes again. */
 export type LeadStatus =
   | 'not_contacted'
   | 'follow_up_required'
@@ -15,12 +15,8 @@ export type LeadStatus =
   | 'not_qualified'
   | 'only_sell'
   | 'appointment_booked'
-  | 'open'
-  | 'nurture'
   | 'sold'
   | 'acquired'
-  | 'lost'
-  | 'junk'
   | 'junk_lead'
   | 'bought_elsewhere';
 
@@ -30,8 +26,6 @@ export interface LeadStatusItem {
   label: string;
   /** False when the status closes the lead. */
   is_open: boolean;
-  /** Offered in dropdowns; the others only name the status of leads that have it. */
-  is_active: boolean;
 }
 
 export interface LeadStatusBadgeProps {

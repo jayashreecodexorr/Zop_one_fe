@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { SelectOption } from '@/shared/types/common.types';
+import type { UserSummary } from '@/shared/types/user.types';
 import type {
-  BookAppointmentDto,
+  AppointmentType,
   CheckOutDto,
-  JourneyStage,
+  JourneyStep,
   LeadDetail,
   LeadNote,
   LeadStatus,
@@ -24,7 +25,8 @@ export type DetailTab =
 
 export type OpenLeadTab = (tab: DetailTab) => void;
 
-export type LeadAction = 'Edit Lead' | 'Reassign' | 'Mark as Lost' | 'Mark as Junk';
+export type LeadAction =
+  'Edit Lead' | 'Reassign' | 'Mark as Acquired' | 'Mark as Lost' | 'Mark as Junk';
 
 /** Buttons of the header, next to the menu. */
 export type HeaderAction = LeadAction | 'Mark as Sold';
@@ -45,7 +47,7 @@ export type JourneyDialog = NextActionMode | 'book' | 'checkOut' | 'sold';
 export type AppointmentAction = 'Confirm' | 'Reschedule' | 'No show' | 'Cancel';
 
 /** Statuses that close a lead and need a reason. */
-export type ClosedStatus = Extract<LeadStatus, 'lost' | 'junk'>;
+export type ClosedStatus = Extract<LeadStatus, 'bought_elsewhere' | 'junk_lead'>;
 
 export interface LeadDetailPageProps {
   id: string;
@@ -118,6 +120,20 @@ export interface LeadDialogProps extends LeadSectionProps {
   onClose: () => void;
 }
 
+/** Statuses that close a lead well: a vehicle sold to the customer, or bought from them. */
+export type WonStatus = Extract<LeadStatus, 'sold' | 'acquired'>;
+
+export interface SoldDialogProps extends LeadDialogProps {
+  status?: WonStatus;
+}
+
+export interface WonLeadConfig {
+  title: string;
+  text: string;
+  /** Message after saving. */
+  done: string;
+}
+
 export interface CloseLeadDialogProps extends LeadDialogProps {
   status: ClosedStatus;
 }
@@ -125,7 +141,8 @@ export interface CloseLeadDialogProps extends LeadDialogProps {
 export interface CloseLeadConfig {
   title: string;
   text: string;
-  reasons: readonly string[];
+  /** The dealership's list the reason is chosen from. */
+  reasons: 'lost_reason' | 'junk_reason';
   /** Message after saving. */
   done: string;
 }
@@ -154,7 +171,8 @@ export interface AssignLeadDialogProps {
 }
 
 export interface NextStepFieldsProps {
-  values: NextActionValues;
+  /** The type is needed only with `hasType`. */
+  values: Omit<NextActionValues, 'type'> & Partial<Pick<NextActionValues, 'type'>>;
   /** False when the type was already picked, as in the done dialog. */
   hasType?: boolean;
   /** Shows the errors after the first submit. */
@@ -165,16 +183,25 @@ export interface NextStepFieldsProps {
 /** What comes after a done action: one of the action types, an appointment, or nothing. */
 export type NextChoice = NextActionType | 'appointment' | 'nothing';
 
-export interface AppointmentFieldsProps {
-  values: BookAppointmentDto;
-  isChecked: boolean;
-  onChange: (patch: Partial<BookAppointmentDto>) => void;
+/** The form of an appointment; its times are values of datetime-local fields. */
+export interface AppointmentValues {
+  appointment_type: AppointmentType;
+  starts_at: string;
+  /** Empty when nobody wrote one down. */
+  ends_at: string;
+  /** Empty lets the backend choose. */
+  host_id: string;
 }
 
-export interface JourneyRow {
-  value: JourneyStage;
-  label: string;
-  state: 'done' | 'current' | 'next';
+export interface AppointmentFieldsProps {
+  values: AppointmentValues;
+  /** The person who hosts the booked one, who may have left the team. */
+  host?: UserSummary | null | undefined;
+  isChecked: boolean;
+  onChange: (patch: Partial<AppointmentValues>) => void;
+}
+
+export interface JourneyRow extends JourneyStep {
   /** When and by whom it was reached; null for a step not reached or reached before the log. */
   at: string | null;
   author: string | null;

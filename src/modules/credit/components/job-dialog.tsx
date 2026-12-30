@@ -1,13 +1,9 @@
 import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { FormDialog } from '@/shared/components/ui/form';
 import { SelectField } from '@/shared/components/ui/select';
 import { TextField } from '@/shared/components/ui/text-field';
-import {
-  APPLICANT_FORM_TEXT as TEXT,
-  EMPLOYMENT_OPTIONS,
-  NO_EMPLOYER,
-  PERIOD_OPTIONS,
-} from '../applicant-form.constants';
+import { APPLICANT_FORM_TEXT as TEXT, NO_EMPLOYER } from '../applicant-form.constants';
 import { jobErrors } from '../applicant-rows.utils';
 import { CREDIT_TEXT } from '../credit.constants';
 import type { JobForm, RowDialogProps } from './applicant-form.types';
@@ -24,6 +20,7 @@ export function JobDialog({
   onClose,
 }: RowDialogProps<JobForm>) {
   const [form, setForm] = useState(row);
+  const { optionsOf } = useLeadOptions();
   const [isChecked, setIsChecked] = useState(false);
   const errors = isChecked ? jobErrors(form) : {};
   const change = (patch: Partial<JobForm>) => setForm((current) => ({ ...current, ...patch }));
@@ -33,7 +30,7 @@ export function JobDialog({
       title={isNew ? TEXT.ADD_JOB : TEXT.EDIT_JOB}
       submitLabel={CREDIT_TEXT.SAVE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       size="lg"
       onSubmit={(event) => {
         event.preventDefault();
@@ -45,7 +42,7 @@ export function JobDialog({
       <div className="grid gap-3 sm:grid-cols-2">
         <SelectField
           label={TEXT.ADDRESS_TYPE}
-          options={PERIOD_OPTIONS}
+          options={optionsOf('employment_period', form.period)}
           value={form.period}
           onChange={(period) => period && change({ period })}
           isRequired
@@ -53,7 +50,7 @@ export function JobDialog({
         <SelectError message={errors.employment_type}>
           <SelectField
             label={TEXT.EMPLOYMENT_TYPE}
-            options={EMPLOYMENT_OPTIONS}
+            options={optionsOf('employment_type', form.employment_type)}
             value={form.employment_type}
             onChange={(type) => change({ employment_type: type })}
             placeholder={TEXT.EMPLOYMENT_TYPE}

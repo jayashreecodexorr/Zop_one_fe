@@ -1,7 +1,7 @@
 import { LayoutGrid, List, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCan } from '@/modules/auth';
-import { SOURCE_OPTIONS, useGetLeadStatsQuery } from '@/modules/leads';
+import { useGetLeadStatsQuery, useLeadOptions } from '@/modules/leads';
 import { ButtonLink } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { SearchInput } from '@/shared/components/ui/search-input';
@@ -20,6 +20,7 @@ export function OpportunityToolbar({
 }: OpportunityToolbarProps) {
   const canCreate = useCan('leads.create');
   const { data: stats } = useGetLeadStatsQuery(undefined, { skip: view !== 'all' });
+  const { optionsOf } = useLeadOptions();
   const [vehicle, setVehicle] = useState(filters.vehicle ?? '');
   const typed = useDebounce(vehicle.trim());
 
@@ -39,9 +40,9 @@ export function OpportunityToolbar({
       )}
       <FilterSelect
         label={OPPORTUNITY_TEXT.SOURCE}
-        options={SOURCE_OPTIONS}
-        value={filters.source}
-        onChange={(source) => onChange({ ...filters, source })}
+        options={optionsOf('lead_source', filters.source_id)}
+        value={filters.source_id}
+        onChange={(source) => onChange({ ...filters, source_id: source })}
       />
       <SearchInput
         label={OPPORTUNITY_TEXT.VEHICLE}

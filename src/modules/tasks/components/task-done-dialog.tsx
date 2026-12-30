@@ -1,22 +1,16 @@
 import { CircleCheck } from 'lucide-react';
 import { useState } from 'react';
-import { NextStepFields, type NextActionValues } from '@/modules/leads';
 import { FormDialog } from '@/shared/components/ui/form';
-import { dayAt } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { useCompleteTaskMutation } from '../tasks.api';
 import { TASKS_TEXT } from '../tasks.constants';
 import type { TaskDoneDialogProps } from '../tasks.types';
+import { newTask } from '../tasks.utils';
+import { TaskFields } from './task-fields';
 
-const NEXT_DAY_HOUR = 10;
-
-/** Ticking a task asks for the next step, the same fields as Next Action on the lead page. */
+/** Ticking a task asks for the next step, which stays with the same person. */
 export function TaskDoneDialog({ task, onClose }: TaskDoneDialogProps) {
-  const [values, setValues] = useState<NextActionValues>(() => ({
-    type: 'call',
-    title: '',
-    due_at: dayAt(1, NEXT_DAY_HOUR),
-  }));
+  const [values, setValues] = useState(newTask);
   const [hasNothingNext, setHasNothingNext] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const [complete, { isLoading, error }] = useCompleteTaskMutation();
@@ -26,12 +20,12 @@ export function TaskDoneDialog({ task, onClose }: TaskDoneDialogProps) {
       title={TASKS_TEXT.DONE_TITLE}
       submitLabel={TASKS_TEXT.SAVE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);
         if (!hasNothingNext && (!values.title.trim() || !values.due_at)) return;
-        const next = hasNothingNext ? null : { ...values, title: values.title.trim() };
+        const next = hasNothingNext ? null : values;
         void complete({ id: task.id, next }).then(({ data }) => {
           if (!data) return;
           notify.success(TASKS_TEXT.SAVED);
@@ -48,7 +42,7 @@ export function TaskDoneDialog({ task, onClose }: TaskDoneDialogProps) {
         {TASKS_TEXT.HINT}
       </p>
       {!hasNothingNext && (
-        <NextStepFields
+        <TaskFields
           values={values}
           isChecked={isChecked}
           onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}

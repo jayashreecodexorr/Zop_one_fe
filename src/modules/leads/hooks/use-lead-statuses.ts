@@ -1,12 +1,17 @@
+import { leadDotOf } from '@/shared/constants/status-colors.constants';
 import type { SelectOption } from '@/shared/types/common.types';
 import { useGetLeadStatusesQuery } from '../leads.api';
 import type { LeadStatus, LeadStatusItem } from '../leads.types';
 
 const NO_STATUSES: readonly LeadStatusItem[] = [];
 
-const optionOf = ({ code, label }: LeadStatusItem): SelectOption<LeadStatus> => ({
+const optionOf = ({
+  code,
+  label,
+}: Pick<LeadStatusItem, 'code' | 'label'>): SelectOption<LeadStatus> => ({
   value: code,
   label,
+  dot: leadDotOf(code),
 });
 
 /** "in_finance" reads as "in finance" until the names are loaded, or if they cannot be. */
@@ -19,16 +24,16 @@ export function useLeadStatuses() {
   return {
     labelOf: (code: LeadStatus): string =>
       statuses.find((status) => status.code === code)?.label ?? plainName(code),
-    /** For filters: the ones in use, open and closed. */
-    filterOptions: statuses.filter((status) => status.is_active).map(optionOf),
-    /** For an open lead: what it can move to, and the status it has even if that is not offered now. */
+    /** For filters: open and closed. */
+    filterOptions: statuses.map(optionOf),
+    /** For an open lead: what it can move to; closing it has its own dialogs. */
     openOptionsOf: (current: LeadStatus): SelectOption<LeadStatus>[] => {
       const options = statuses
-        .filter(({ code, is_open: isOpen, is_active: isActive }) =>
-          code === current ? true : isOpen && isActive,
-        )
+        .filter(({ code, is_open: isOpen }) => isOpen || code === current)
         .map(optionOf);
-      return options.length > 0 ? options : [{ value: current, label: plainName(current) }];
+      return options.length > 0
+        ? options
+        : [optionOf({ code: current, label: plainName(current) })];
     },
   };
 }

@@ -12,101 +12,15 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { TableHeader } from '@/shared/components/ui/ui.types';
-import type { SelectOption, Tone } from '@/shared/types/common.types';
+import type { SelectOption } from '@/shared/types/common.types';
 import type { LeadStatConfig, LeadTabConfig } from './components/list/lead-list.types';
-import type {
-  FollowUp,
-  JourneyStage,
-  LeadSortKey,
-  LeadSource,
-  LeadStatus,
-  LeadType,
-  NextActionType,
-} from './leads.types';
-
-/** Only the colour of each badge; the names and the choices come from GET /leads/statuses. */
-export const LEAD_STATUS_TONES: Readonly<Record<LeadStatus, Tone>> = {
-  not_contacted: 'success',
-  follow_up_required: 'warning',
-  returning_later: 'primary',
-  attempted_1: 'warning',
-  attempted_2: 'warning',
-  attempted_3: 'warning',
-  attempted_4: 'warning',
-  working: 'info',
-  junk_lead: 'neutral',
-  vehicle_not_available: 'neutral',
-  budget_too_low: 'neutral',
-  in_finance: 'info',
-  pre_qualified: 'success',
-  not_qualified: 'danger',
-  bought_elsewhere: 'danger',
-  sold: 'success',
-  only_sell: 'primary',
-  acquired: 'success',
-  appointment_booked: 'info',
-  open: 'success',
-  nurture: 'primary',
-  lost: 'danger',
-  junk: 'neutral',
-};
-
-export const LEAD_TYPES: Readonly<Record<LeadType, string>> = {
-  finance: 'Finance',
-  lease: 'Lease',
-  cash: 'Cash',
-  undecided: 'Undecided',
-};
-
-export const LEAD_SOURCES: Readonly<Record<LeadSource, string>> = {
-  meta_ads: 'Meta Ads',
-  website: 'Website',
-  google_ads: 'Google Ads',
-  walk_in: 'Walk-in',
-  phone_up: 'Phone Up',
-  referral: 'Referral',
-  autotrader: 'AutoTrader',
-  cargurus: 'CarGurus',
-  other: 'Other',
-};
-
-export const TYPE_OPTIONS: readonly SelectOption<LeadType>[] = [
-  { value: 'finance', label: LEAD_TYPES.finance },
-  { value: 'lease', label: LEAD_TYPES.lease },
-  { value: 'cash', label: LEAD_TYPES.cash },
-  { value: 'undecided', label: LEAD_TYPES.undecided },
-];
-
-export const SOURCE_OPTIONS: readonly SelectOption<LeadSource>[] = [
-  { value: 'meta_ads', label: LEAD_SOURCES.meta_ads },
-  { value: 'website', label: LEAD_SOURCES.website },
-  { value: 'google_ads', label: LEAD_SOURCES.google_ads },
-  { value: 'walk_in', label: LEAD_SOURCES.walk_in },
-  { value: 'phone_up', label: LEAD_SOURCES.phone_up },
-  { value: 'referral', label: LEAD_SOURCES.referral },
-  { value: 'autotrader', label: LEAD_SOURCES.autotrader },
-  { value: 'cargurus', label: LEAD_SOURCES.cargurus },
-  { value: 'other', label: LEAD_SOURCES.other },
-];
+import type { FollowUp, LeadSortKey, NextActionType } from './leads.types';
 
 export const FOLLOW_UP_OPTIONS: readonly SelectOption<FollowUp>[] = [
   { value: 'overdue', label: 'Overdue' },
   { value: 'no_next_action', label: 'No next action' },
   { value: 'missed_appointment', label: 'Missed appointment' },
 ];
-
-export const JOURNEY_STEPS: readonly SelectOption<JourneyStage>[] = [
-  { value: 'created', label: 'Created' },
-  { value: 'contacted', label: 'Contacted' },
-  { value: 'appointment', label: 'Appt.' },
-  { value: 'visit', label: 'Visit' },
-  { value: 'test_drive', label: 'Test Drive' },
-  { value: 'numbers', label: 'Numbers' },
-  { value: 'sold', label: 'Sold' },
-];
-
-/** Every lead is created, so the dots of the list start with the first contact. */
-export const LIST_JOURNEY_STEPS = JOURNEY_STEPS.filter(({ value }) => value !== 'created');
 
 export const NEXT_ACTION_ICONS: Readonly<Record<NextActionType, LucideIcon>> = {
   call: Phone,
@@ -141,7 +55,7 @@ export const LEADS_TEXT = {
   STATUS: 'Status',
   OWNER: 'Assigned to',
   SOURCE: 'Lead Source',
-  TYPE: 'Lead Type',
+  TYPE: 'Purchase Type',
   JOURNEY: 'Journey',
   MORE_FILTERS: 'More Filters',
   FOLLOW_UP: 'Follow-up',
@@ -155,6 +69,19 @@ export const LEADS_TEXT = {
   EMPTY: 'No leads found',
   EMPTY_HINT: 'Change the tab or the filters to see more leads.',
   UNIT: 'leads',
+} as const;
+
+export const TEAM_TEXT = {
+  OWNER: 'Assigned to',
+  BDC: 'BDC agents',
+  BDC_AGENT: 'BDC agent',
+  FINANCE: 'Finance advisor',
+  /** The backend gives a new lead without an owner to its creator. */
+  ME: 'Me',
+  NONE: 'Not chosen',
+  UNASSIGNED: 'Unassigned',
+  ADD: 'Add person',
+  REMOVE: 'Remove',
 } as const;
 
 /** Small laptops have no room for the last column. */

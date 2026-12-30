@@ -1,12 +1,6 @@
-import type { JourneyStage } from '@/modules/leads';
 import type { TableHeader } from '@/shared/components/ui/ui.types';
 import { ROUTES } from '@/shared/constants/routes.constants';
-import type {
-  DaysOption,
-  OpportunityStage,
-  OpportunityTabConfig,
-  StageConfig,
-} from './opportunities.types';
+import type { BoardStage, DaysOption, OpportunityTabConfig } from './opportunities.types';
 
 export const OPPORTUNITY_TEXT = {
   TABS: 'Opportunity views',
@@ -34,6 +28,8 @@ export const OPPORTUNITY_TEXT = {
   NOT_CONFIRMED: 'Not confirmed',
   EMPTY_COLUMN: 'No leads here',
   MOVED: 'Moved to',
+  /** After the name of the column. */
+  BY_WORK: 'is ticked by the work itself. Open the lead to do it.',
   CUSTOMER: 'Customer',
   STAGE: 'Stage',
   NEXT_ACTION: 'Next action',
@@ -48,37 +44,32 @@ export const OPPORTUNITY_TEXT = {
   SEARCH_VEHICLE: 'Search vehicle',
 } as const;
 
-/** The board columns, left to right. */
-export const STAGES: Readonly<Record<OpportunityStage, StageConfig>> = {
-  new: { label: 'New', dot: 'bg-slate-400' },
-  contacted: { label: 'Contacted', dot: 'bg-info' },
-  appointment: { label: 'Appt. Set', dot: 'bg-primary' },
-  visit: { label: 'Visit / Test Drive', dot: 'bg-warning' },
-  numbers: { label: 'Numbers', dot: 'bg-success' },
+/** Colour of the dot of each column of the CRM; the columns and their names come from the backend. */
+const STAGE_DOTS: Readonly<Record<string, string>> = {
+  created: 'bg-slate-400',
+  contacted: 'bg-info',
+  appointment: 'bg-primary',
+  visit: 'bg-warning',
+  numbers: 'bg-success',
 };
+/** A step the dealership added. */
+const OTHER_DOT = 'bg-slate-600';
 
-export const STAGE_ORDER: readonly OpportunityStage[] = [
-  'new',
-  'contacted',
-  'appointment',
-  'visit',
-  'numbers',
-];
+export const dotOf = (stage: string): string => STAGE_DOTS[stage] ?? OTHER_DOT;
+
+/** Empty columns until the board is loaded. */
+export const LOADING_STAGES: readonly BoardStage[] = Object.keys(STAGE_DOTS).map((stage) => ({
+  stage,
+  label: '',
+  count: 0,
+  is_manual: false,
+}));
 
 export const OPPORTUNITY_TABS: readonly OpportunityTabConfig[] = [
   { value: 'mine', label: OPPORTUNITY_TEXT.MINE, href: ROUTES.OPPORTUNITIES_MINE },
   { value: 'all', label: OPPORTUNITY_TEXT.ALL, href: ROUTES.OPPORTUNITIES_ALL },
   { value: 'lost', label: OPPORTUNITY_TEXT.LOST, href: ROUTES.OPPORTUNITIES_LOST },
 ];
-
-/** The journey stage a card dropped on a column gets; Visit / Test Drive sends visit. */
-export const JOURNEY_STAGE_OF: Readonly<Record<OpportunityStage, JourneyStage>> = {
-  new: 'created',
-  contacted: 'contacted',
-  appointment: 'appointment',
-  visit: 'visit',
-  numbers: 'numbers',
-};
 
 export const DAYS_OPTIONS: readonly DaysOption[] = [
   { value: '3', label: '3+ days' },

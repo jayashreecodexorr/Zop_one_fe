@@ -1,15 +1,30 @@
 import { UserRoundCheck } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
-import { FormInput } from './form-field';
+import { useLeadOptions } from '../../hooks/use-lead-options';
+import { FormField, FormInput, FormSelect } from './form-field';
 import { CREATE_LEAD_TEXT } from './lead-create.constants';
 import type { CustomerSectionProps } from './lead-create.types';
+import { MoreDetails } from './more-details';
 import { SectionCard } from './section-card';
+
+const OPT_OUTS = [
+  { key: 'email_opt_out', label: CREATE_LEAD_TEXT.EMAIL_OPT_OUT },
+  { key: 'sms_opt_out', label: CREATE_LEAD_TEXT.SMS_OPT_OUT },
+] as const;
 
 /**
  * Name, phone and email of the customer. On save the backend adds the lead to a saved customer with
  * the same phone or email, so one person is never stored twice.
  */
-export function CustomerSection({ field, customer, onUnlink, isLocked }: CustomerSectionProps) {
+export function CustomerSection({
+  values,
+  field,
+  onChange,
+  customer,
+  onUnlink,
+  isLocked,
+}: CustomerSectionProps) {
+  const { optionsOf } = useLeadOptions();
   const isReadOnly = isLocked || customer !== null;
 
   return (
@@ -35,6 +50,14 @@ export function CustomerSection({ field, customer, onUnlink, isLocked }: Custome
           {...field('phone')}
         />
         <FormInput
+          label={CREATE_LEAD_TEXT.MOBILE}
+          type="tel"
+          prefix={CREATE_LEAD_TEXT.PHONE_PREFIX}
+          placeholder={CREATE_LEAD_TEXT.PHONE_PLACEHOLDER}
+          readOnly={isReadOnly}
+          {...field('mobile')}
+        />
+        <FormInput
           label={CREATE_LEAD_TEXT.EMAIL}
           type="email"
           placeholder={CREATE_LEAD_TEXT.EMAIL_PLACEHOLDER}
@@ -42,6 +65,39 @@ export function CustomerSection({ field, customer, onUnlink, isLocked }: Custome
           {...field('email')}
         />
       </div>
+      {!isLocked && (
+        <MoreDetails>
+          <FormSelect
+            label={CREATE_LEAD_TEXT.PREFERRED}
+            placeholder={CREATE_LEAD_TEXT.NOT_KNOWN}
+            options={optionsOf('preferred_channel', values.preferred_channel)}
+            value={values.preferred_channel}
+            onChange={(channel) => onChange({ preferred_channel: channel })}
+          />
+          <FormSelect
+            label={CREATE_LEAD_TEXT.LANGUAGE}
+            placeholder={CREATE_LEAD_TEXT.NOT_KNOWN}
+            options={optionsOf('language', values.language_code)}
+            value={values.language_code}
+            onChange={(language) => onChange({ language_code: language })}
+          />
+          <FormField label={CREATE_LEAD_TEXT.OPT_OUT} className="sm:col-span-2">
+            <span className="flex min-h-8 flex-wrap items-center gap-x-6 gap-y-1">
+              {OPT_OUTS.map(({ key, label }) => (
+                <label key={key} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={values[key] === 'yes'}
+                    onChange={({ target }) => onChange({ [key]: target.checked ? 'yes' : '' })}
+                    className="size-4"
+                  />
+                  {label}
+                </label>
+              ))}
+            </span>
+          </FormField>
+        </MoreDetails>
+      )}
       {isLocked && <p className="text-muted text-xs">{CREATE_LEAD_TEXT.LOCKED}</p>}
       {customer && (
         <div
@@ -53,7 +109,9 @@ export function CustomerSection({ field, customer, onUnlink, isLocked }: Custome
             <span className="block text-xs text-slate-600">{CREATE_LEAD_TEXT.LINKED}</span>
             <span className="block font-semibold">{customer.name}</span>
             <span className="text-muted block text-xs">
-              {[customer.phone, customer.email].filter(Boolean).join(' • ')}
+              {[customer.values.phone || customer.values.mobile, customer.values.email]
+                .filter(Boolean)
+                .join(' • ')}
             </span>
           </span>
           <Button size="sm" variant="outline" onClick={onUnlink}>

@@ -2,7 +2,7 @@ import { bypass, http, HttpResponse, passthrough } from 'msw';
 import type { CurrentUser } from '@/modules/auth';
 import { isRecord } from '@/shared/utils/is-record';
 import { isKnownToken, rememberUser, tokenOf, userOf } from '../data/users.data';
-import { isLivePath, isNotConnected, isRealId, isRealMessages } from '../live-api';
+import { isLivePath, isNotConnected, isRealId, isRealLeadsOnly, isRealMessages } from '../live-api';
 import { apiUrl, failure, paginate, success } from '../mock-utils';
 
 const pathOf = (request: Request): string => {
@@ -59,6 +59,11 @@ export const liveHandlers = [
   http.get(apiUrl('/*'), ({ request }) =>
     isRealMessages(pathOf(request))
       ? success(paginate([], new URL(request.url).searchParams))
+      : undefined,
+  ),
+  http.all(apiUrl('/*'), ({ request }) =>
+    isRealLeadsOnly(pathOf(request))
+      ? failure('NOT_FOUND', 'This is a demo lead. Open a lead from the Leads page to see this')
       : undefined,
   ),
   http.all(apiUrl('/*'), ({ request }) =>

@@ -1,6 +1,6 @@
 # Credit application
 
-The Credit application tab of the lead page. There is one application per lead, and any co-applicant or co-signer goes on the same form. The tab has no journey bar and no list of applications. Field names and codes come from the client's field dictionary (pages 8–13). Types: `credit.types.ts`. Mock: `src/mocks/data/credit.data.ts`, `src/mocks/handlers/credit.handlers.ts`. A real lead uses the backend; a demo lead (`lead-1`) uses the mock.
+The Credit application tab of the lead page. There is one application per lead, and any co-applicant or co-signer goes on the same form. The tab has no journey bar and no list of applications. Field names and codes come from the client's field dictionary (pages 8–13). Types: `credit.types.ts`. Every endpoint is on the backend. A demo lead (`lead-1`, opened from Home, the calendar or Conversations) has no data here; the tab says so.
 
 Picking a status that needs the answer of the lender (`submitted`, `conditional`, `approved`, `declined`) opens the Lender decision dialog while a needed value is missing. A dealership starts without lenders: a user with `dealership.manage` adds one in that dialog (`POST /lenders`). Without `credit.viewSensitive`, `can_see_details` is false and the tab shows only the status, decision and down payment.
 
@@ -18,6 +18,16 @@ Picking a status that needs the answer of the lender (`submitted`, `conditional`
 | `POST /leads/:id/credit-application/notes`                           | `{ body }` (1–1000) → `CreditApplication`. Finance notes, newest first, never on the sales timeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `GET /lenders`                                                       | `Lender[]` `{ id, name }`, the dealer's active lenders                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
+## Receipts
+
+The Down payment card lists the money received (`receipts.*.ts`). Add receipt and the 3 dots need `credit.viewSensitive`. A receipt number is used once per dealership. A refund names its verified receipt. The proof is uploaded after the receipt is saved, so a failed upload never loses the receipt. Edit decision, next to the status, opens the Lender decision dialog again.
+
+| Endpoint                             | Contract                                                                                                   |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `GET`, `POST /leads/:id/receipts`    | `ReceiptList`; `external_ref`, `source: 'manual'`, `kind`, `amount`, `status`, `counts_as_down`, `paid_at` |
+| `PATCH /receipts/:id`                | `status` or `proof_id`                                                                                     |
+| `GET`, `POST /leads/:id/attachments` | the proof files (`record_type=receipt`)                                                                    |
+
 ## Backend works out
 
 - `total_monthly_income` = gross + other (other blank counts as 0); null while gross is null.
@@ -28,7 +38,7 @@ Picking a status that needs the answer of the lender (`submitted`, `conditional`
 ## Codes
 
 - `status`: `draft`, `requested`, `received`, `in_review`, `missing_information`, `pre_qualified`, `submitted`, `conditional`, `approved`, `declined`, `withdrawn`, `expired`.
-- Applicant: `marital_status`, `housing_status`, `income_verification`; `addresses[]` (`address_type`, `street_address`, `unit_number`, `city`, `province`, `postal_code`, `duration_months`); `employment[]` (`period`, `employer_name`, `occupation`, `employment_type`, `duration_months`, `employer_phone`).
+- Applicant: `marital_status`, `income_verification`; `addresses[]` (`address_type`, `street_address`, `unit_number`, `city`, `province`, `postal_code`, `duration_months`, `housing_status`, `landlord_name`, `monthly_housing_payment`); `employment[]` (`period`, `employer_name`, `occupation`, `employment_type`, `duration_months`, `employer_phone`).
 
 Edit application changes the personal details, licence, SIN and income. Add address and Add employment are in their own sections; the 3 dots of a saved row edit or remove it (`applicant-rows.utils.ts`). `addresses` and `employment` are sent as whole lists, which replace the saved ones. The licence number and SIN are sent only when typed, because the backend returns them masked.
 

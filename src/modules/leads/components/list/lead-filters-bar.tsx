@@ -5,14 +5,9 @@ import { IconButton } from '@/shared/components/ui/icon-button';
 import { FilterSelect } from '@/shared/components/ui/select';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useLeadOptions } from '../../hooks/use-lead-options';
 import { useLeadStatuses } from '../../hooks/use-lead-statuses';
-import {
-  FOLLOW_UP_OPTIONS,
-  JOURNEY_STEPS,
-  LEADS_TEXT,
-  SOURCE_OPTIONS,
-  TYPE_OPTIONS,
-} from '../../leads.constants';
+import { FOLLOW_UP_OPTIONS, LEADS_TEXT } from '../../leads.constants';
 import { filterChanged, viewChanged } from '../../leads.slice';
 import type { LeadFilters } from '../../leads.types';
 import type { LeadFiltersBarProps } from './lead-list.types';
@@ -21,6 +16,7 @@ export function LeadFiltersBar({ owners }: LeadFiltersBarProps) {
   const dispatch = useAppDispatch();
   const { filters, view } = useAppSelector((state) => state.leads);
   const { filterOptions } = useLeadStatuses();
+  const { optionsOf } = useLeadOptions();
   const [isExpanded, setIsExpanded] = useState(false);
   const change = (patch: LeadFilters) => dispatch(filterChanged(patch));
 
@@ -40,19 +36,19 @@ export function LeadFiltersBar({ owners }: LeadFiltersBarProps) {
       />
       <FilterSelect
         label={LEADS_TEXT.SOURCE}
-        options={SOURCE_OPTIONS}
-        value={filters.source}
-        onChange={(source) => change({ source })}
+        options={optionsOf('lead_source', filters.source_id)}
+        value={filters.source_id}
+        onChange={(source) => change({ source_id: source })}
       />
       <FilterSelect
         label={LEADS_TEXT.TYPE}
-        options={TYPE_OPTIONS}
+        options={optionsOf('purchase_type', filters.purchase_type)}
         value={filters.purchase_type}
         onChange={(type) => change({ purchase_type: type })}
       />
       <FilterSelect
         label={LEADS_TEXT.JOURNEY}
-        options={JOURNEY_STEPS}
+        options={optionsOf('journey_stage', filters.journey)}
         value={filters.journey}
         onChange={(journey) => change({ journey })}
       />

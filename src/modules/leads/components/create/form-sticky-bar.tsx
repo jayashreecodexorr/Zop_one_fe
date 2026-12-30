@@ -1,4 +1,6 @@
-import { Button, ButtonLink } from '@/shared/components/ui/button';
+import { Button } from '@/shared/components/ui/button';
+import { useAppRouter } from '@/shared/hooks/use-app-router';
+import { busyTextOf } from '@/shared/utils/busy-text';
 import { CREATE_LEAD_TEXT } from './lead-create.constants';
 import type { FormStickyBarProps } from './lead-create.types';
 
@@ -12,12 +14,20 @@ export function FormStickyBar({
   isEditing,
   anotherValue,
 }: FormStickyBarProps) {
+  const router = useAppRouter();
+  const label = isEditing ? CREATE_LEAD_TEXT.SAVE_CHANGES : CREATE_LEAD_TEXT.CREATE;
+
   return (
     <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-line bg-white px-6 py-2.5">
       <p className="flex-1 text-xs text-muted">{CREATE_LEAD_TEXT.REQUIRED_HINT}</p>
-      <ButtonLink href={cancelHref} variant="outline" className={BUTTON}>
+      <Button
+        variant="outline"
+        disabled={isSaving}
+        onClick={() => router.push(cancelHref)}
+        className={BUTTON}
+      >
         {CREATE_LEAD_TEXT.CANCEL}
-      </ButtonLink>
+      </Button>
       {!isEditing && (
         <Button
           type="submit"
@@ -31,7 +41,7 @@ export function FormStickyBar({
         </Button>
       )}
       <Button type="submit" form={formId} disabled={isSaving} className={BUTTON}>
-        {isEditing ? CREATE_LEAD_TEXT.SAVE_CHANGES : CREATE_LEAD_TEXT.CREATE}
+        {isSaving ? busyTextOf(label) : label}
       </Button>
     </div>
   );

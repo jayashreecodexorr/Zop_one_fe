@@ -13,10 +13,8 @@ export type LeadLogDraft =
 /** The changes a request makes to one lead; each is added to the log. */
 export interface LeadChanges {
   event: (event: LeadEvent, detail?: string | null) => void;
-  /** The journey only moves forward by itself; moving back is done by hand. */
+  /** The journey only moves forward. */
   advance: (stage: JourneyStage) => void;
-  /** A move on the board, forward or back. */
-  move: (stage: JourneyStage) => void;
   status: (status: LeadStatus) => void;
   /** forAppointment: the call to confirm a booked appointment. */
   next: (next: NextActionDto | null, forAppointment?: boolean) => void;

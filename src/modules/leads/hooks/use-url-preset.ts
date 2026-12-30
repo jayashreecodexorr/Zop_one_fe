@@ -1,7 +1,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAppDispatch } from '@/store/hooks';
-import { FOLLOW_UP_OPTIONS, JOURNEY_STEPS, LEAD_TABS } from '../leads.constants';
+import { FOLLOW_UP_OPTIONS, LEAD_TABS } from '../leads.constants';
 import { presetApplied } from '../leads.slice';
 
 /** Applies the filter of a dashboard link, for example /leads?followUp=overdue. */
@@ -15,7 +15,7 @@ export function useUrlPreset(): void {
     const followUp = FOLLOW_UP_OPTIONS.find(
       ({ value }) => value === params.get('follow_up'),
     )?.value;
-    const journey = JOURNEY_STEPS.find(({ value }) => value === params.get('journey'))?.value;
+    const journey = params.get('journey') ?? undefined;
     const owner = params.get('owner') ?? undefined;
     const vehicleId = params.get('vehicle') ?? undefined;
     dispatch(

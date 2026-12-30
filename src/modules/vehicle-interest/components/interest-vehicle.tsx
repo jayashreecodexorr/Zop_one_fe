@@ -1,14 +1,14 @@
 import { skipToken } from '@reduxjs/toolkit/query';
 import { ArrowUpRight, CircleCheck, Copy, Star } from 'lucide-react';
 import Link from 'next/link';
-import { useGetVehicleQuery, VEHICLE_STATUSES } from '@/modules/inventory';
+import { useGetVehicleQuery, VEHICLE_STATUS_TONES } from '@/modules/inventory';
+import { useLeadOptions } from '@/modules/leads';
 import { ActionMenu } from '@/shared/components/ui/action-menu';
 import { Badge } from '@/shared/components/ui/badge';
 import { DetailGrid } from '@/shared/components/ui/detail-grid';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { ROUTES } from '@/shared/constants/routes.constants';
-import { moneyOrDash, textOrDash } from '@/shared/utils/display-value';
-import { formatNumber } from '@/shared/utils/format-currency';
+import { kmOrDash, moneyOrDash, textOrDash } from '@/shared/utils/display-value';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateVehicleInterestMutation } from '../vehicle-interest.api';
 import { VEHICLE_INTEREST_TEXT } from '../vehicle-interest.constants';
@@ -19,6 +19,7 @@ import { VehiclePhotos } from './vehicle-photos';
 export function InterestVehicle({ vehicle }: InterestSectionProps) {
   const [update] = useUpdateVehicleInterestMutation();
   const { inventory, vin } = vehicle;
+  const { labelOf } = useLeadOptions();
   // Interior, transmission and drivetrain are only on the detail; the DMS may not send them
   const { data: detail } = useGetVehicleQuery(inventory?.id ?? skipToken);
   const spec = detail?.spec;
@@ -46,10 +47,10 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
           )}
           {inventory ? (
             <Badge
-              tone={VEHICLE_STATUSES[inventory.availability].tone}
+              tone={VEHICLE_STATUS_TONES[inventory.availability]}
               {...(inventory.availability === 'in_stock' && { icon: CircleCheck })}
             >
-              {VEHICLE_STATUSES[inventory.availability].label}
+              {labelOf('availability', inventory.availability)}
             </Badge>
           ) : (
             <Badge tone="neutral">{VEHICLE_INTEREST_TEXT.NOT_IN_STOCK}</Badge>
@@ -85,7 +86,7 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
               },
               {
                 label: VEHICLE_INTEREST_TEXT.ODOMETER,
-                value: textOrDash(inventory && `${formatNumber(inventory.odometer_km)} km`),
+                value: kmOrDash(inventory?.odometer_km ?? null),
               },
               {
                 label: VEHICLE_INTEREST_TEXT.COLOUR,
@@ -93,7 +94,7 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
               },
               {
                 label: VEHICLE_INTEREST_TEXT.INTERIOR,
-                value: textOrDash(spec?.interior ?? detail?.interior_colour),
+                value: textOrDash(spec?.interior_colour ?? detail?.interior_colour),
               },
               {
                 label: VEHICLE_INTEREST_TEXT.TRANSMISSION,
@@ -102,6 +103,18 @@ export function InterestVehicle({ vehicle }: InterestSectionProps) {
               {
                 label: VEHICLE_INTEREST_TEXT.DRIVETRAIN,
                 value: textOrDash(spec?.drivetrain ?? detail?.drivetrain),
+              },
+              {
+                label: VEHICLE_INTEREST_TEXT.BODY,
+                value: textOrDash(spec?.body_style ?? detail?.body_style),
+              },
+              {
+                label: VEHICLE_INTEREST_TEXT.SEATS,
+                value: textOrDash((spec?.seats ?? detail?.seats)?.toString()),
+              },
+              {
+                label: VEHICLE_INTEREST_TEXT.FUEL,
+                value: textOrDash(spec?.fuel_type ?? detail?.fuel_type),
               },
             ]}
           />

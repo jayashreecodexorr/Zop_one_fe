@@ -75,7 +75,7 @@ export function ForgotPasswordPage() {
       <Form
         submitLabel={AUTH_TEXT.SEND_CODE}
         error={error}
-        isDisabled={isLoading}
+        isBusy={isLoading}
         onSubmit={form.submit(send)}
       >
         <TextField

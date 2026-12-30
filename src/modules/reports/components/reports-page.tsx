@@ -4,6 +4,7 @@ import { CalendarCheck, Download, Eye, Target, TrendingUp, Users } from 'lucide-
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCan } from '@/modules/auth';
+import { useLeadOptions } from '@/modules/leads';
 import { Button } from '@/shared/components/ui/button';
 import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
@@ -25,6 +26,7 @@ import { SalesTab } from './sales-tab';
 export function ReportsPage({ tab }: ReportsPageProps) {
   const router = useRouter();
   const canSeeTeam = useCan('reports.team');
+  const { labelOf } = useLeadOptions();
   const [range, setRange] = useState<ReportRange>('this_month');
   const [ownerId, setOwnerId] = useState<string>();
   const {
@@ -62,7 +64,11 @@ export function ReportsPage({ tab }: ReportsPageProps) {
           size="sm"
           className="ml-auto"
           disabled={!data}
-          onClick={() => data && downloadCsv(`report-${tab}-${range}.csv`, csvOf(data, tab))}
+          onClick={() => {
+            if (!data) return;
+            const csv = csvOf(data, tab, (source) => labelOf('lead_source', source));
+            downloadCsv(`report-${tab}-${range}.csv`, csv);
+          }}
         >
           <Download size={14} />
           {REPORTS_TEXT.EXPORT}

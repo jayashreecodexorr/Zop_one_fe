@@ -1,13 +1,15 @@
-import { CarFront, ChevronRight, CircleCheck } from 'lucide-react';
-import { APPRAISAL_STATUSES, useGetAppraisalsQuery } from '@/modules/appraisals';
-import { useOpenLeadTab } from '@/modules/leads';
+import { CarFront, ChevronRight } from 'lucide-react';
+import { useGetAppraisalsQuery } from '@/modules/appraisals';
+import { useLeadOptions, useOpenLeadTab } from '@/modules/leads';
 import { Badge } from '@/shared/components/ui/badge';
+import { appraisalDotOf } from '@/shared/constants/status-colors.constants';
 import { VEHICLE_INTEREST_TEXT } from '../vehicle-interest.constants';
 import { PanelSection } from './panel-section';
 import type { LinkedTradeProps } from './vehicle-interest-props.types';
 
 /** The trade-in the worksheet uses; a click opens the Appraisals tab. */
 export function LinkedTrade({ leadId, trade }: LinkedTradeProps) {
+  const { labelOf } = useLeadOptions();
   const openTab = useOpenLeadTab();
   const { data: appraisals = [] } = useGetAppraisalsQuery(leadId);
   const photo = appraisals.find(({ id }) => id === trade.appraisal_id)?.photos[0];
@@ -30,11 +32,8 @@ export function LinkedTrade({ leadId, trade }: LinkedTradeProps) {
           <span className="text-muted block text-xs">{trade.reference}</span>
         </span>
         {trade.status_code && (
-          <Badge
-            tone={APPRAISAL_STATUSES[trade.status_code].tone}
-            {...(trade.status_code === 'accepted' && { icon: CircleCheck })}
-          >
-            {APPRAISAL_STATUSES[trade.status_code].label}
+          <Badge tone="neutral" dot={appraisalDotOf(trade.status_code)}>
+            {labelOf('appraisal_status', trade.status_code)}
           </Badge>
         )}
         <ChevronRight size={16} className="shrink-0" />

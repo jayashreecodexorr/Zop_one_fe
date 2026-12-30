@@ -19,7 +19,7 @@ const BORDERED = 'border-line border bg-white size-8.5!';
 export function WorksheetPanel({ vehicle }: InterestSectionProps) {
   const [current] = vehicle.worksheets;
   const { trade_in: trade } = vehicle;
-  const quoteUrl = quotePath(vehicle.lead_id);
+  const quoteUrl = quotePath(vehicle.lead_id, vehicle.id);
   const payment = current && paymentOf(current);
   const lines = current?.lines.filter(({ is_selected: isSelected }) => isSelected !== false) ?? [];
   const amountOf = (amount: number | null) => (amount === null ? '—' : formatAmount(amount));

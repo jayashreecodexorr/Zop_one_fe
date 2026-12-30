@@ -8,6 +8,7 @@ import type {
   MouseEventHandler,
   ReactNode,
   SubmitEventHandler,
+  TextareaHTMLAttributes,
 } from 'react';
 import type { Channel, SelectOption, Tone } from '../../types/common.types';
 import type { PageInfo } from '../../types/pagination.types';
@@ -37,8 +38,15 @@ export interface TypingDotsProps {
   label: string;
 }
 
+export interface StatusDotProps {
+  /** Its colour, from status-colors.constants.ts. */
+  dot: string;
+}
+
 export interface BadgeProps {
   tone: Tone;
+  /** Coloured dot before the text, for a status. */
+  dot?: string;
   icon?: LucideIcon;
   children: ReactNode;
 }
@@ -111,7 +119,6 @@ export interface SelectProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   className?: string;
-  hasDot?: boolean;
   isPlain?: boolean;
 }
 
@@ -124,6 +131,10 @@ export interface SelectFieldProps<T extends string> extends FieldLayout {
   onChange: (value: T | '') => void;
   /** First row of the list; picking it, or the cross, empties the field. */
   placeholder?: string;
+}
+
+export interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string;
 }
 
 export interface FilterSelectProps<T extends string> {
@@ -150,8 +161,6 @@ export interface SelectBoxProps {
   icon?: LucideIcon | undefined;
   /** Small and without a border. */
   isPlain?: boolean | undefined;
-  /** Grey dot before the value. */
-  hasDot?: boolean;
 }
 
 interface FieldLayout {
@@ -189,11 +198,12 @@ export interface DialogProps {
 
 export interface FormProps {
   submitLabel: string;
-  /** Set it only while the API runs: the button shows it, and the dialog cannot be closed. */
-  busyLabel?: string;
+  /** While the API runs: the button says so ("Saving...") and nothing can be pressed or closed. */
+  isBusy: boolean;
   /** The error of the API; errors of single fields are shown by the fields. */
   error: { message?: string } | undefined;
-  isDisabled: boolean;
+  /** Something needed is still missing. */
+  isDisabled?: boolean;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   /** Adds a cancel button. */
   onCancel?: () => void;
@@ -216,19 +226,6 @@ export interface PageProps {
   isFitted?: boolean;
   isFilled?: boolean;
   children: ReactNode;
-}
-
-export interface StepperProps<T extends string> {
-  steps: readonly SelectOption<T>[];
-  /** Null when the journey has not started. */
-  current: T | null;
-  /** Compact shows only the dots, for table rows. */
-  variant?: 'compact' | 'labelled';
-}
-
-export interface StepDotProps {
-  state: 'done' | 'current' | 'upcoming';
-  isCompact: boolean;
 }
 
 export interface StatCardProps {

@@ -1,12 +1,19 @@
 import { Car, Plus } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
-import { coverOf, useGetVehiclesQuery, VEHICLE_STATUSES, vehicleName } from '@/modules/inventory';
+import {
+  coverOf,
+  useGetVehiclesQuery,
+  VEHICLE_STATUS_TONES,
+  vehicleName,
+} from '@/modules/inventory';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { useDebounce } from '@/shared/hooks/use-debounce';
-import { formatCurrency, formatNumber } from '@/shared/utils/format-currency';
+import { kmOrDash } from '@/shared/utils/display-value';
+import { formatCurrency } from '@/shared/utils/format-currency';
+import { useLeadOptions } from '../../hooks/use-lead-options';
 import { CREATE_LEAD_TEXT, VEHICLE_RESULTS_LIMIT } from './lead-create.constants';
 import type { VehicleInterestSectionProps } from './lead-create.types';
 import { SectionCard } from './section-card';
@@ -21,6 +28,7 @@ export function VehicleInterestSection({
   onRemove,
   onMakePrimary,
 }: VehicleInterestSectionProps) {
+  const { labelOf } = useLeadOptions();
   const [search, setSearch] = useState('');
   // The search shows until a vehicle is picked, then again from "Add another vehicle"
   const [isSearching, setIsSearching] = useState(false);
@@ -63,8 +71,8 @@ export function VehicleInterestSection({
                     <span className="font-semibold">{name}</span>
                     {vehicle.availability === 'in_transit' && (
                       <span className="ml-1.5">
-                        <Badge tone={VEHICLE_STATUSES.in_transit.tone}>
-                          {VEHICLE_STATUSES.in_transit.label}
+                        <Badge tone={VEHICLE_STATUS_TONES.in_transit}>
+                          {labelOf('availability', vehicle.availability)}
                         </Badge>
                       </span>
                     )}
@@ -123,13 +131,13 @@ export function VehicleInterestSection({
                   </span>
                   <span className="text-compact text-muted">
                     {CREATE_LEAD_TEXT.STOCK}
-                    {vehicle.stock_number} · {formatNumber(vehicle.odometer_km)}{' '}
-                    {CREATE_LEAD_TEXT.KILOMETRES} · {CONDITIONS[vehicle.condition]}
+                    {vehicle.stock_number} · {kmOrDash(vehicle.odometer_km)} ·{' '}
+                    {CONDITIONS[vehicle.condition]}
                     {vehicle.exterior_colour && ` · ${vehicle.exterior_colour}`}
                   </span>
                   <span className="flex flex-wrap gap-1.5">
-                    <Badge tone={VEHICLE_STATUSES[vehicle.availability].tone}>
-                      {VEHICLE_STATUSES[vehicle.availability].label}
+                    <Badge tone={VEHICLE_STATUS_TONES[vehicle.availability]}>
+                      {labelOf('availability', vehicle.availability)}
                     </Badge>
                     {isPrimary ? (
                       <Badge tone="primary">{CREATE_LEAD_TEXT.PRIMARY}</Badge>

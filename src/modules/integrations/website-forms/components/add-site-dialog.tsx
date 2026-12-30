@@ -26,7 +26,7 @@ export function AddSiteDialog({ onClose, onCreated }: AddSiteDialogProps) {
       title={WEBSITE_TEXT.ADD}
       submitLabel={WEBSITE_TEXT.CREATE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onClose={onClose}
       onSubmit={submit(async () => {
         const { data } = await create({

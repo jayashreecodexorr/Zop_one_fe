@@ -7,6 +7,7 @@ export const TASKS_TEXT = {
   TEAM: 'Team Tasks',
   TYPE: 'Type',
   ASSIGNED_TO: 'Assigned to',
+  OWNER_OF_LEAD: 'Salesperson of the lead',
   DUE: 'Due date',
   WORK_QUEUE: 'Work My Queue',
   ADD: 'Add Task',

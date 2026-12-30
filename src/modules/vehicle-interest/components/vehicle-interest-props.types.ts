@@ -5,6 +5,8 @@ import type {
   InterestStatus,
   InterestVehicle,
   LinkedTrade,
+  TestDrive,
+  VehiclePreference,
 } from '../vehicle-interest.types';
 
 export interface VehiclesTabProps {
@@ -24,6 +26,37 @@ export interface InterestDialogProps extends InterestSectionProps {
   onClose: () => void;
 }
 
+export type DriveAction = 'Complete' | 'Reschedule' | 'Cancel test drive';
+
+export type PreferenceAction = 'Edit' | 'Remove';
+
+export interface CompleteDriveDialogProps {
+  drive: TestDrive;
+  onClose: () => void;
+}
+
+export interface PreferenceDialogProps extends VehiclesTabProps {
+  /** Without it a new one is added. */
+  preference?: VehiclePreference | undefined;
+  onClose: () => void;
+}
+
+export interface TestDriveDialogProps extends InterestDialogProps {
+  /** Vehicles to pick from; `vehicle` is picked first. */
+  choices?: readonly InterestVehicle[];
+  /** The booked drive to move; a new one is booked without it. */
+  drive?: TestDrive;
+  /** Time a new drive starts with, as the value of a datetime-local field. */
+  startsAt?: string;
+}
+
+export interface DriveQuestionProps {
+  leadId: string;
+  /** Time of the appointment, as the value of a datetime-local field. */
+  startsAt: string;
+  onClose: () => void;
+}
+
 export interface EditInterestDialogProps extends InterestDialogProps {
   /** A status picked in the pill that needs more, such as not_interested. */
   status?: InterestStatus;
@@ -34,6 +67,7 @@ export interface InterestForm {
   interest_level: InterestLevel | '';
   feedback: string;
   end_reason: string;
+  inquiry_id: string;
 }
 
 export interface VehiclePickerProps {

@@ -3,7 +3,7 @@
 The stock that the DMS owns. The CRM only shows it: there is no add, edit or delete here.
 Every user with `inventory.view` sees all their locations (no `?store_id`).
 
-The list, summary and detail come from the backend. The mock answers only its own demo ids (`veh_001`):
+The list, summary and detail come from the backend. The mock answers only `GET /inventory/:id` of its own demo ids (`veh_001`), which the demo leads use:
 `src/mocks/data/vehicles.data.ts`, `src/mocks/data/inventory-detail.data.ts` and
 `src/mocks/handlers/inventory.handlers.ts`. The backend does not send `photo_count` and `readiness`
 yet, and `checks` and `disclosures` are null: the page shows a dash, as it does for a part of `spec` or `pricing` the
@@ -22,16 +22,18 @@ DMS did not send. The photo count comes from `photos`.
 
 ## Rules
 
+- **`odometer_km`** is null when the DMS did not send it; the page shows a dash. The names of `availability` come from `GET /leads/options`.
+
 - **search** matches the stock number, VIN, year, make, model and trim, without case.
 - **sort** is `days_in_stock`, `advertised_price`, `odometer_km`, `year`, `created_at` or `updated_at` (last change from the DMS); a leading `-` sorts high to low. With no sort: newest first.
 - **Ranges** (`min_days`…`max_km`) are whole numbers ≥ 0 and include both ends; a min above its max is 400 VALIDATION_ERROR. 90+ days is `min_days=90` alone. `over60` and `over90` use the same day count.
 - **Counts:** `sold_not_delivered` counts sold vehicles that are not delivered yet. A delivered vehicle leaves the inventory. `total` also counts reserved and unavailable vehicles.
 - **`sub_status`** is the DMS text under the status, for example "Available for sale", "At auction", "Pending delivery" or "Arriving Dec 28".
 - **`readiness`** runs from 0 to 100, in 25-point steps: photos, price, inspection, live on the website (`checks` has the four parts).
-- **`lead_count` and `leads`** are the CRM's leads (open and closed) that have this vehicle in their vehicle interest. In `leads`, the newest activity comes first; `journey_stage` is the code of the journey stage.
+- **`lead_count` and `leads`** are the CRM's leads (open and closed) that have this vehicle in their vehicle interest. In `leads`, the newest activity comes first; `journey_stage` is the code of the journey step and `journey_label` its name.
 - **`photos`** holds every photo URL ZOP has, the cover first; `photo_count` is its length.
 - **`timeline`** is newest first. `kind` is `synced`, `price`, `lead` or `sold`.
-- **`spec`**: `vehicle_type` (for example New, Used, Certified; empty when none), `body`, `doors`, `displacement` (litres), `cylinders`, `engine`, `transmission`, `drivetrain`, `passengers`, `fuel`, `interior`, `location`.
+- **`spec`**: `vehicle_type` (for example New, Used, Certified; empty when none), `body_style`, `doors`, `displacement` (litres), `cylinders`, `engine`, `transmission`, `drivetrain`, `seats`, `fuel_type`, `interior_colour`, `location`.
 - **`pricing`**: `special_price` (null when none), `is_price_hidden` (hidden on the website), `has_financing`, `has_financing_special`.
 - **`website_url`** (on every `Vehicle`, list rows too) is the vehicle on the dealership website, null while it is not live; the list Web column opens it in a new tab. `is_live` is gone from `Vehicle`; `checks.isLive` stays. **`carfax_url`** is the Carfax report, null when there is none.
 - **Page:** a row opens `/inventory/:id` (no drawer). Tabs: General, Disclosures, Media, Inspection, Leads, Timeline. ‹ › walk the rows the list showed; the frontend keeps that order itself.

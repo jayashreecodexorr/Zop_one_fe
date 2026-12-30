@@ -19,7 +19,8 @@ export function ConnectDialog({ integration, onClose }: ConnectDialogProps) {
       title={`${INTEGRATIONS_TEXT.CONNECT} ${name}`}
       submitLabel={INTEGRATIONS_TEXT.CONNECT}
       error={error}
-      isDisabled={isLoading || !account.trim()}
+      isBusy={isLoading}
+      isDisabled={!account.trim()}
       onSubmit={(event) => {
         event.preventDefault();
         void connect({ key: integration.key, account: account.trim() }).then(({ data }) => {

@@ -1,19 +1,17 @@
 import { PencilLine, Target } from 'lucide-react';
 import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { Button } from '@/shared/components/ui/button';
 import { DetailGrid } from '@/shared/components/ui/detail-grid';
 import { Select, SelectBox } from '@/shared/components/ui/select';
 import { dayOrDash, textOrDash } from '@/shared/utils/display-value';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateVehicleInterestMutation } from '../vehicle-interest.api';
-import {
-  LEVEL_OPTIONS,
-  STATUS_OPTIONS,
-  VEHICLE_INTEREST_TEXT,
-} from '../vehicle-interest.constants';
+import { VEHICLE_INTEREST_TEXT } from '../vehicle-interest.constants';
 import type { InterestStatus, UpdateInterestDto } from '../vehicle-interest.types';
 import { InterestDialog } from './interest-dialog';
 import { PanelSection } from './panel-section';
+import { PreferredVehicles } from './preferred-vehicles';
 import { TestDriveBlock } from './test-drive-block';
 import type { InterestSectionProps } from './vehicle-interest-props.types';
 import { VehicleLinks } from './vehicle-links';
@@ -25,6 +23,9 @@ const IN_GRID = 'align-top [&>button]:h-5 [&>button]:pl-0 [&>button]:text-value'
 export function InterestDetails({ vehicle }: InterestSectionProps) {
   const [dialog, setDialog] = useState<InterestStatus | 'edit'>();
   const [update] = useUpdateVehicleInterestMutation();
+
+  const { optionsOf } = useLeadOptions();
+  const levels = optionsOf('interest_level', vehicle.interest_level);
 
   const save = (body: UpdateInterestDto) =>
     void update({ id: vehicle.id, body }).then(({ error }) =>
@@ -63,7 +64,7 @@ export function InterestDetails({ vehicle }: InterestSectionProps) {
               value: (
                 <Select
                   label={VEHICLE_INTEREST_TEXT.STATUS}
-                  options={STATUS_OPTIONS}
+                  options={optionsOf('vehicle_status', vehicle.status)}
                   value={vehicle.status}
                   onChange={changeStatus}
                   className={IN_GRID}
@@ -76,13 +77,12 @@ export function InterestDetails({ vehicle }: InterestSectionProps) {
               value: (
                 <SelectBox
                   label={VEHICLE_INTEREST_TEXT.LEVEL}
-                  options={LEVEL_OPTIONS}
+                  options={levels}
                   value={vehicle.interest_level ?? ''}
                   placeholder={VEHICLE_INTEREST_TEXT.NOT_ASSESSED}
                   onChange={(next) =>
                     save({
-                      interest_level:
-                        LEVEL_OPTIONS.find(({ value }) => value === next)?.value ?? null,
+                      interest_level: levels.find(({ value }) => value === next)?.value ?? null,
                     })
                   }
                   className={IN_GRID}
@@ -102,6 +102,7 @@ export function InterestDetails({ vehicle }: InterestSectionProps) {
         )}
       </PanelSection>
       <TestDriveBlock vehicle={vehicle} />
+      <PreferredVehicles leadId={vehicle.lead_id} />
       <VehicleLinks vehicle={vehicle} />
       {dialog && (
         <InterestDialog

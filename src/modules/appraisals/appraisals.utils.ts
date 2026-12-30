@@ -1,23 +1,18 @@
-import { numberOf, textOf, textOrDash } from '@/shared/utils/display-value';
-import { APPRAISAL_TEXT, CONDITION_OPTIONS } from './appraisals.constants';
-import { formatNumber } from '@/shared/utils/format-currency';
-import type { Appraisal, AppraisalFields } from './appraisals.types';
-import type { AppraisalForm } from './components/appraisal-props.types';
+import { numberOf, textOf } from '@/shared/utils/display-value';
+import { APPRAISAL_TEXT, NEEDS_LENDER } from './appraisals.constants';
+import type { Appraisal, AppraisalFields, AppraisalLien, LienDto } from './appraisals.types';
+import type { AppraisalForm, LienForm } from './components/appraisal-props.types';
 
 /** 2019 Toyota Corolla LE; a trade-in opened with the lead has no details yet. */
 export const vehicleName = (appraisal: Appraisal): string =>
   [appraisal.year, appraisal.make, appraisal.model, appraisal.trim].filter(Boolean).join(' ') ||
   APPRAISAL_TEXT.NO_VEHICLE;
 
-/** The label of a condition code, or the text as it was written. */
-export const conditionText = (value: string | null): string =>
-  CONDITION_OPTIONS.find((option) => option.value === value)?.label ?? textOrDash(value);
-
-export const kmOrDash = (km: number | null): string =>
-  km === null ? '—' : `${formatNumber(km)} km`;
-
 export const appraisalFormOf = (appraisal: Appraisal | undefined): AppraisalForm => ({
   type_code: appraisal?.type_code ?? 'trade',
+  source_id: appraisal?.source_id ?? '',
+  feature_ids: appraisal?.feature_ids ?? [],
+  carfax_report: appraisal?.carfax_report ?? '',
   appraisal_date: appraisal?.appraisal_date ?? '',
   vin: appraisal?.vin ?? '',
   year: textOf(appraisal?.year ?? null),
@@ -28,6 +23,10 @@ export const appraisalFormOf = (appraisal: Appraisal | undefined): AppraisalForm
   exterior_colour: appraisal?.exterior_colour ?? '',
   interior_colour: appraisal?.interior_colour ?? '',
   key_count: textOf(appraisal?.key_count ?? null),
+  seats: textOf(appraisal?.seats ?? null),
+  transmission: appraisal?.transmission ?? '',
+  drivetrain: appraisal?.drivetrain ?? '',
+  fuel_type: appraisal?.fuel_type ?? '',
   recon_estimate: textOf(appraisal?.recon_estimate ?? null),
   expected_price: textOf(appraisal?.expected_price ?? null),
   market_low: textOf(appraisal?.market_low ?? null),
@@ -41,6 +40,9 @@ const textOrNull = (text: string): string | null => text.trim() || null;
 /** The body of POST or PATCH from the form. */
 export const appraisalBodyOf = (form: AppraisalForm): Partial<AppraisalFields> => ({
   type_code: form.type_code || null,
+  source_id: form.source_id || null,
+  feature_ids: form.feature_ids,
+  carfax_report: textOrNull(form.carfax_report),
   appraisal_date: form.appraisal_date || null,
   vin: textOrNull(form.vin.toUpperCase()),
   year: numberOf(form.year),
@@ -51,6 +53,10 @@ export const appraisalBodyOf = (form: AppraisalForm): Partial<AppraisalFields> =
   exterior_colour: textOrNull(form.exterior_colour),
   interior_colour: textOrNull(form.interior_colour),
   key_count: numberOf(form.key_count),
+  seats: numberOf(form.seats),
+  transmission: form.transmission || null,
+  drivetrain: form.drivetrain || null,
+  fuel_type: form.fuel_type || null,
   recon_estimate: numberOf(form.recon_estimate),
   expected_price: numberOf(form.expected_price),
   market_low: numberOf(form.market_low),
@@ -58,3 +64,51 @@ export const appraisalBodyOf = (form: AppraisalForm): Partial<AppraisalFields> =
   wholesale_value: numberOf(form.wholesale_value),
   retail_potential: numberOf(form.retail_potential),
 });
+
+export const lienFormOf = (lien: AppraisalLien | undefined): LienForm => ({
+  id: lien?.id,
+  ownership_status: lien?.ownership_status ?? 'unknown',
+  registered_owner: lien?.registered_owner ?? '',
+  lender_name: lien?.lender_name ?? '',
+  loan_balance: textOf(lien?.loan_balance ?? null),
+  payoff_amount: textOf(lien?.payoff_amount ?? null),
+  payoff_valid_until: lien?.payoff_valid_until ?? '',
+  verification_status: lien?.verification_status ?? 'pending',
+  payoff_statement_id: lien?.payoff_statement_id ?? null,
+});
+
+export const lienBodyOf = (form: LienForm): LienDto => ({
+  id: form.id,
+  ownership_status: form.ownership_status,
+  registered_owner: textOrNull(form.registered_owner),
+  lender_name: textOrNull(form.lender_name),
+  loan_balance: numberOf(form.loan_balance),
+  payoff_amount: numberOf(form.payoff_amount),
+  payoff_valid_until: form.payoff_valid_until || null,
+  verification_status: form.verification_status,
+  payoff_statement_id: form.payoff_statement_id,
+});
+
+/** The rules of the backend, so Save waits until they are met. */
+export const isLienComplete = (form: LienForm): boolean => {
+  if (NEEDS_LENDER.includes(form.ownership_status) && !form.lender_name.trim()) return false;
+  if (form.verification_status !== 'verified') return true;
+  return (
+    numberOf(form.payoff_amount) !== null &&
+    form.payoff_valid_until !== '' &&
+    form.payoff_statement_id !== null
+  );
+};
+
+/** Several photos of one side are numbered: Damage 1, Damage 2. */
+export const photoCaptions = (
+  photos: Appraisal['photo_items'],
+  nameOf: (view: Appraisal['photo_items'][number]['view_code']) => string,
+): string[] =>
+  photos.map(({ view_code: view }, index) => {
+    const isSame = ({ view_code: other }: (typeof photos)[number]) => other === view;
+    const hasMore = photos.filter(isSame).length > 1;
+    return hasMore
+      ? `${nameOf(view)} ${photos.slice(0, index + 1).filter(isSame).length}`
+      : nameOf(view);
+  });

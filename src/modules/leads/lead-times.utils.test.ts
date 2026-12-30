@@ -8,7 +8,7 @@ describe('withTimes', () => {
     const body = withTimes(
       {
         next_action: { type: 'call', title: 'Call back', due_at: LOCAL },
-        appointment: { purpose: 'Test Drive', starts_at: LOCAL },
+        appointment: { appointment_type: 'test_drive', starts_at: LOCAL, ends_at: LOCAL },
         showroom: {
           action: 'check_out',
           had_test_drive: true,
@@ -20,7 +20,7 @@ describe('withTimes', () => {
     );
     const utc = new Date(LOCAL).toISOString();
     expect(body.next_action?.due_at).toBe(utc);
-    expect(body.appointment?.starts_at).toBe(utc);
+    expect(body.appointment).toMatchObject({ starts_at: utc, ends_at: utc });
     expect(body.showroom).toMatchObject({ call_back_at: utc });
   });
 

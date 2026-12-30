@@ -52,5 +52,7 @@ export interface NotesBlockProps {
 export interface PhotoGalleryProps {
   /** The first photo shows big. */
   photos: readonly string[];
+  /** What each photo shows, in the order of the photos. */
+  captions?: readonly (string | undefined)[];
   alt: string;
 }

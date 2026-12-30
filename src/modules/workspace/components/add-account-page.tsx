@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { AuthLayout } from '@/modules/auth';
 import { Form } from '@/shared/components/ui/form';
 import { TextField } from '@/shared/components/ui/text-field';
-import { COMMON_TEXT } from '@/shared/constants/text.constants';
 import { useForm } from '@/shared/hooks/use-form';
 import { notify } from '@/shared/utils/notify';
 import { email, required } from '@/shared/utils/validation';
@@ -57,9 +56,8 @@ export function AddAccountPage({ initialEmail, isReauth }: AddAccountPageProps) 
       </button>
       <Form
         submitLabel={WORKSPACE_TEXT.SIGN_IN}
-        busyLabel={isBusy ? COMMON_TEXT.BUSY : undefined}
         error={error ?? reauthError}
-        isDisabled={isBusy}
+        isBusy={isBusy}
         onSubmit={handleSubmit}
       >
         <TextField

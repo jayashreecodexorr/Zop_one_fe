@@ -1,21 +1,5 @@
 import type { SelectOption } from '@/shared/types/common.types';
-import { EMPLOYMENT_TYPES } from './credit.constants';
-import type { EmploymentPeriod, EmploymentType, HomeType } from './credit.types';
-
-const EMPLOYMENT_CODES: readonly EmploymentType[] = [
-  'full_time',
-  'part_time',
-  'contract',
-  'seasonal',
-  'self_employed',
-  'retired',
-  'unemployed',
-  'other',
-];
-
-export const EMPLOYMENT_OPTIONS: readonly SelectOption<EmploymentType>[] = EMPLOYMENT_CODES.map(
-  (value) => ({ value, label: EMPLOYMENT_TYPES[value] }),
-);
+import type { EmploymentType, HomeType } from './credit.types';
 
 /** People of these types may have no employer, so its name is not needed. */
 export const NO_EMPLOYER: readonly EmploymentType[] = [
@@ -28,28 +12,6 @@ export const NO_EMPLOYER: readonly EmploymentType[] = [
 export const HOME_OPTIONS: readonly SelectOption<HomeType>[] = [
   { value: 'current_home', label: 'Current' },
   { value: 'previous_home', label: 'Previous' },
-];
-
-export const PERIOD_OPTIONS: readonly SelectOption<EmploymentPeriod>[] = [
-  { value: 'current', label: 'Current' },
-  { value: 'previous', label: 'Previous' },
-];
-
-/** The provinces and territories the backend knows. */
-export const PROVINCE_OPTIONS: readonly SelectOption<string>[] = [
-  { value: 'AB', label: 'Alberta' },
-  { value: 'BC', label: 'British Columbia' },
-  { value: 'MB', label: 'Manitoba' },
-  { value: 'NB', label: 'New Brunswick' },
-  { value: 'NL', label: 'Newfoundland and Labrador' },
-  { value: 'NS', label: 'Nova Scotia' },
-  { value: 'NT', label: 'Northwest Territories' },
-  { value: 'NU', label: 'Nunavut' },
-  { value: 'ON', label: 'Ontario' },
-  { value: 'PE', label: 'Prince Edward Island' },
-  { value: 'QC', label: 'Quebec' },
-  { value: 'SK', label: 'Saskatchewan' },
-  { value: 'YT', label: 'Yukon' },
 ];
 
 /** The same limits as in the backend. */
@@ -77,6 +39,7 @@ export const APPLICANT_FORM_TEXT = {
   CITY: 'City',
   PROVINCE: 'Province',
   POSTAL_CODE: 'Postal code',
+  LANDLORD: 'Landlord name',
   ADD_JOB: 'Add employment',
   EDIT_JOB: 'Edit employment',
   REMOVE_JOB: 'Remove employment',

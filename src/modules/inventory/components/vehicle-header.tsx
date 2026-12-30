@@ -1,31 +1,25 @@
 'use client';
 
-import {
-  CalendarDays,
-  Car,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  Clock,
-  Copy,
-  Globe,
-  SquareArrowOutUpRight,
-  Users,
-} from 'lucide-react';
+import { Car, ChevronLeft, ChevronRight, Copy, Globe, SquareArrowOutUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
+import { useLeadOptions } from '@/modules/leads';
 import { Badge } from '@/shared/components/ui/badge';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
-import { COLOR_SWATCHES, INVENTORY_TEXT, VEHICLE_STATUSES } from '../inventory.constants';
+import {
+  COLOR_SWATCHES,
+  INVENTORY_TEXT,
+  READY_FULL,
+  VEHICLE_STATUS_TONES,
+} from '../inventory.constants';
 import type { FieldRow, VehicleHeaderProps, VehicleSectionProps } from '../inventory.types';
 import { coverOf, vehicleName } from '../inventory.utils';
-import { ReadyRing } from './ready-ring';
 
-const STAT = 'flex min-w-20 flex-col items-center justify-center gap-1 px-3 py-2 text-xs';
+const STAT = 'flex items-center gap-1.5 px-3';
 
 function CopyValue({ label, value }: FieldRow) {
   return (
@@ -47,54 +41,60 @@ function CopyValue({ label, value }: FieldRow) {
   );
 }
 
-/** Days, front-line readiness, leads, Carfax and inspection, as in ZOP. */
+/** Days, front-line readiness, Carfax and inspection in one slim strip; the leads count is on its tab. */
 function VehicleStats({ vehicle }: VehicleSectionProps) {
+  const { readiness, carfax_url: carfaxUrl, checks } = vehicle;
   return (
     <dl
       aria-label={INVENTORY_TEXT.STATS}
-      className="border-line rounded-card divide-line flex divide-x border"
+      className="border-line divide-line flex flex-wrap divide-x rounded-lg border py-1.5 text-xs"
     >
       <div className={STAT}>
-        <CalendarDays size={16} className="text-muted" />
-        <dd className="text-sm font-bold">{vehicle.days_in_stock}</dd>
         <dt className="text-muted">{INVENTORY_TEXT.DAYS_LABEL}</dt>
+        <dd className="font-semibold">{vehicle.days_in_stock}</dd>
       </div>
       <div className={STAT}>
-        <ReadyRing value={vehicle.readiness} />
         <dt className="text-muted">{INVENTORY_TEXT.FRONT_LINE}</dt>
+        {readiness === undefined ? (
+          <dd className="text-muted">{INVENTORY_TEXT.NONE}</dd>
+        ) : (
+          <dd
+            className={cn(
+              'font-semibold',
+              readiness >= READY_FULL ? 'text-success' : 'text-warning',
+            )}
+          >
+            {readiness}%
+          </dd>
+        )}
       </div>
       <div className={STAT}>
-        <Users size={16} className="text-muted" />
-        <dd className="text-sm font-bold">{vehicle.lead_count}</dd>
-        <dt className="text-muted">{INVENTORY_TEXT.LEADS}</dt>
-      </div>
-      <div className={STAT}>
+        <dt className="text-muted">{INVENTORY_TEXT.CARFAX}</dt>
         <dd>
-          {vehicle.carfax_url ? (
+          {carfaxUrl ? (
             <a
-              href={vehicle.carfax_url}
+              href={carfaxUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label={INVENTORY_TEXT.CARFAX}
-              className="flex size-7 items-center justify-center rounded-md bg-slate-900 text-sm font-bold text-white"
+              className="text-primary flex items-center gap-1 font-semibold hover:underline"
             >
-              C
+              {INVENTORY_TEXT.VIEW_CARFAX}
+              <SquareArrowOutUpRight size={12} />
             </a>
           ) : (
-            <span className="text-muted text-caption">{INVENTORY_TEXT.NO_CARFAX}</span>
+            <span className="text-muted">{INVENTORY_TEXT.NO_CARFAX}</span>
           )}
         </dd>
-        <dt className="text-muted">{INVENTORY_TEXT.CARFAX}</dt>
       </div>
       <div className={STAT}>
-        <dd>
-          {!vehicle.checks && <span className="text-muted">{INVENTORY_TEXT.NONE}</span>}
-          {vehicle.checks?.is_inspected && <CircleCheck size={22} className="text-success" />}
-          {vehicle.checks?.is_inspected === false && (
-            <Clock size={22} className="text-warning" aria-label={INVENTORY_TEXT.PENDING} />
-          )}
-        </dd>
         <dt className="text-muted">{INVENTORY_TEXT.INSPECTION}</dt>
+        {!checks && <dd className="text-muted">{INVENTORY_TEXT.NONE}</dd>}
+        {checks?.is_inspected && (
+          <dd className="text-success font-semibold">{INVENTORY_TEXT.DONE}</dd>
+        )}
+        {checks?.is_inspected === false && (
+          <dd className="text-warning font-semibold">{INVENTORY_TEXT.PENDING}</dd>
+        )}
       </div>
     </dl>
   );
@@ -103,7 +103,7 @@ function VehicleStats({ vehicle }: VehicleSectionProps) {
 /** Photo, name, stock number, VIN, status and the numbers; ‹ › walk the list the user came from. */
 export function VehicleHeader({ vehicle, order }: VehicleHeaderProps) {
   const router = useAppRouter();
-  const look = VEHICLE_STATUSES[vehicle.availability];
+  const { labelOf } = useLeadOptions();
   const cover = coverOf(vehicle);
   const at = order.indexOf(vehicle.id);
   const move = (step: number) => {
@@ -161,7 +161,9 @@ export function VehicleHeader({ vehicle, order }: VehicleHeaderProps) {
           )}
         </p>
         <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-          <Badge tone={look.tone}>{look.label}</Badge>
+          <Badge tone={VEHICLE_STATUS_TONES[vehicle.availability]}>
+            {labelOf('availability', vehicle.availability)}
+          </Badge>
           {vehicle.sub_status && <Badge tone="neutral">{vehicle.sub_status}</Badge>}
           <span className="text-muted">
             {INVENTORY_TEXT.UPDATED} {formatDateTime(vehicle.updated_at)}

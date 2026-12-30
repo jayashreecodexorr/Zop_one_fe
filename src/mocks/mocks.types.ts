@@ -1,4 +1,3 @@
-import type { ImportPreview } from '@/modules/imports';
 import type { CurrentUser, Permission } from '@/modules/auth';
 import type { ConversationSummary } from '@/modules/conversations';
 import type {
@@ -10,22 +9,33 @@ import type {
 } from '@/modules/leads';
 import type { QueueReason } from '@/modules/bdc-queue';
 import type { CallLog } from '@/modules/calls';
-import type { SensitiveField } from '@/modules/credit';
 import type { Deal } from '@/modules/deals';
 import type { ApiKey, ApiRequestLog } from '@/modules/integrations';
 import type { Task } from '@/modules/tasks';
-import type { OpportunityStage } from '@/modules/opportunities';
 import type { Channel } from '@/shared/types/common.types';
 import type { UserSummary } from '@/shared/types/user.types';
 
 export type MockTenant = NonNullable<CurrentUser['tenant']>;
 
-/** What a new mock lead is built from; the deal details and location are saved apart. */
-export type NewLeadDto = Omit<CreateLeadDto, 'store_id' | 'profile' | 'trade_in' | 'bdc_agent_id'> &
-  Partial<Pick<CreateLeadDto, 'bdc_agent_id'>>;
+/** What a new mock lead is built from; the team, deal details and location are saved apart. */
+export type NewLeadDto = Pick<
+  CreateLeadDto,
+  | 'customer_id'
+  | 'first_name'
+  | 'last_name'
+  | 'phone'
+  | 'email'
+  | 'source_id'
+  | 'subsource_id'
+  | 'campaign_id'
+  | 'lead_type'
+  | 'purchase_type'
+  | 'vehicles'
+  | 'note'
+> & { is_in_showroom: boolean };
 
 /** A lead with the facts the backend would look up in the database. */
-export interface MockLead extends LeadListItem {
+export interface MockLead extends Omit<LeadListItem, 'journey'> {
   is_untouched: boolean;
   /** Visited the showroom and left without buying. */
   is_be_back: boolean;
@@ -47,8 +57,8 @@ export interface MockLead extends LeadListItem {
   last_visit: LastVisit | null;
   /** When a lead was made in the demo; the seeded ones use their last activity. */
   created_at?: string;
-  /** Set on Create or Edit Lead; undefined keeps the seeded value. */
-  bdc_agent?: UserSummary | null;
+  /** Set when the BDC agents were changed; undefined keeps the seeded one. */
+  bdc?: UserSummary[];
 }
 
 interface LastVisit {
@@ -58,12 +68,15 @@ interface LastVisit {
 }
 
 /** A card of the Phase 1 brief, written onto the lead with this name. */
+/** A column of the demo board. */
+export type DemoColumn = 'created' | 'contacted' | 'appointment' | 'visit' | 'numbers';
+
 export interface OpportunitySeed {
   name: string;
   owner: UserSummary | null;
-  stage: OpportunityStage;
+  stage: DemoColumn;
   vehicle?: string;
-  source?: MockLead['source'];
+  source_id?: MockLead['source_id'];
   stage_days?: number;
   is_hot?: boolean;
   /** Undefined keeps the lead's own next action; null removes it. */
@@ -76,7 +89,7 @@ export interface OpportunitySeed {
 
 /** How many open leads of one group stand in each column, and who owns them. */
 export interface PipelinePlan {
-  counts: Readonly<Record<OpportunityStage, number>>;
+  counts: Readonly<Record<DemoColumn, number>>;
   owners: readonly (UserSummary | null)[];
   /** The first leads of New stay unassigned. */
   unassigned?: number;
@@ -164,7 +177,7 @@ export interface OpenDealSeed extends Pick<
   host?: UserSummary;
 }
 
-export interface MockTask extends Task {
+export interface MockTask extends Omit<Task, 'task_type'> {
   location_id: string;
 }
 
@@ -211,9 +224,6 @@ export type MockRequestTemplate = [
   unknown,
 ];
 
-/** The sample sheet of an import type, the same for any file. */
-export type ImportSample = Omit<ImportPreview, 'file_id' | 'file_name' | 'type'>;
-
 /** A lead note as stored; isMine is worked out for each user. */
 export interface MockNote extends Omit<LeadNote, 'is_mine'> {
   lead_id: string;
@@ -222,15 +232,4 @@ export interface MockNote extends Omit<LeadNote, 'is_mine'> {
 
 export interface NoteParams extends IdParams {
   note_id: string;
-}
-
-export interface ApplicantParams extends IdParams {
-  applicant_id: string;
-}
-
-/** The full SIN and licence number of an applicant, kept apart and never sent unless revealed. */
-export type MockSecrets = Partial<Record<SensitiveField, string>>;
-
-export interface DocumentParams extends IdParams {
-  document_id: string;
 }

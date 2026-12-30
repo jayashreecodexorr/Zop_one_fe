@@ -20,7 +20,8 @@ export function ReassignDialog({ item, onClose }: ReassignDialogProps) {
       title={`${QUEUE_TEXT.REASSIGN_TITLE}: ${item.customer}`}
       submitLabel={QUEUE_TEXT.REASSIGN}
       error={error}
-      isDisabled={isLoading || !workerId}
+      isBusy={isLoading}
+      isDisabled={!workerId}
       onSubmit={(event) => {
         event.preventDefault();
         void reassign({ lead_id: item.lead_id, worker_id: workerId }).then(({ error: failed }) => {

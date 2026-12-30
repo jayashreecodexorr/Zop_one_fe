@@ -50,7 +50,6 @@ export function InboxLeadHeader({ lead, isPanelOpen, onBack }: InboxLeadHeaderPr
                     : notify.success(CONVERSATION_TEXT.STATUS_SAVED),
                 )
               }
-              hasDot
             />
           )}
           <FlagButton lead={lead} />

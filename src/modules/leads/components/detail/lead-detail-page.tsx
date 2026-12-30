@@ -108,11 +108,17 @@ export function LeadDetailPage({
         </div>
       )}
       {dialog === 'Reassign' && <ReassignDialog lead={lead} onClose={closeDialog} />}
-      {dialog === 'Mark as Sold' && <SoldDialog lead={lead} onClose={closeDialog} />}
+      {(dialog === 'Mark as Sold' || dialog === 'Mark as Acquired') && (
+        <SoldDialog
+          lead={lead}
+          status={dialog === 'Mark as Sold' ? 'sold' : 'acquired'}
+          onClose={closeDialog}
+        />
+      )}
       {(dialog === 'Mark as Lost' || dialog === 'Mark as Junk') && (
         <CloseLeadDialog
           lead={lead}
-          status={dialog === 'Mark as Lost' ? 'lost' : 'junk'}
+          status={dialog === 'Mark as Lost' ? 'bought_elsewhere' : 'junk_lead'}
           onClose={closeDialog}
         />
       )}

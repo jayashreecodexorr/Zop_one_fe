@@ -1,5 +1,4 @@
 import { http } from 'msw';
-import { JOURNEY_STEPS } from '@/modules/leads';
 import type {
   ChatChannel,
   ChatMessage,
@@ -9,6 +8,7 @@ import type {
 import { localDateTime } from '@/shared/utils/format-date';
 import { NOTIFICATIONS } from '../data/notifications.data';
 import { CHANNELS, CHAT_MESSAGES, ONLINE } from '../data/team-chat.data';
+import { DEMO_STEPS, stepIndex } from '../data/journey.data';
 import { LEADS } from '../data/leads.data';
 import { MEMBERS } from '../data/settings.data';
 import { crmUserOf } from '../data/users.data';
@@ -56,7 +56,7 @@ export const teamChatHandlers = [
             lead_id: shared.id,
             name: shared.name,
             vehicle: shared.vehicles[0] ?? '',
-            stage: JOURNEY_STEPS.find(({ value }) => value === shared.journey_stage)?.label ?? '',
+            stage: DEMO_STEPS[stepIndex(shared.journey_stage)]?.label ?? '',
             amount: null,
           }
         : null,

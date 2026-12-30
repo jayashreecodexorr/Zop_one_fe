@@ -34,7 +34,7 @@ export function ChangePasswordForm() {
     <Form
       submitLabel={AUTH_TEXT.SAVE_PASSWORD}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={handleSubmit}
     >
       <TextField

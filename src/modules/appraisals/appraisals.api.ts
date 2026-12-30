@@ -2,8 +2,9 @@ import { baseApi } from '@/services/base-api';
 import type {
   Appraisal,
   AppraisalDocumentArgs,
-  AppraisalFileArgs,
   AppraisalNoteArgs,
+  AppraisalPhotoArgs,
+  AppraisalUploadArgs,
   CreateAppraisalArgs,
   OfferArgs,
   UpdateAppraisalArgs,
@@ -43,18 +44,20 @@ const appraisalsApi = baseApi.injectEndpoints({
       query: ({ id, body }) => ({ url: `${appraisalUrl(id)}/offers`, method: 'POST', body }),
       invalidatesTags: tagsOf,
     }),
-    addAppraisalPhoto: build.mutation<Appraisal, AppraisalFileArgs>({
-      query: ({ id, file }) => ({
+    addAppraisalPhoto: build.mutation<Appraisal, AppraisalPhotoArgs>({
+      query: ({ id, file, view_code: view }) => ({
         url: `${appraisalUrl(id)}/photos`,
         method: 'POST',
+        params: { view_code: view },
         body: fileBody(file),
       }),
       invalidatesTags: tagsOf,
     }),
-    uploadAppraisalDocument: build.mutation<Appraisal, AppraisalFileArgs>({
-      query: ({ id, file }) => ({
+    uploadAppraisalDocument: build.mutation<Appraisal, AppraisalUploadArgs>({
+      query: ({ id, file, category }) => ({
         url: `${appraisalUrl(id)}/documents`,
         method: 'POST',
+        params: { category },
         body: fileBody(file),
       }),
       invalidatesTags: tagsOf,

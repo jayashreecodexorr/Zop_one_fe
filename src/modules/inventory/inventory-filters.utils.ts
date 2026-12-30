@@ -5,7 +5,6 @@ import {
   DEFAULT_TAB,
   FILTER_TEXT,
   RANGE_KEYS,
-  STATUS_OPTIONS,
 } from './inventory-filters.constants';
 import type {
   FilterChip,
@@ -16,7 +15,7 @@ import type {
   QueryValue,
   VehicleFilterArgs,
 } from './inventory-filters.types';
-import type { InventoryTab } from './inventory.types';
+import type { InventoryTab, VehicleStatus } from './inventory.types';
 
 const TABS: readonly InventoryTab[] = ['all', 'in_stock', 'in_transit', 'sold'];
 
@@ -94,18 +93,17 @@ const rangeText = (
 const dayRangeOf = ({ min_days: minDays, max_days: maxDays }: InventoryFilters) =>
   DAY_RANGES.find((range) => range.min_days === minDays && range.max_days === maxDays);
 
-/** One chip for each part that is set, in the order of the panel. */
-export const chipsOf = (filters: InventoryFilters): FilterChip[] => {
+/** One chip for each part that is set, in the order of the panel. `statusName` names the status. */
+export const chipsOf = (
+  filters: InventoryFilters,
+  statusName: (status: VehicleStatus) => string,
+): FilterChip[] => {
   const days =
     dayRangeOf(filters)?.label ??
     rangeText(filters.min_days, filters.max_days, (value) => `${value} ${FILTER_TEXT.DAYS_UNIT}`);
   const hasDays = filters.min_days !== undefined || filters.max_days !== undefined;
   const parts: [FilterGroup, string, string | undefined][] = [
-    [
-      'status',
-      FILTER_TEXT.STATUS,
-      STATUS_OPTIONS.find(({ value }) => value === filters.tab)?.label,
-    ],
+    ['status', FILTER_TEXT.STATUS, filters.tab === 'all' ? undefined : statusName(filters.tab)],
     ['days', FILTER_TEXT.DAYS, hasDays ? days : undefined],
     ['price', FILTER_TEXT.PRICE, rangeText(filters.min_price, filters.max_price, formatCurrency)],
     [

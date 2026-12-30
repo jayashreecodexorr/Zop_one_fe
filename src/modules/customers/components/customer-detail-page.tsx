@@ -1,12 +1,13 @@
 'use client';
 
-import { ChevronRight, Mail, Phone, Plus } from 'lucide-react';
+import { ChevronRight, Mail, PencilLine, Phone, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useCan } from '@/modules/auth';
-import { JOURNEY_STEPS, LEAD_SOURCES, LeadStatusBadge } from '@/modules/leads';
+import { LeadStatusBadge, useLeadOptions } from '@/modules/leads';
 import { Breadcrumb } from '@/shared/components/layout/breadcrumb';
 import { Avatar } from '@/shared/components/ui/avatar';
-import { ButtonLink } from '@/shared/components/ui/button';
+import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
@@ -16,11 +17,15 @@ import { formatDay, formatShort } from '@/shared/utils/format-date';
 import { useGetCustomerQuery } from '../customers.api';
 import { CUSTOMERS_TEXT } from '../customers.constants';
 import type { CustomerDetailPageProps } from '../customers.types';
+import { CustomerDialog } from './customer-dialog';
 
 /** One customer: contact, dates and every lead of them; a new lead copies the contact. */
 export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
   const { data: customer, error, refetch } = useGetCustomerQuery(id);
+  const { labelOf } = useLeadOptions();
   const canCreate = useCan('leads.create');
+  const canEdit = useCan('leads.update');
+  const [isEditing, setIsEditing] = useState(false);
   const breadcrumb = (
     <Breadcrumb
       parent={{ label: CUSTOMERS_TEXT.TITLE, href: ROUTES.CUSTOMERS }}
@@ -55,6 +60,7 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
   }
 
   const latest = customer.leads[0];
+  const numbers = [customer.phone, customer.mobile].filter(Boolean);
   return (
     <Page>
       {breadcrumb}
@@ -63,17 +69,25 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-semibold">{customer.name}</h1>
           <p className="text-muted flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <a href={`tel:${customer.phone}`} className="flex items-center gap-1 hover:underline">
-              <Phone size={13} />
-              {customer.phone}
-            </a>
-            <a
-              href={`mailto:${customer.email}`}
-              className="flex items-center gap-1 hover:underline"
-            >
-              <Mail size={13} />
-              {customer.email}
-            </a>
+            {numbers.map((number) => (
+              <a
+                key={number}
+                href={`tel:${number}`}
+                className="flex items-center gap-1 hover:underline"
+              >
+                <Phone size={13} />
+                {number}
+              </a>
+            ))}
+            {customer.email && (
+              <a
+                href={`mailto:${customer.email}`}
+                className="flex items-center gap-1 hover:underline"
+              >
+                <Mail size={13} />
+                {customer.email}
+              </a>
+            )}
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 text-xs">
@@ -82,6 +96,12 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
           <dd className="font-medium">{formatDay(customer.created_at)}</dd>
           <dd className="font-medium">{formatShort(customer.last_activity_at)}</dd>
         </dl>
+        {canEdit && (
+          <Button variant="outline" onClick={() => setIsEditing(true)}>
+            <PencilLine size={14} />
+            {CUSTOMERS_TEXT.EDIT}
+          </Button>
+        )}
         {canCreate && latest && (
           <ButtonLink href={newLeadPath(latest.id)} variant="outline">
             <Plus size={14} />
@@ -97,31 +117,30 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
           <p className="text-muted px-3 py-4 text-xs">{CUSTOMERS_TEXT.NO_LEADS}</p>
         )}
         <ul className="divide-line divide-y">
-          {customer.leads.map((lead) => {
-            const stage = JOURNEY_STEPS.find(({ value }) => value === lead.journey_stage);
-            return (
-              <li key={lead.id}>
-                <Link
-                  href={leadPath(lead.id)}
-                  className="flex items-center gap-3 px-3 py-2 text-xs hover:bg-slate-50"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-compact font-medium">
-                      {lead.vehicle ?? CUSTOMERS_TEXT.NO_VEHICLE}
-                    </span>
-                    <span className="text-muted">
-                      {LEAD_SOURCES[lead.source]} • {stage?.label} •{' '}
-                      {lead.owner?.name ?? CUSTOMERS_TEXT.NOBODY} • {formatDay(lead.created_at)}
-                    </span>
+          {customer.leads.map((lead) => (
+            <li key={lead.id}>
+              <Link
+                href={leadPath(lead.id)}
+                className="flex items-center gap-3 px-3 py-2 text-xs hover:bg-slate-50"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-compact font-medium">
+                    {lead.vehicle ?? CUSTOMERS_TEXT.NO_VEHICLE}
                   </span>
-                  <LeadStatusBadge status={lead.status_code} />
-                  <ChevronRight size={14} className="text-muted" />
-                </Link>
-              </li>
-            );
-          })}
+                  <span className="text-muted">
+                    {labelOf('lead_source', lead.source_id)} •{' '}
+                    {labelOf('journey_stage', lead.journey_stage)} •{' '}
+                    {lead.owner?.name ?? CUSTOMERS_TEXT.NOBODY} • {formatDay(lead.created_at)}
+                  </span>
+                </span>
+                <LeadStatusBadge status={lead.status_code} />
+                <ChevronRight size={14} className="text-muted" />
+              </Link>
+            </li>
+          ))}
         </ul>
       </Card>
+      {isEditing && <CustomerDialog customer={customer} onClose={() => setIsEditing(false)} />}
     </Page>
   );
 }

@@ -47,13 +47,9 @@ export const notesOf = (leadId: string, userId: string): LeadNote[] =>
     .map((note) => noteOf(note, userId));
 
 /** The parts of a lead's detail that come from its notes. */
-export const noteSummaryOf = (
-  leadId: string,
-  userId: string,
-): Pick<LeadDetail, 'pinned_note' | 'notes_count'> => {
+export const noteSummaryOf = (leadId: string, userId: string): Pick<LeadDetail, 'pinned_note'> => {
   const notes = notesOf(leadId, userId);
   return {
     pinned_note: notes.find(({ is_pinned: isPinned }) => isPinned) ?? null,
-    notes_count: notes.length,
   };
 };

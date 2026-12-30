@@ -1,29 +1,33 @@
 import { Camera, Copy } from 'lucide-react';
-import { useRef } from 'react';
+import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { Button } from '@/shared/components/ui/button';
 import { DetailGrid } from '@/shared/components/ui/detail-grid';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { PhotoGallery } from '@/shared/components/ui/photo-gallery';
-import { labelOf, textOrDash } from '@/shared/utils/display-value';
+import { kmOrDash, textOrDash } from '@/shared/utils/display-value';
 import { notify } from '@/shared/utils/notify';
-import { useAddAppraisalPhotoMutation } from '../appraisals.api';
-import {
-  APPRAISAL_TEXT,
-  DRIVETRAIN_OPTIONS,
-  FUEL_OPTIONS,
-  TRANSMISSION_OPTIONS,
-} from '../appraisals.constants';
-import { kmOrDash, vehicleName } from '../appraisals.utils';
+import { APPRAISAL_TEXT } from '../appraisals.constants';
+import { photoCaptions, vehicleName } from '../appraisals.utils';
 import type { AppraisalSectionProps } from './appraisal-props.types';
+import { PhotoDialog } from './photo-dialog';
 
 /** Photos of the customer's vehicle and what it is. */
 export function AppraisalVehicle({ appraisal }: AppraisalSectionProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [addPhoto, { isLoading }] = useAddAppraisalPhotoMutation();
+  const [isAdding, setIsAdding] = useState(false);
+  const { labelOf } = useLeadOptions();
+  const captions = photoCaptions(appraisal.photo_items, (view) => labelOf('photo_view', view));
+  const photos = appraisal.photo_items.flatMap(({ url }, index) =>
+    url ? [{ url, caption: captions[index] }] : [],
+  );
 
   return (
     <div className="grid shrink-0 gap-x-5 gap-y-3 pb-1.5 @lg:grid-cols-[240px_minmax(0,1fr)] [@media(min-height:850px)]:@lg:grid-cols-[360px_minmax(0,1fr)]">
-      <PhotoGallery photos={appraisal.photos} alt={APPRAISAL_TEXT.PHOTO_OF} />
+      <PhotoGallery
+        photos={photos.map(({ url }) => url)}
+        captions={photos.map(({ caption }) => caption)}
+        alt={APPRAISAL_TEXT.PHOTO_OF}
+      />
       <div className="flex min-w-0 flex-col gap-2">
         <h2 className="text-lg font-bold">{vehicleName(appraisal)}</h2>
         <p className="flex min-h-6 items-center gap-1.5 text-sm">
@@ -44,16 +48,20 @@ export function AppraisalVehicle({ appraisal }: AppraisalSectionProps) {
           )}
         </p>
         <DetailGrid
+          columns={appraisal.seats === null ? 3 : 4}
           items={[
             { label: APPRAISAL_TEXT.ODOMETER, value: kmOrDash(appraisal.odometer_km) },
             {
               label: APPRAISAL_TEXT.TRANSMISSION,
-              value: labelOf(TRANSMISSION_OPTIONS, appraisal.transmission),
+              value: labelOf('transmission', appraisal.transmission),
             },
             {
               label: APPRAISAL_TEXT.DRIVETRAIN,
-              value: labelOf(DRIVETRAIN_OPTIONS, appraisal.drivetrain),
+              value: labelOf('drivetrain', appraisal.drivetrain),
             },
+            ...(appraisal.seats === null
+              ? []
+              : [{ label: APPRAISAL_TEXT.SEATS, value: appraisal.seats }]),
           ]}
         />
         <DetailGrid
@@ -61,35 +69,20 @@ export function AppraisalVehicle({ appraisal }: AppraisalSectionProps) {
           items={[
             { label: APPRAISAL_TEXT.EXTERIOR, value: textOrDash(appraisal.exterior_colour) },
             { label: APPRAISAL_TEXT.INTERIOR, value: textOrDash(appraisal.interior_colour) },
-            { label: APPRAISAL_TEXT.FUEL, value: labelOf(FUEL_OPTIONS, appraisal.fuel_type) },
+            { label: APPRAISAL_TEXT.FUEL, value: labelOf('fuel_type', appraisal.fuel_type) },
             { label: APPRAISAL_TEXT.KEYS, value: appraisal.key_count ?? '—' },
           ]}
-        />
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={({ target }) => {
-            const file = target.files?.[0];
-            if (file) {
-              void addPhoto({ id: appraisal.id, file }).then(({ error }) =>
-                error ? notify.error(error.message) : notify.success(APPRAISAL_TEXT.PHOTO_ADDED),
-              );
-            }
-            target.value = '';
-          }}
         />
         <Button
           variant="outline"
           size="sm"
           className="h-7! self-start"
-          disabled={isLoading}
-          onClick={() => fileRef.current?.click()}
+          onClick={() => setIsAdding(true)}
         >
           <Camera size={15} />
           {APPRAISAL_TEXT.ADD_PHOTOS}
         </Button>
+        {isAdding && <PhotoDialog appraisal={appraisal} onClose={() => setIsAdding(false)} />}
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ export function NextStepFields({
         <SelectField
           label={NEXT_ACTION_TEXT.TYPE}
           options={NEXT_ACTION_TYPES}
-          value={values.type}
+          value={values.type ?? ''}
           onChange={(type) => type && onChange({ type })}
         />
       )}

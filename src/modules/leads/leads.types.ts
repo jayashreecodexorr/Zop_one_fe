@@ -1,35 +1,46 @@
 import type {
+  ConversationState,
   LeadDealInfo,
+  LeadFormFields,
+  LeadMilestones,
   LeadProfile,
+  LeadTabCounts,
   PaymentFrequency,
-  RequestedItem,
+  RequestedItemDto,
   TradeInDto,
 } from './lead-profile.types';
 import type { Channel, ContactChannel } from '@/shared/types/common.types';
 import type { PageArgs, PaginatedList } from '@/shared/types/pagination.types';
 import type { UserSummary } from '@/shared/types/user.types';
 import type { Vehicle } from '@/modules/inventory';
+import type {
+  AppointmentChange,
+  BookAppointmentDto,
+  CheckInDto,
+  CheckOutDto,
+  LastAppointment,
+  LeadAppointment,
+  NextAppointment,
+} from './lead-appointment.types';
+import type { LeadCustomer, PreferredChannel, YesNo } from './lead-contact.types';
+import type { JourneyStage, JourneyStep } from './lead-journey.types';
 import type { LeadLogEntry } from './lead-log.types';
 import type { LeadNote } from './lead-notes.types';
 import type { LeadStatus } from './lead-status.types';
 
+export type * from './lead-appointment.types';
+export type * from './lead-contact.types';
+export type * from './lead-journey.types';
 export type * from './lead-log.types';
 export type * from './lead-notes.types';
+export type * from './lead-options.types';
 export type * from './lead-status.types';
 
-export type LeadType = 'finance' | 'lease' | 'cash' | 'undecided';
-export type LeadSource =
-  | 'meta_ads'
-  | 'website'
-  | 'google_ads'
-  | 'walk_in'
-  | 'phone_up'
-  | 'referral'
-  | 'autotrader'
-  | 'cargurus'
-  | 'other';
-export type JourneyStage =
-  'created' | 'contacted' | 'appointment' | 'visit' | 'test_drive' | 'numbers' | 'sold';
+/** What kind of deal it is; the same list for every dealership. */
+export type LeadType = 'retail' | 'wholesale' | 'only_sell' | 'other';
+export type PurchaseType = 'cash' | 'finance' | 'undecided';
+/** A code of the dealership's own list of sources, for example walk_in. */
+export type LeadSource = string;
 type DeliveryStage = 'deal' | 'docs' | 'prep' | 'delivery';
 export type LeadTab = 'all' | 'mine' | 'unread' | 'appointments_today' | 'in_showroom' | 'be_back';
 export type FollowUp = 'overdue' | 'no_next_action' | 'missed_appointment';
@@ -39,12 +50,6 @@ export type LeadsView = 'list' | 'grid';
 export type LeadSortKey = 'name' | 'owner' | 'journey';
 /** "-name" is descending. */
 type LeadSort = LeadSortKey | `-${LeadSortKey}`;
-
-export interface LeadAppointment {
-  starts_at: string;
-  purpose: string;
-  is_confirmed: boolean;
-}
 
 export interface LeadNextAction {
   type: NextActionType;
@@ -64,13 +69,18 @@ export interface LeadListItem {
   phone: string;
   email: string;
   contact_channels: ContactChannel[];
-  /** Null when nobody works on the lead yet. */
+  /** The salesperson; null when nobody works on the lead yet. */
   owner: UserSummary | null;
-  source: LeadSource;
-  campaign: string | null;
+  source_id: LeadSource;
+  /** A code of the dealership's own list of campaigns. */
+  campaign_id: string | null;
   status_code: LeadStatus;
-  purchase_type: LeadType;
+  /** Null while it is not known. */
+  purchase_type: PurchaseType | null;
+  /** The furthest step the lead reached. */
   journey_stage: JourneyStage;
+  /** Every step in order. */
+  journey: JourneyStep[];
   /** Names of the vehicles, the primary one first. */
   vehicles: string[];
   appointment: LeadAppointment | null;
@@ -102,19 +112,28 @@ type PinnedNote = LeadNote | Pick<LeadNote, 'body' | 'author' | 'at'>;
 
 export interface LeadDetail extends Omit<LeadListItem, 'vehicles'>, LeadDealInfo {
   conversation_id: string;
+  /** Short number people can say on the phone; absent on demo leads. */
+  lead_number?: string | null;
   dealership: string;
   /** The customer of this lead; one customer can have many leads. */
   customer_id: string;
-  bdc_agent: UserSummary | null;
+  /** Absent on demo leads, like the fields below that say so. */
+  customer?: LeadCustomer;
+  /** The BDC agents who work on the lead. */
+  bdc: UserSummary[];
   vehicles: LeadVehicle[];
   pinned_note: PinnedNote | null;
   /** Absent on demo leads. */
-  fields?: { payment_frequency: PaymentFrequency | null };
+  fields?: LeadFormFields;
   /** Fields of a partner lead that match nothing above; empty for leads made in the CRM. */
   extra_details: LeadExtraDetail[];
-  inquiries_count: number;
-  tasks_count: number;
-  notes_count: number;
+  /** Absent on demo leads. */
+  last_appointment?: LastAppointment | null;
+  /** Absent on demo leads. */
+  next_appointment?: NextAppointment | null;
+  /** When each step was reached first; absent on demo leads. */
+  milestones?: LeadMilestones;
+  tab_counts: LeadTabCounts;
   delivery_stage: DeliveryStage | null;
   /** The customer has checked in and not left yet. */
   is_in_showroom: boolean;
@@ -138,8 +157,8 @@ export interface LeadStats {
 export interface LeadFilters {
   status_code?: LeadStatus;
   owner?: string;
-  source?: LeadSource;
-  purchase_type?: LeadType;
+  source_id?: LeadSource;
+  purchase_type?: PurchaseType;
   journey?: JourneyStage;
   follow_up?: FollowUp;
   /** Leads that want this vehicle, from the Leads count of the inventory. */
@@ -169,20 +188,32 @@ export interface CreateLeadDto {
   first_name: string;
   last_name: string;
   phone: string;
+  mobile: string;
   email: string;
+  preferred_channel: PreferredChannel | null;
+  language_code: string | null;
+  email_opt_out: boolean;
+  sms_opt_out: boolean;
   store_id: string;
-  source: LeadSource;
-  campaign: string;
-  /** Null leaves the lead unassigned. */
+  status_code: LeadStatus;
+  source_id: LeadSource;
+  subsource_id: string | null;
+  campaign_id: string | null;
+  lead_type: LeadType | null;
+  /** The salesperson; null gives a new lead to the person who creates it. */
   owner_id: string | null;
-  bdc_agent_id: string | null;
-  journey_stage: JourneyStage;
-  purchase_type: LeadType;
+  bdc_ids: string[];
+  finance_advisor_id: string | null;
+  purchase_type: PurchaseType | null;
   vehicles: VehicleInterestDto[];
   /** Null amounts are not known yet. */
   profile: LeadProfile;
-  /** Required by the backend with a payment goal. */
-  payment_frequency?: PaymentFrequency;
+  payment_frequency: PaymentFrequency;
+  max_biweekly_budget: number | null;
+  has_trade: YesNo | null;
+  cosigner_available: YesNo | null;
+  /** YYYY-MM-DD */
+  store_visit_date: string | null;
   trade_in: TradeInDto | null;
   note: string;
 }
@@ -190,34 +221,23 @@ export interface CreateLeadDto {
 /** Fields of a lead that PATCH /leads/:id can change; the customer is changed on its own profile. */
 type LeadFieldsDto = Omit<
   CreateLeadDto,
-  'customer_id' | 'first_name' | 'last_name' | 'phone' | 'email'
+  | 'customer_id'
+  | 'first_name'
+  | 'last_name'
+  | 'phone'
+  | 'mobile'
+  | 'email'
+  | 'preferred_channel'
+  | 'language_code'
+  | 'email_opt_out'
+  | 'sms_opt_out'
+  | 'status_code'
 >;
 
 export interface NextActionDto {
   type: NextActionType;
   title: string;
   due_at: string;
-}
-
-/** Books a new appointment time or moves the booked one. */
-export interface BookAppointmentDto {
-  starts_at: string;
-  purpose: string;
-}
-
-export type AppointmentChange = 'confirmed' | 'no_show' | 'cancelled';
-
-interface CheckInDto {
-  action: 'check_in';
-}
-
-/** The customer left without buying (be back). */
-export interface CheckOutDto {
-  action: 'check_out';
-  had_test_drive: boolean;
-  got_numbers: boolean;
-  /** When to call the customer back. */
-  call_back_at: string;
 }
 
 /**
@@ -227,13 +247,16 @@ export interface CheckOutDto {
  */
 export interface UpdateLeadDto extends Partial<LeadFieldsDto> {
   /**
-   * open reopens a lost or junk lead. sold closes an open lead with its primary vehicle (the DMS makes
+   * An open status reopens a closed lead. sold closes an open lead with its primary vehicle (the DMS makes
    * the deal); not with work fields (409), and the lead never changes after it.
    */
   status_code?: LeadStatus;
-  /** Why the lead is lost or junk, up to 500 characters. */
+  /** Why the customer bought elsewhere or the lead is junk, up to 500 characters. */
   status_reason?: string;
   is_flagged?: boolean;
+  conversation_state?: ConversationState;
+  /** Ticks a step the dealership added; the work ticks the other steps (409). */
+  journey_step?: { code: JourneyStage; is_done: boolean };
   /** Null removes the next action. */
   next_action?: NextActionDto | null;
   /** The current action was done; a done call, message or email marks the lead contacted. */
@@ -243,7 +266,7 @@ export interface UpdateLeadDto extends Partial<LeadFieldsDto> {
   appointment_status?: AppointmentChange;
   showroom?: CheckInDto | CheckOutDto;
   /** Every item set to requested goes to the customer in one email. */
-  requested_items?: RequestedItem[];
+  requested_items?: RequestedItemDto[];
 }
 
 /** A request about one lead. */

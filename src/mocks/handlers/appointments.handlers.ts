@@ -50,10 +50,11 @@ export const appointmentsHandlers = [
         last_name: rest.join(' '),
         phone,
         email: '',
-        source: 'walk_in',
-        campaign: '',
-        owner_id: ownerId || null,
-        journey_stage: 'visit',
+        source_id: 'walk_in',
+        subsource_id: null,
+        campaign_id: null,
+        lead_type: 'retail',
+        is_in_showroom: true,
         purchase_type: 'finance',
         vehicles: [],
         note: '',
@@ -62,7 +63,6 @@ export const appointmentsHandlers = [
       vehicle.trim() ? [vehicle.trim()] : [],
       locationIdOf(request),
     );
-    lead.is_in_showroom = true;
     lead.is_untouched = false;
     lead.status_code = 'working';
     lead.log = createdLogOf(crmUserOf(request).name);

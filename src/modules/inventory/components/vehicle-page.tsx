@@ -71,15 +71,12 @@ export function VehiclePage({ id }: VehiclePageProps) {
       {tab === 'media' && <VehiclePhotos vehicle={vehicle} />}
       {tab === 'inspection' && <VehicleInspection vehicle={vehicle} />}
       {tab === 'leads' && (
-        <Card
-          title={`${INVENTORY_TEXT.LEADS} (${vehicle.leads.length})`}
-          className="flex min-h-0 flex-1 flex-col pt-3 [&>header]:mb-2"
-        >
+        <Card className="flex min-h-0 flex-1 flex-col">
           <VehicleLeads vehicle={vehicle} />
         </Card>
       )}
       {tab === 'timeline' && (
-        <Card title={INVENTORY_TEXT.TIMELINE}>
+        <Card>
           <VehicleTimeline vehicle={vehicle} />
         </Card>
       )}

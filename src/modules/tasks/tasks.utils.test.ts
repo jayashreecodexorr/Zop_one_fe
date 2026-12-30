@@ -18,6 +18,7 @@ describe('tasks', () => {
   it('shows a task of the backend: an sms is a message, other types are a task', () => {
     expect(toTask(ITEM)).toMatchObject({
       type: 'message',
+      task_type: 'sms',
       owner: { id: 'user', name: 'Sara Sales' },
       done_at: null,
     });
@@ -31,7 +32,9 @@ describe('tasks', () => {
   });
 
   it('sends the type of the backend and the time with its time zone', () => {
-    expect(toTaskStep({ type: 'task', title: 'Numbers', due_at: '2026-12-30T10:00' })).toEqual({
+    expect(
+      toTaskStep({ task_type: 'follow_up', title: ' Numbers ', due_at: '2026-12-30T10:00' }),
+    ).toEqual({
       task_type: 'follow_up',
       title: 'Numbers',
       due_at: new Date('2026-12-30T10:00').toISOString(),

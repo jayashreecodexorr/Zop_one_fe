@@ -1,4 +1,4 @@
-import { textOf } from '@/shared/utils/display-value';
+import { numberOf, textOf } from '@/shared/utils/display-value';
 import { VALIDATION_TEXT } from '@/shared/constants/validation.constants';
 import { CREDIT_ERRORS, NO_EMPLOYER } from './applicant-form.constants';
 import type {
@@ -43,6 +43,9 @@ export const newAddress = (type: AddressForm['address_type']): AddressForm => ({
   city: '',
   province: '',
   postal_code: '',
+  housing_status: '',
+  landlord_name: '',
+  monthly_housing_payment: '',
   ...durationOf(null),
 });
 
@@ -80,6 +83,9 @@ const addressFormOf = (address: ApplicantAddress): AddressForm[] =>
           city: address.city,
           province: address.province ?? '',
           postal_code: address.postal_code ?? '',
+          housing_status: address.housing_status ?? '',
+          landlord_name: address.landlord_name ?? '',
+          monthly_housing_payment: textOf(address.monthly_housing_payment ?? null),
           ...durationOf(address.duration_months),
         },
       ];
@@ -131,6 +137,7 @@ export const addressErrors = (row: AddressForm): ApplicantErrors => {
     postal_code: isCanada && !isPostalCode ? CREDIT_ERRORS.POSTAL_CODE : undefined,
     years: monthsOf(row) === null ? VALIDATION_TEXT.REQUIRED : undefined,
     months: durationError(row),
+    housing_status: row.address_type === 'current_home' ? needed(row.housing_status) : undefined,
   });
 };
 
@@ -150,6 +157,9 @@ export const homesBodyOf = (rows: AddressForm[]): HomeDto[] =>
   rows.map((row) => ({
     address_type: row.address_type,
     duration_months: monthsOf(row) ?? 0,
+    housing_status: row.housing_status || null,
+    landlord_name: row.landlord_name.trim() || null,
+    monthly_housing_payment: numberOf(row.monthly_housing_payment),
     place: {
       country_code: row.country_code,
       street_address: row.street_address.trim(),

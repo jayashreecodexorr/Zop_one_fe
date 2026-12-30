@@ -12,6 +12,7 @@ const HOME = {
   city: 'Brampton',
   province: 'ON',
   postal_code: 'l6p 1a2',
+  housing_status: 'rent' as const,
   years: '3',
   months: '4',
 };

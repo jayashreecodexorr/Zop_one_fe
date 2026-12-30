@@ -89,8 +89,8 @@ export function FormSelect<T extends string>({
           onChange={(next) => onChange(options.find((item) => item.value === next)?.value ?? '')}
           onClear={placeholder === undefined ? undefined : () => onChange('')}
           className={cn(
-            'flex w-full [&>button]:h-9 [&>button]:w-full [&>button]:rounded-lg [&>button]:border-line [&>button]:text-sm',
-            icon ? '[&>button]:pl-12' : '[&>button]:pl-3',
+            'flex w-full *:[[role=combobox]]:h-9 *:[[role=combobox]]:w-full *:[[role=combobox]]:rounded-lg *:[[role=combobox]]:border-line *:[[role=combobox]]:text-sm',
+            icon ? '*:[[role=combobox]]:pl-12' : '*:[[role=combobox]]:pl-3',
           )}
         />
       </div>

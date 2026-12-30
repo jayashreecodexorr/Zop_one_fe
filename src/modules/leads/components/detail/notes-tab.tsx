@@ -26,7 +26,7 @@ export function NotesTab({ lead }: LeadSectionProps) {
     <div className="flex h-full flex-col gap-2 overflow-y-auto p-2">
       <header className="flex items-center justify-between gap-2">
         <h2 className="text-subheading font-bold">
-          {NOTES_TEXT.NOTES} ({notes?.length ?? lead.notes_count})
+          {NOTES_TEXT.NOTES} ({notes?.length ?? lead.tab_counts.notes})
         </h2>
         {canChange && (
           <Button size="sm" variant="outline" onClick={() => setEditing(null)}>

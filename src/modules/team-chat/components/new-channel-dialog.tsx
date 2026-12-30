@@ -24,7 +24,7 @@ export function NewChannelDialog({ onCreated, onClose }: NewChannelDialogProps) 
       title={CHAT_TEXT.NEW_CHANNEL}
       submitLabel={CHAT_TEXT.CREATE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

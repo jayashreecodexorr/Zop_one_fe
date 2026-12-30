@@ -32,7 +32,7 @@ export function InventoryFilterButton({ filters, onApply }: InventoryFilterButto
       <IconButton
         icon={SlidersHorizontal}
         label={FILTER_TEXT.FILTERS}
-        count={chipsOf(filters).length}
+        count={chipsOf(filters, String).length}
         isActive={isOpen}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}

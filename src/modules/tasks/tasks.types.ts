@@ -1,4 +1,4 @@
-import type { NextActionDto, NextActionType } from '@/modules/leads';
+import type { NextActionType } from '@/modules/leads';
 import type { SelectOption, Tone } from '@/shared/types/common.types';
 import type { UserSummary } from '@/shared/types/user.types';
 
@@ -6,12 +6,14 @@ export type TaskView = 'mine' | 'team';
 
 export type TaskGroup = 'overdue' | 'today' | 'upcoming' | 'done';
 
-/** A follow-up step with a customer: Call, Message, Email or Task. */
+/** A follow-up step with a customer. */
 export interface Task {
   id: string;
   lead_id: string | null;
   customer: string;
+  /** Its icon, which is also what it is as the next action of the lead. */
   type: NextActionType;
+  task_type: TaskType;
   title: string;
   due_at: string;
   owner: UserSummary;
@@ -19,7 +21,6 @@ export interface Task {
   done_at: string | null;
 }
 
-/** Types of the backend; the CRM shows them as Call, Message, Email or Task. */
 export type TaskType =
   'call' | 'sms' | 'email' | 'follow_up' | 'collect_documents' | 'reschedule' | 'other';
 
@@ -43,6 +44,12 @@ export interface TaskStepDto {
   due_at: string;
 }
 
+/** The form of a task; its time is the value of a datetime-local field. */
+export interface TaskValues extends TaskStepDto {
+  /** Empty gives it to the salesperson of the lead. */
+  assigned_to: string;
+}
+
 /** Body of POST /tasks/:id/complete. */
 export interface CompleteTaskBody {
   next: TaskStepDto | null;
@@ -51,6 +58,7 @@ export interface CompleteTaskBody {
 /** Body of POST /tasks. */
 export interface CreateTaskBody extends TaskStepDto {
   lead_id: string;
+  assigned_to?: string;
 }
 
 /** GET /tasks as the backend sends it. */
@@ -70,7 +78,7 @@ export interface TaskList {
 
 export interface TaskArgs {
   view: TaskView;
-  type?: NextActionType;
+  type?: TaskType;
   owner?: string;
   due?: Exclude<TaskGroup, 'done'>;
   /** Every task of this lead the user may see, done ones too; view is then ignored. */
@@ -79,7 +87,7 @@ export interface TaskArgs {
 
 /** What POST /tasks/:id/complete saves; `next` becomes a new task for the same customer. */
 export interface CompleteTaskDto {
-  next: NextActionDto | null;
+  next: TaskStepDto | null;
 }
 
 export interface CompleteTaskArgs extends CompleteTaskDto {
@@ -87,9 +95,7 @@ export interface CompleteTaskArgs extends CompleteTaskDto {
 }
 
 /** What POST /tasks saves. */
-export interface CreateTaskDto extends NextActionDto {
-  lead_id: string;
-}
+export type CreateTaskDto = CreateTaskBody;
 
 export interface TaskGroupConfig {
   label: string;
@@ -97,7 +103,7 @@ export interface TaskGroupConfig {
 }
 
 export interface TaskFilters {
-  type?: NextActionType;
+  type?: TaskType;
   owner?: string;
   due?: Exclude<TaskGroup, 'done'>;
 }
@@ -124,6 +130,15 @@ export interface TaskGroupSectionProps {
 export interface TaskDoneDialogProps {
   task: Task;
   onClose: () => void;
+}
+
+export interface TaskFieldsProps {
+  values: TaskValues;
+  /** Hides the person: a next step stays with who did the last one. */
+  hasOwner?: boolean;
+  /** Shows the errors after the first submit. */
+  isChecked: boolean;
+  onChange: (patch: Partial<TaskValues>) => void;
 }
 
 export interface AddTaskDialogProps {

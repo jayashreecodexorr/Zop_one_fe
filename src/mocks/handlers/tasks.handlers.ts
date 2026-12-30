@@ -7,7 +7,6 @@ import {
   TASK_TYPE_OF,
   type CompleteTaskBody,
   type CreateTaskBody,
-  type Task,
   type TaskItem,
   type TaskStepDto,
   type TaskView,
@@ -22,7 +21,7 @@ import type { IdParams, MockTask, TaskStat } from '../mocks.types';
 
 const ON_TIME_DEFAULT = 80;
 
-const groupOf = (task: Task): 'overdue' | 'today' | 'upcoming' | 'done' => {
+const groupOf = (task: MockTask): 'overdue' | 'today' | 'upcoming' | 'done' => {
   if (task.done_at) return 'done';
   const day = task.due_at.slice(0, 10);
   if (day < TODAY_DATE) return 'overdue';
@@ -58,7 +57,7 @@ const stepOf = ({ task_type: type, title, due_at: dueAt }: TaskStepDto): NextAct
   due_at: toLocal(dueAt),
 });
 
-const byDue = (a: Task, b: Task): number => a.due_at.localeCompare(b.due_at);
+const byDue = (a: MockTask, b: MockTask): number => a.due_at.localeCompare(b.due_at);
 
 export const tasksHandlers = [
   http.get<never>(apiUrl('/tasks'), ({ request }) => {

@@ -41,7 +41,8 @@ export interface UpdateNoteArgs {
  */
 export interface LeadInquiry {
   id: string;
-  source: LeadSource;
+  source_id: LeadSource;
+  campaign_id: string | null;
   /** Null when it was added by hand and not from a message. */
   channel: Channel | null;
   /** What it is about; absent on demo leads. */
@@ -53,12 +54,13 @@ export interface LeadInquiry {
   received_at: string;
 }
 
-export type InquiryType =
-  'availability' | 'price' | 'finance' | 'trade' | 'only_sell' | 'test_drive' | 'general';
+/** A code of the dealership's own list, for example availability. */
+export type InquiryType = string;
 
 /** Body of POST /leads/:id/inquiries, which answers with the whole list. */
 export interface CreateInquiryDto {
-  source: LeadSource;
+  source_id: LeadSource;
+  campaign_id: string | null;
   inquiry_type: InquiryType | null;
   /** A vehicle of this lead. */
   vehicle_interest_id: string | null;

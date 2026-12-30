@@ -23,7 +23,8 @@ export interface Vehicle {
   trim: string;
   exterior_colour: string;
   condition: VehicleCondition;
-  odometer_km: number;
+  /** Null when the DMS did not send it. */
+  odometer_km: number | null;
   advertised_price: number;
   /** Empty when there is no photo. */
   image_url: string;
@@ -99,17 +100,17 @@ interface ReadinessChecks {
 interface VehicleSpec {
   /** For example "Certified" or "Demo". */
   vehicle_type: string | null;
-  body: string | null;
+  body_style: string | null;
   doors: number | null;
   /** Litres. */
   displacement: number | null;
   cylinders: number | null;
-  passengers: number | null;
-  fuel: string | null;
+  seats: number | null;
+  fuel_type: string | null;
   engine: string | null;
   transmission: string | null;
   drivetrain: string | null;
-  interior: string | null;
+  interior_colour: string | null;
   location: string | null;
 }
 
@@ -133,6 +134,8 @@ export interface VehicleLead {
   id: string;
   name: string;
   journey_stage: string;
+  /** The name of that step at this dealership. */
+  journey_label: string;
   owner: UserSummary | null;
   last_activity_at: string | null;
 }

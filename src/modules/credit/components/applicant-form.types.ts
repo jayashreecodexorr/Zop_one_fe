@@ -32,6 +32,9 @@ export interface AddressForm extends DurationForm, FormRow {
   city: string;
   province: string;
   postal_code: string;
+  housing_status: HousingStatus | '';
+  landlord_name: string;
+  monthly_housing_payment: string;
 }
 
 export interface JobForm extends DurationForm, FormRow {
@@ -57,8 +60,6 @@ export interface ApplicantForm {
   licence_province: string;
   licence_expiry: string;
   sin: string;
-  housing_status: HousingStatus | '';
-  monthly_housing_payment: string;
   gross_monthly_income: string;
   other_monthly_income: string;
   other_income_description: string;

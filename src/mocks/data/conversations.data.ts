@@ -1,7 +1,7 @@
 import type { ConversationList, TimelineEvent } from '@/modules/conversations';
-import { LEAD_SOURCES } from '@/modules/leads';
 import { activityAt, december } from '../mock-utils';
 import type { ConversationSeed, MockConversation, MockLead } from '../mocks.types';
+import { sourceName } from './lead-labels.data';
 import { noteCustomerReply } from './lead-profile.data';
 import { LEADS } from './leads.data';
 import { RECORDING_URL } from './recording.data';
@@ -105,8 +105,8 @@ export const CONVERSATIONS: MockConversation[] = SEEDS.map(({ at, ...seed }, ind
     ...seed,
     id: conversationIdOf(lead.id),
     lead_id: lead.id,
-    source: LEAD_SOURCES[lead.source],
-    campaign: lead.campaign,
+    source: sourceName(lead.source_id),
+    campaign: lead.campaign_id,
     last_message_at: at,
     owner_id: lead.owner?.id,
     is_closed: index >= CLOSED_FROM,
@@ -177,7 +177,7 @@ const buildTimeline = (conversationId: string): TimelineEvent[] => {
       id: 'event-1',
       type: 'system',
       title: 'New lead received',
-      description: [LEAD_SOURCES[lead.source], lead.campaign].filter(Boolean).join(' • '),
+      description: [sourceName(lead.source_id), lead.campaign_id].filter(Boolean).join(' • '),
       at: conversation ? december(1, '11:00') : activityAt(lead),
     },
   ];

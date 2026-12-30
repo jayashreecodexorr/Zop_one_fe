@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Form } from '@/shared/components/ui/form';
 import { ROUTES } from '@/shared/constants/routes.constants';
-import { COMMON_TEXT } from '@/shared/constants/text.constants';
 import { useAcceptInviteMutation } from '../auth.api';
 import { AUTH_TEXT } from '../auth.constants';
 import type { InviteWizardProps, NewPasswordValues } from '../auth.types';
@@ -48,9 +47,8 @@ export function InviteWizard({ token, invite }: InviteWizardProps) {
       >
         <Form
           submitLabel={AUTH_TEXT.ACCEPT}
-          busyLabel={isLoading ? COMMON_TEXT.BUSY : undefined}
           error={error}
-          isDisabled={isLoading}
+          isBusy={isLoading}
           onSubmit={(event) => {
             event.preventDefault();
             void accept();

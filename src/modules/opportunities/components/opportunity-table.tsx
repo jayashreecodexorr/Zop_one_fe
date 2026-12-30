@@ -6,8 +6,9 @@ import { Table } from '@/shared/components/ui/table';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format-date';
-import { LIST_HEADERS, OPPORTUNITY_TEXT, STAGES } from '../opportunities.constants';
+import { dotOf, LIST_HEADERS, OPPORTUNITY_TEXT } from '../opportunities.constants';
 import type { OpportunityTableProps } from '../opportunities.types';
+import { stageLabel } from '../opportunities.utils';
 import { SearchX } from 'lucide-react';
 
 const CELL = 'px-1.5 py-2';
@@ -40,8 +41,8 @@ export function OpportunityTable({ board }: OpportunityTableProps) {
           </td>
           <td className={CELL}>
             <span className="flex items-center gap-1.5">
-              <span className={cn('size-2 rounded-full', STAGES[card.stage].dot)} />
-              {STAGES[card.stage].label}
+              <span className={cn('size-2 rounded-full', dotOf(card.stage))} />
+              {stageLabel(board, card.stage)}
             </span>
           </td>
           <td className={CELL}>

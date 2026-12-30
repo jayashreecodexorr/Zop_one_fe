@@ -12,7 +12,7 @@ import {
 } from '../mock-utils';
 import type { IdParams, MockLead } from '../mocks.types';
 
-const CLOSED = new Set(['sold', 'lost', 'junk']);
+const CLOSED = new Set(['sold', 'bought_elsewhere', 'junk_lead']);
 /** Seeded spread of "customer since": most customers came months before their latest lead. */
 const SINCE_SPREAD_MONTHS = 9;
 
@@ -39,6 +39,14 @@ const customersOf = (leads: MockLead[]): Customer[] => {
       byEmail.set(lead.email, {
         id: lead.id.replace('lead', 'customer'),
         name: lead.name,
+        first_name: lead.name.split(' ')[0] ?? '',
+        last_name: lead.name.split(' ').slice(1).join(' '),
+        mobile: '',
+        preferred_channel: null,
+        language_code: null,
+        email_opt_out: false,
+        sms_opt_out: false,
+        row_version: 1,
         phone: lead.phone,
         email: lead.email,
         leads_count: 1,
@@ -102,7 +110,7 @@ export const customersHandlers = [
           id: lead.id,
           status_code: lead.status_code,
           journey_stage: lead.journey_stage,
-          source: lead.source,
+          source_id: lead.source_id,
           vehicle: lead.vehicles[0] ?? null,
           owner: lead.owner,
           created_at: activityAt(lead),

@@ -1,16 +1,11 @@
 import { PencilLine, Plus, UserRound, Wallet } from 'lucide-react';
+import { useLeadOptions } from '@/modules/leads';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
-import {
-  CREDIT_TEXT,
-  HOUSING_OPTIONS,
-  MARITAL_OPTIONS,
-  RELATIONSHIP_OPTIONS,
-  ROLES,
-} from '../credit.constants';
+import { CREDIT_TEXT } from '../credit.constants';
 import type { ApplicantSectionProps } from './credit-props.types';
-import { dayOrDash, labelOf, moneyOrDash, textOrDash } from '@/shared/utils/display-value';
+import { dayOrDash, moneyOrDash, textOrDash } from '@/shared/utils/display-value';
 import { InfoBlock } from '@/shared/components/ui/info-block';
 import { DetailGrid } from '@/shared/components/ui/detail-grid';
 import { AddressSection } from './address-section';
@@ -24,8 +19,10 @@ export function ApplicantSection({
   onAddCoApplicant,
   onEdit,
 }: ApplicantSectionProps) {
+  const { labelOf } = useLeadOptions();
   const isPrimary = applicant.role === 'primary';
   const masked = { leadId: application.lead_id, applicantId: applicant.id } as const;
+  const home = applicant.addresses.find(({ address_type: type }) => type === 'current_home');
   const name = `${applicant.first_name} ${applicant.last_name}`.trim();
 
   return (
@@ -33,7 +30,9 @@ export function ApplicantSection({
       <InfoBlock
         icon={UserRound}
         title={isPrimary ? CREDIT_TEXT.APPLICANT : name}
-        badge={!isPrimary && <Badge tone="primary">{ROLES[applicant.role]}</Badge>}
+        badge={
+          !isPrimary && <Badge tone="primary">{labelOf('co_applicant_role', applicant.role)}</Badge>
+        }
         action={
           isPrimary ? (
             <Button
@@ -60,7 +59,7 @@ export function ApplicantSection({
               : [
                   {
                     label: CREDIT_TEXT.RELATIONSHIP,
-                    value: labelOf(RELATIONSHIP_OPTIONS, applicant.relationship),
+                    value: labelOf('relationship', applicant.relationship),
                   },
                 ]),
             { label: CREDIT_TEXT.DATE_OF_BIRTH, value: dayOrDash(applicant.date_of_birth) },
@@ -77,18 +76,18 @@ export function ApplicantSection({
             },
             {
               label: CREDIT_TEXT.MARITAL,
-              value: labelOf(MARITAL_OPTIONS, applicant.marital_status),
+              value: labelOf('marital_status', applicant.marital_status),
             },
             {
               label: CREDIT_TEXT.RESIDENCE,
-              value: labelOf(HOUSING_OPTIONS, applicant.housing_status),
+              value: labelOf('housing_status', home?.housing_status),
             },
             {
               label:
-                applicant.housing_status === 'rent'
+                home?.housing_status === 'rent'
                   ? CREDIT_TEXT.MONTHLY_RENT
                   : CREDIT_TEXT.MONTHLY_HOUSING,
-              value: moneyOrDash(applicant.monthly_housing_payment),
+              value: moneyOrDash(home?.monthly_housing_payment ?? null),
             },
           ]}
         />

@@ -1,5 +1,4 @@
 import { Form } from '@/shared/components/ui/form';
-import { COMMON_TEXT } from '@/shared/constants/text.constants';
 import { useForm } from '@/shared/hooks/use-form';
 import { AUTH_TEXT, NEW_PASSWORD_RULES } from '../auth.constants';
 import type { InvitePasswordStepProps } from '../auth.types';
@@ -14,8 +13,7 @@ export function InvitePasswordStep({ error, isBusy, onSubmit }: InvitePasswordSt
     <Form
       submitLabel={AUTH_TEXT.ACCEPT}
       error={error}
-      busyLabel={isBusy ? COMMON_TEXT.BUSY : undefined}
-      isDisabled={isBusy}
+      isBusy={isBusy}
       onSubmit={form.submit(onSubmit)}
     >
       <NewPasswordFields field={form.field} />

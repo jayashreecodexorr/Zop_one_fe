@@ -1,23 +1,18 @@
+import { useLeadOptions } from '@/modules/leads';
 import { SelectField } from '@/shared/components/ui/select';
 import { TextField } from '@/shared/components/ui/text-field';
 import {
   APPLICANT_FORM_TEXT as TEXT,
   APPLICANT_LIMITS,
-  PROVINCE_OPTIONS,
   SIN_LENGTH,
 } from '../applicant-form.constants';
-import {
-  CREDIT_TEXT,
-  HOUSING_OPTIONS,
-  MARITAL_OPTIONS,
-  RELATIONSHIP_OPTIONS,
-  ROLE_OPTIONS,
-} from '../credit.constants';
+import { CREDIT_TEXT } from '../credit.constants';
 import type { PersonalFieldsProps } from './applicant-form.types';
 import { FormSection, SelectError } from './form-section';
 
-/** Name, birth date, licence, SIN and home payment. */
+/** Name, birth date, licence and SIN. */
 export function PersonalFields({ form, errors, applicant, onChange }: PersonalFieldsProps) {
+  const { optionsOf } = useLeadOptions();
   /** The saved number stays masked; typing a new one replaces it. */
   const savedHint = (masked: string | null | undefined) =>
     masked && <p className="text-muted text-xs">{`${TEXT.SAVED} ${masked}. ${TEXT.KEEP}`}</p>;
@@ -29,7 +24,7 @@ export function PersonalFields({ form, errors, applicant, onChange }: PersonalFi
           <>
             <SelectField
               label={CREDIT_TEXT.ROLE}
-              options={ROLE_OPTIONS}
+              options={optionsOf('co_applicant_role', form.role)}
               value={form.role}
               onChange={(role) => role && onChange({ role })}
               isRequired
@@ -37,7 +32,7 @@ export function PersonalFields({ form, errors, applicant, onChange }: PersonalFi
             <SelectError message={errors.relationship}>
               <SelectField
                 label={CREDIT_TEXT.RELATIONSHIP}
-                options={RELATIONSHIP_OPTIONS}
+                options={optionsOf('relationship', form.relationship)}
                 value={form.relationship}
                 onChange={(relationship) => onChange({ relationship })}
                 placeholder={CREDIT_TEXT.RELATIONSHIP}
@@ -69,7 +64,7 @@ export function PersonalFields({ form, errors, applicant, onChange }: PersonalFi
         />
         <SelectField
           label={CREDIT_TEXT.MARITAL}
-          options={MARITAL_OPTIONS}
+          options={optionsOf('marital_status', form.marital_status)}
           value={form.marital_status}
           onChange={(maritalStatus) => onChange({ marital_status: maritalStatus })}
           placeholder={CREDIT_TEXT.MARITAL}
@@ -98,7 +93,7 @@ export function PersonalFields({ form, errors, applicant, onChange }: PersonalFi
         </div>
         <SelectField
           label={TEXT.LICENCE_PROVINCE}
-          options={PROVINCE_OPTIONS}
+          options={optionsOf('province', form.licence_province)}
           value={form.licence_province}
           onChange={(province) => onChange({ licence_province: province })}
           placeholder={TEXT.LICENCE_PROVINCE}
@@ -109,19 +104,6 @@ export function PersonalFields({ form, errors, applicant, onChange }: PersonalFi
           value={form.licence_expiry}
           onChange={({ target }) => onChange({ licence_expiry: target.value })}
           error={errors.licence_expiry}
-        />
-        <SelectField
-          label={CREDIT_TEXT.RESIDENCE}
-          options={HOUSING_OPTIONS}
-          value={form.housing_status}
-          onChange={(housingStatus) => onChange({ housing_status: housingStatus })}
-          placeholder={CREDIT_TEXT.RESIDENCE}
-        />
-        <TextField
-          label={`${CREDIT_TEXT.MONTHLY_HOUSING} ($)`}
-          inputMode="numeric"
-          value={form.monthly_housing_payment}
-          onChange={({ target }) => onChange({ monthly_housing_payment: target.value })}
         />
       </div>
     </FormSection>

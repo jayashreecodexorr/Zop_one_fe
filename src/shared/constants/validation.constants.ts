@@ -16,6 +16,8 @@ export const TEXTAREA_MAX = 1000;
 export const POSTAL_CODE_MAX = 12;
 /** Names of roles and teams. */
 export const SHORT_NAME_MAX = 40;
+/** An entry a user adds to a list, for example a lead source. */
+export const OPTION_NAME_MAX = 60;
 
 export const VALIDATION_TEXT = {
   REQUIRED: 'This field is required.',

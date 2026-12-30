@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { FormDialog } from '@/shared/components/ui/form';
 import { SelectField } from '@/shared/components/ui/select';
 import { TextField } from '@/shared/components/ui/text-field';
@@ -6,7 +7,6 @@ import {
   APPLICANT_FORM_TEXT as TEXT,
   APPLICANT_LIMITS,
   HOME_OPTIONS,
-  PROVINCE_OPTIONS,
 } from '../applicant-form.constants';
 import { addressErrors } from '../applicant-rows.utils';
 import { CREDIT_TEXT } from '../credit.constants';
@@ -24,6 +24,7 @@ export function AddressDialog({
   onClose,
 }: RowDialogProps<AddressForm>) {
   const [form, setForm] = useState(row);
+  const { optionsOf } = useLeadOptions();
   const [isChecked, setIsChecked] = useState(false);
   const errors = isChecked ? addressErrors(form) : {};
   const change = (patch: Partial<AddressForm>) => setForm((current) => ({ ...current, ...patch }));
@@ -33,7 +34,7 @@ export function AddressDialog({
       title={isNew ? TEXT.ADD_ADDRESS : TEXT.EDIT_ADDRESS}
       submitLabel={CREDIT_TEXT.SAVE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       size="lg"
       onSubmit={(event) => {
         event.preventDefault();
@@ -74,7 +75,7 @@ export function AddressDialog({
           <SelectError message={errors.province}>
             <SelectField
               label={TEXT.PROVINCE}
-              options={PROVINCE_OPTIONS}
+              options={optionsOf('province', form.province)}
               value={form.province}
               onChange={(province) => change({ province })}
               placeholder={TEXT.PROVINCE}
@@ -90,6 +91,27 @@ export function AddressDialog({
             isRequired
           />
         </div>
+        <SelectError message={errors.housing_status}>
+          <SelectField
+            label={CREDIT_TEXT.RESIDENCE}
+            options={optionsOf('housing_status', form.housing_status)}
+            value={form.housing_status}
+            onChange={(status) => change({ housing_status: status })}
+            placeholder={CREDIT_TEXT.RESIDENCE}
+            isRequired={form.address_type === 'current_home'}
+          />
+        </SelectError>
+        <TextField
+          label={`${form.housing_status === 'rent' ? CREDIT_TEXT.MONTHLY_RENT : CREDIT_TEXT.MONTHLY_HOUSING} ($)`}
+          inputMode="numeric"
+          value={form.monthly_housing_payment}
+          onChange={({ target }) => change({ monthly_housing_payment: target.value })}
+        />
+        <TextField
+          label={TEXT.LANDLORD}
+          value={form.landlord_name}
+          onChange={({ target }) => change({ landlord_name: target.value })}
+        />
       </div>
     </FormDialog>
   );

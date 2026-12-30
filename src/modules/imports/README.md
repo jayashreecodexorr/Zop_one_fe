@@ -4,8 +4,7 @@ One import for leads, customers and inventory: the same wizard (Upload → Map c
 with a type. Entry points: **Import leads** on Create Lead (`type=leads`) and **Import** on the inventory
 (`/inventory/import`, `type=inventory`). Customers has no entry point yet; the type is in the contract.
 
-Types: `imports.types.ts`. Mock: `src/mocks/data/imports.data.ts` and `src/mocks/handlers/imports.handlers.ts` (the
-same sample sheet of the type for any file). **Built in the backend** (CSV only). Replaces `POST /inventory/import/preview`,
+Types: `imports.types.ts`. **Built in the backend** (CSV only); there is no mock. Replaces `POST /inventory/import/preview`,
 `POST /inventory/import` and `POST /leads/import`.
 
 ## Endpoints
@@ -23,13 +22,13 @@ An unknown, used, other user's or other-type `file_id`: 422 LINK_EXPIRED "The fi
 | Type        | Fields                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Needed                                      |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `inventory` | `stock_number`, `vin`, `year`, `make`, `model_trim` (split into model and trim) or `model` + `trim`, `exterior_colour`, `condition`, `availability`, `odometer_km`, `advertised_price`, `special_price`, `odometer_unit` (miles are converted), `stock_date`, `sub_status`, `interior_colour`, `body_style`, `seats`, `doors`, `engine`, `displacement`, `transmission`, `drivetrain`, `fuel_type`, `photos` (links), `description`, `features`, `location` (read, not used: one location per dealership), `skip` | stock number, VIN, year, make, model, price |
-| `leads`     | `full_name` (split into first and last; a "Name" column is guessed as it), `first_name`, `last_name`, `phone`, `email`, `source` (by label; unknown is website), `purchase_type` (unknown is cash), `vehicle` (stock number or VIN), `notes`, `skip`                                                                                                                                                                                                                                                              | a name, and a phone or an email             |
+| `leads`     | `full_name` (split into first and last; a "Name" column is guessed as it), `first_name`, `last_name`, `phone`, `email`, `source` (by label; unknown is website), `purchase_type` (`cash`, `finance`, `undecided`; unknown is null), `vehicle` (stock number or VIN), `notes`, `skip`                                                                                                                                                                                                                              | a name, and a phone or an email             |
 | `customers` | `full_name`, `first_name`, `last_name`, `phone`, `email`, `skip`                                                                                                                                                                                                                                                                                                                                                                                                                                                  | a name, and a phone or an email             |
 
 ## Rules
 
 - **Results:** `new`, `update`, `skip` (a repeat inside the file: same phone/email, or same stock number for
-  inventory; the first row wins, message "Same as row N; only the first one is used") and `error` (cannot be saved).
+  inventory; the last row wins, message "Same as row N; only the last one is used") and `error` (cannot be saved).
 - **Leads:** same phone or email = same customer. If that customer has an open lead, it is updated (contact details
   filled in, notes pinned): `update`, no second lead. Otherwise a new lead for that customer: `new`.
 - **Customers** match by phone (last 10 digits) or email (no case); **vehicles** by VIN or stock number.

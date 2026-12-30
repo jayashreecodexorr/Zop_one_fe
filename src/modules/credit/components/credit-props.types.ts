@@ -1,3 +1,4 @@
+import type { InstallmentFrequency } from '@/modules/vehicle-interest';
 import type {
   CreditApplicant,
   CreditApplication,
@@ -48,6 +49,9 @@ export interface DecisionForm {
   approved_amount: string;
   interest_rate_pct: string;
   term_months: string;
+  estimated_payment: string;
+  payment_frequency: InstallmentFrequency | '';
+  approval_expiry: string;
   down_payment_required: string;
   conditions: CreditCondition[];
   decision_notes: string;

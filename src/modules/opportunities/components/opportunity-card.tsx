@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { memo } from 'react';
 import { useCan } from '@/modules/auth';
-import { LEAD_SOURCES } from '@/modules/leads';
+import { useLeadOptions } from '@/modules/leads';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
@@ -87,6 +87,7 @@ export function OpportunityCardView({
   onOpenDialog,
   isOverlay = false,
 }: OpportunityCardViewProps) {
+  const { labelOf } = useLeadOptions();
   const { owner } = card;
   return (
     <div
@@ -113,7 +114,7 @@ export function OpportunityCardView({
         {card.vehicle}
         {card.more_vehicles > 0 && <span className="text-muted"> +{card.more_vehicles}</span>}
       </p>
-      <p className="text-muted">{LEAD_SOURCES[card.source]}</p>
+      <p className="text-muted">{labelOf('lead_source', card.source_id)}</p>
       <CardStatus card={card} onOpenDialog={onOpenDialog} />
       <div className="border-line text-muted flex items-center justify-between border-t pt-1.5">
         {owner ? (

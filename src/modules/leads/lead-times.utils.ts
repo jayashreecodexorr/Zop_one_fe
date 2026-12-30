@@ -14,7 +14,11 @@ export const withTimes = (body: UpdateLeadDto, change: (time: string) => string)
     ...body,
     ...(nextAction && { next_action: { ...nextAction, due_at: change(nextAction.due_at) } }),
     ...(appointment && {
-      appointment: { ...appointment, starts_at: change(appointment.starts_at) },
+      appointment: {
+        ...appointment,
+        starts_at: change(appointment.starts_at),
+        ...(appointment.ends_at && { ends_at: change(appointment.ends_at) }),
+      },
     }),
     ...(showroom?.action === 'check_out' && {
       showroom: { ...showroom, call_back_at: change(showroom.call_back_at) },

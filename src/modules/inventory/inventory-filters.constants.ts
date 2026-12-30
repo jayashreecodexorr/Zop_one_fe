@@ -1,14 +1,9 @@
 import type { SelectOption } from '@/shared/types/common.types';
 import type { DayRangeLook, RangeKey } from './inventory-filters.types';
-import { VEHICLE_STATUSES } from './inventory.constants';
-import type { InventoryTab, VehicleCondition, VehicleStatus } from './inventory.types';
+import type { InventoryTab, VehicleCondition } from './inventory.types';
 
 /** Every vehicle when the URL has no `status`. */
 export const DEFAULT_TAB: InventoryTab = 'all';
-
-export const STATUS_OPTIONS: readonly SelectOption<VehicleStatus>[] = (
-  ['in_stock', 'in_transit', 'reserved', 'sold', 'unavailable'] as const
-).map((value) => ({ value, label: VEHICLE_STATUSES[value].label }));
 
 export const RANGE_KEYS: readonly RangeKey[] = [
   'min_days',

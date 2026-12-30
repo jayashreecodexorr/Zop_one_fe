@@ -2,8 +2,11 @@ import type { LeadAppointment, LeadNextAction, LeadSource, LeadStatus } from '@/
 import type { SelectOption } from '@/shared/types/common.types';
 import type { UserSummary } from '@/shared/types/user.types';
 
-/** Columns of the board. Visit and test drive share one column; Sold is not a column. */
-export type OpportunityStage = 'new' | 'contacted' | 'appointment' | 'visit' | 'numbers';
+/**
+ * A column of the board: the code of a journey step of the dealership. Visit and test drive share
+ * one column; Sold is not a column.
+ */
+export type OpportunityStage = string;
 
 export type OpportunityView = 'mine' | 'all';
 
@@ -16,6 +19,16 @@ export interface StageCount<T extends string> {
   count: number;
 }
 
+/** A column with its name, as the backend sends it. */
+export interface PipelineStage extends StageCount<OpportunityStage> {
+  label: string;
+}
+
+export interface BoardStage extends PipelineStage {
+  /** A step the dealership added: a card dropped here marks it done. */
+  is_manual: boolean;
+}
+
 /** An open lead as a card of the board. */
 export interface OpportunityCard {
   lead_id: string;
@@ -24,7 +37,7 @@ export interface OpportunityCard {
   vehicle: string;
   /** How many more vehicles the customer looks at. */
   more_vehicles: number;
-  source: LeadSource;
+  source_id: LeadSource;
   stage: OpportunityStage;
   /** Null while nobody works on the lead. */
   owner: UserSummary | null;
@@ -40,14 +53,14 @@ export interface OpportunityCard {
 
 /** Response of GET /opportunities. Counts of the tabs ignore the filters; `all` is null without leads.viewAll. */
 export interface OpportunityBoard {
-  stages: StageCount<OpportunityStage>[];
+  stages: BoardStage[];
   items: OpportunityCard[];
   tabs: { mine: number; all: number | null; lost: number };
 }
 
 export interface OpportunityFilters {
   owner?: string;
-  source?: LeadSource;
+  source_id?: LeadSource;
   /** Part of the vehicle name, for example "Civic". */
   vehicle?: string;
   /** Only cards at least this many days in their stage. */
@@ -64,14 +77,14 @@ export interface LostOpportunity {
   lead_id: string;
   name: string;
   vehicle: string;
-  status_code: Extract<LeadStatus, 'lost' | 'junk'>;
+  status_code: Extract<LeadStatus, 'bought_elsewhere' | 'junk_lead'>;
   /** The text typed when the lead was closed. */
   reason: string | null;
   lost_at: string;
   owner: UserSummary | null;
 }
 
-/** A card dropped on a column: PATCH /leads/:id with the journey stage of the column. */
+/** A card dropped on a column of a step the dealership added: PATCH /leads/:id marks it done. */
 export interface MoveStageArgs {
   id: string;
   stage: OpportunityStage;
@@ -90,12 +103,6 @@ export interface OpportunityTabConfig {
   value: OpportunityTab;
   label: string;
   href: string;
-}
-
-export interface StageConfig {
-  label: string;
-  /** Color of the dot in the column header. */
-  dot: string;
 }
 
 export interface OpportunitiesPageProps {
@@ -118,8 +125,7 @@ export interface OpportunityBoardProps {
 }
 
 export interface BoardColumnProps {
-  stage: OpportunityStage;
-  count: number;
+  column: BoardStage;
   items: OpportunityCard[];
   isLoading: boolean;
   onOpenDialog: (target: LeadDialogTarget) => void;

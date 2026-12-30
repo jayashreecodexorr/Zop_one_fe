@@ -29,7 +29,7 @@ export function InviteUserDialog({ team, member, onClose }: InviteUserDialogProp
       title={member ? `${SETTINGS_TEXT.EDIT} ${member.name}` : SETTINGS_TEXT.INVITE_TITLE}
       submitLabel={member ? SETTINGS_TEXT.SAVE : SETTINGS_TEXT.INVITE}
       error={inviting.error ?? updating.error}
-      isDisabled={inviting.isLoading || updating.isLoading}
+      isBusy={inviting.isLoading || updating.isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

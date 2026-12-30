@@ -2,6 +2,7 @@ import { CircleQuestionMark, TriangleAlert, X } from 'lucide-react';
 import { useState } from 'react';
 import { COMMON_TEXT } from '../../constants/text.constants';
 import { INPUT_MAX } from '../../constants/validation.constants';
+import { busyTextOf } from '../../utils/busy-text';
 import { cn } from '../../utils/cn';
 import { Button } from './button';
 import { FormError } from './form';
@@ -83,7 +84,7 @@ export function ConfirmDialog({
           onClick={onConfirm}
           className="h-10"
         >
-          {isLoading ? COMMON_TEXT.BUSY : confirmLabel}
+          {isLoading ? busyTextOf(confirmLabel) : confirmLabel}
         </Button>
       </footer>
       {/* Last, so the dialog opens with the focus on the field or on Cancel */}

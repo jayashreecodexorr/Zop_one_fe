@@ -59,6 +59,11 @@ export interface ApplicantAddress {
   postal_code: string | null;
   /** Years and months as total months. */
   duration_months: number;
+  /** The housing fields are of homes only. */
+  housing_status?: HousingStatus | null;
+  landlord_name?: string | null;
+  /** 0 is no payment, null is not known. */
+  monthly_housing_payment?: number | null;
 }
 
 export interface Employment {
@@ -87,6 +92,10 @@ export interface PlaceDto {
 export interface HomeDto {
   address_type: HomeType;
   duration_months: number;
+  /** Required for the current home. */
+  housing_status: HousingStatus | null;
+  landlord_name: string | null;
+  monthly_housing_payment: number | null;
   place: PlaceDto;
 }
 
@@ -104,9 +113,6 @@ interface ApplicantFields {
   marital_status: MaritalStatus | null;
   licence_province: string | null;
   licence_expiry: string | null;
-  housing_status: HousingStatus | null;
-  /** Current home only; 0 is no payment, null is not known. */
-  monthly_housing_payment: number | null;
   gross_monthly_income: number | null;
   pay_frequency: PayFrequency | null;
   other_monthly_income: number | null;

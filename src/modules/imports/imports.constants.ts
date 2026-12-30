@@ -48,7 +48,7 @@ export const IMPORT_TYPES: Readonly<Record<ImportType, ImportTypeLook>> = {
     fields: [
       ...PERSON_FIELDS,
       { value: 'source', label: 'Source' },
-      { value: 'purchase_type', label: 'Lead type' },
+      { value: 'purchase_type', label: 'Purchase type' },
       { value: 'vehicle', label: 'Vehicle (stock # or VIN)' },
       { value: 'notes', label: 'Notes' },
       SKIP,

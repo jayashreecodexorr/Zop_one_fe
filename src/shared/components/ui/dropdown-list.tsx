@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { COMMON_TEXT } from '../../constants/text.constants';
 import { cn } from '../../utils/cn';
 import type { DropdownListProps } from './dropdown.types';
+import { StatusDot } from './status-dot';
 
 const GAP = 4;
 
@@ -30,6 +31,7 @@ export function DropdownList({
   mode,
   options,
   value,
+  values = [value],
   isOpen,
   activeIndex,
   onPick,
@@ -48,6 +50,11 @@ export function DropdownList({
       window.removeEventListener('resize', close);
     };
   }, [isOpen, listRef]);
+
+  // The field grows when one more is chosen
+  useEffect(() => {
+    if (isOpen && listRef.current && anchorRef.current) place(listRef.current, anchorRef.current);
+  }, [values.length, isOpen, listRef, anchorRef]);
 
   useEffect(() => {
     listRef.current?.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
@@ -71,7 +78,7 @@ export function DropdownList({
     >
       {options.length === 0 && <li className="text-muted px-3 py-1.5">{COMMON_TEXT.NO_RESULTS}</li>}
       {options.map((option, index) => {
-        const isSelected = !option.isNew && option.value === value;
+        const isSelected = !option.isNew && values.includes(option.value);
         return (
           <li
             key={`${option.value}-${index}`}
@@ -87,6 +94,7 @@ export function DropdownList({
             )}
           >
             {option.isNew && <Plus size={14} />}
+            {option.dot && <StatusDot dot={option.dot} />}
             <span className="flex-1">{option.label}</span>
             {isSelected && <Check size={14} />}
           </li>

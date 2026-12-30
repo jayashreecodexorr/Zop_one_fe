@@ -1,8 +1,10 @@
 import { BadgeDollarSign, CarFront } from 'lucide-react';
+import { useLeadOptions } from '@/modules/leads';
 import { Card } from '@/shared/components/ui/card';
-import { formatCurrency, formatNumber } from '@/shared/utils/format-currency';
+import { kmOrDash } from '@/shared/utils/display-value';
+import { formatCurrency } from '@/shared/utils/format-currency';
 import { formatDay } from '@/shared/utils/format-date';
-import { INVENTORY_TEXT, VEHICLE_STATUSES } from '../inventory.constants';
+import { INVENTORY_TEXT } from '../inventory.constants';
 import type { FieldListProps, VehicleSectionProps } from '../inventory.types';
 
 /** Undefined when the DMS did not send it. */
@@ -30,10 +32,11 @@ export function FieldList({ rows }: FieldListProps) {
 /** Vehicle details in two columns, and pricing beside them. */
 export function VehicleGeneral({ vehicle }: VehicleSectionProps) {
   const { spec, pricing } = vehicle;
+  const { labelOf } = useLeadOptions();
   const left = [
     { label: INVENTORY_TEXT.VIN, value: vehicle.vin },
     { label: INVENTORY_TEXT.STOCK, value: vehicle.stock_number },
-    { label: INVENTORY_TEXT.STATUS, value: VEHICLE_STATUSES[vehicle.availability].label },
+    { label: INVENTORY_TEXT.STATUS, value: labelOf('availability', vehicle.availability) },
     { label: INVENTORY_TEXT.SUB_STATUS, value: vehicle.sub_status },
     { label: INVENTORY_TEXT.VEHICLE_TYPE, value: spec?.vehicle_type },
     { label: INVENTORY_TEXT.YEAR, value: String(vehicle.year) },
@@ -41,11 +44,11 @@ export function VehicleGeneral({ vehicle }: VehicleSectionProps) {
     { label: INVENTORY_TEXT.MODEL, value: vehicle.model },
     { label: INVENTORY_TEXT.TRIM, value: vehicle.trim },
     { label: INVENTORY_TEXT.EXTERIOR, value: vehicle.exterior_colour },
-    { label: INVENTORY_TEXT.INTERIOR, value: spec?.interior ?? vehicle.interior_colour },
+    { label: INVENTORY_TEXT.INTERIOR, value: spec?.interior_colour ?? vehicle.interior_colour },
   ];
   const right = [
     { label: INVENTORY_TEXT.STOCK_DATE, value: formatDay(`${vehicle.stocked_at}T12:00`) },
-    { label: INVENTORY_TEXT.BODY, value: spec?.body ?? vehicle.body_style },
+    { label: INVENTORY_TEXT.BODY, value: spec?.body_style ?? vehicle.body_style },
     { label: INVENTORY_TEXT.DOORS, value: textOf(spec?.doors) },
     {
       label: INVENTORY_TEXT.DISPLACEMENT,
@@ -55,11 +58,11 @@ export function VehicleGeneral({ vehicle }: VehicleSectionProps) {
     { label: INVENTORY_TEXT.ENGINE, value: spec?.engine },
     { label: INVENTORY_TEXT.TRANSMISSION, value: spec?.transmission ?? vehicle.transmission },
     { label: INVENTORY_TEXT.DRIVETRAIN, value: spec?.drivetrain ?? vehicle.drivetrain },
-    { label: INVENTORY_TEXT.PASSENGERS, value: textOf(spec?.passengers ?? vehicle.seats) },
-    { label: INVENTORY_TEXT.FUEL, value: spec?.fuel ?? vehicle.fuel_type },
+    { label: INVENTORY_TEXT.PASSENGERS, value: textOf(spec?.seats ?? vehicle.seats) },
+    { label: INVENTORY_TEXT.FUEL, value: spec?.fuel_type ?? vehicle.fuel_type },
     {
       label: INVENTORY_TEXT.ODOMETER,
-      value: `${formatNumber(vehicle.odometer_km)} ${INVENTORY_TEXT.KM}`,
+      value: kmOrDash(vehicle.odometer_km),
     },
     { label: INVENTORY_TEXT.LOCATION, value: spec?.location },
   ];

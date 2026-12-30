@@ -1,5 +1,6 @@
 import type { SelectOption } from '@/shared/types/common.types';
-import type { InquiryType, LeadDetail } from '../../leads.types';
+import type { LeadTabCounts } from '../../lead-profile.types';
+import type { LeadDetail } from '../../leads.types';
 import type { ClosedStatus, CloseLeadConfig, DetailTab, LeadAction } from './lead-detail.types';
 
 export const DETAIL_TABS: readonly SelectOption<DetailTab>[] = [
@@ -16,6 +17,7 @@ export const DETAIL_TABS: readonly SelectOption<DetailTab>[] = [
 export const DETAIL_TEXT = {
   TABS: 'Lead sections',
   SOURCE: 'Lead Source',
+  SUBSOURCE: 'Subsource',
   CAMPAIGN: 'Campaign',
   ACTIONS: 'More actions',
   HEADER_STATUS: 'Status of this lead',
@@ -32,7 +34,6 @@ export const DETAIL_TEXT = {
   VEHICLE_INTEREST: 'Vehicle Interest',
   PRIMARY: 'Primary',
   STOCK: 'Stock #',
-  KILOMETRES: 'km',
   NOT_IN_STOCK: 'Not in stock',
   QUOTE: 'Quote',
   ADD_VEHICLE: 'Add Vehicle',
@@ -50,9 +51,6 @@ export const DETAIL_TEXT = {
   NOTE_PINNED: 'Note pinned',
   JOURNEY: 'Journey moved to',
   REASSIGN: 'Reassign lead',
-  REASSIGN_TO: 'Sales rep',
-  REASSIGN_BDC: 'BDC agent',
-  NO_BDC: 'None',
   REASSIGNED: 'Lead reassigned.',
   REASON: 'Reason',
   SAVE: 'Save',
@@ -64,64 +62,37 @@ export const CLOSED_LEAD_ACTIONS: readonly LeadAction[] = ['Edit Lead'];
 export const LEAD_ACTIONS: readonly LeadAction[] = [
   'Edit Lead',
   'Reassign',
+  'Mark as Acquired',
   'Mark as Lost',
   'Mark as Junk',
 ];
 
-export const tabCounts = (lead: LeadDetail): Partial<Record<DetailTab, number>> => ({
-  inquiries: lead.inquiries_count,
-  vehicles: lead.vehicles.length,
-  tasks: lead.tasks_count,
-  notes: lead.notes_count,
-});
+/** The counts of the tabs that have one. */
+export const tabCounts = (lead: LeadDetail): Partial<Record<DetailTab, number>> & LeadTabCounts =>
+  lead.tab_counts;
 
-/** Title, button, reasons and message of closing a lead as lost or junk. */
+/** Title, button, list of reasons and message of closing a lead as bought elsewhere or junk. */
 export const CLOSE_LEAD: Readonly<Record<ClosedStatus, CloseLeadConfig>> = {
-  lost: {
+  bought_elsewhere: {
     title: 'Mark as Lost',
     text: 'The customer was real but will not buy from you now.',
-    reasons: [
-      'Bought elsewhere',
-      'Price too high',
-      'Not interested anymore',
-      'No response',
-      'Other',
-    ],
+    reasons: 'lost_reason',
     done: 'Lead marked as lost.',
   },
-  junk: {
+  junk_lead: {
     title: 'Mark as Junk',
     text: 'The lead is not a real customer. It is kept, but hidden from the lead lists.',
-    reasons: ['Spam', 'Wrong number or email', 'Test lead', 'Duplicate'],
+    reasons: 'junk_reason',
     done: 'Lead marked as junk.',
   },
 };
 
 export const NOTE_MAX_LENGTH = 1000;
 
-export const INQUIRY_TYPE_LABELS: Readonly<Record<InquiryType, string>> = {
-  availability: 'Availability',
-  price: 'Price',
-  finance: 'Finance',
-  trade: 'Trade-in',
-  only_sell: 'Sell only',
-  test_drive: 'Test drive',
-  general: 'General',
-};
-
-export const INQUIRY_TYPE_OPTIONS: readonly SelectOption<InquiryType>[] = [
-  { value: 'availability', label: INQUIRY_TYPE_LABELS.availability },
-  { value: 'price', label: INQUIRY_TYPE_LABELS.price },
-  { value: 'finance', label: INQUIRY_TYPE_LABELS.finance },
-  { value: 'trade', label: INQUIRY_TYPE_LABELS.trade },
-  { value: 'only_sell', label: INQUIRY_TYPE_LABELS.only_sell },
-  { value: 'test_drive', label: INQUIRY_TYPE_LABELS.test_drive },
-  { value: 'general', label: INQUIRY_TYPE_LABELS.general },
-];
-
 export const INQUIRY_TEXT = {
   ADD: 'Add Inquiry',
   SOURCE: 'Source',
+  CAMPAIGN: 'Campaign',
   TYPE: 'Asked about',
   VEHICLE: 'Vehicle',
   CHOOSE: 'Not given',

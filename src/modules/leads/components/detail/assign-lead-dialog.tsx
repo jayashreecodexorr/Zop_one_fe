@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useGetLeadStatsQuery, useUpdateLeadMutation } from '../../leads.api';
+import { usePeople } from '../../hooks/use-people';
+import { useUpdateLeadMutation } from '../../leads.api';
 import { FormDialog } from '@/shared/components/ui/form';
 import { SelectField } from '@/shared/components/ui/select';
 import { notify } from '@/shared/utils/notify';
@@ -8,20 +9,17 @@ import type { AssignLeadDialogProps } from './lead-detail.types';
 
 /** Gives an unassigned lead a salesperson, from Home and the showroom board; same request as Reassign. */
 export function AssignLeadDialog({ lead, onClose }: AssignLeadDialogProps) {
-  const { data: stats } = useGetLeadStatsQuery();
+  const { options: owners } = usePeople();
   const [ownerId, setOwnerId] = useState('');
   const [updateLead, { isLoading, error }] = useUpdateLeadMutation();
-  const owners = (stats?.owners ?? []).map(({ id, name, title }) => ({
-    value: id,
-    label: `${name} (${title})`,
-  }));
 
   return (
     <FormDialog
       title={`${ASSIGN_TEXT.TITLE}: ${lead.name}`}
       submitLabel={ASSIGN_TEXT.SUBMIT}
       error={error}
-      isDisabled={isLoading || !ownerId}
+      isBusy={isLoading}
+      isDisabled={!ownerId}
       onSubmit={(event) => {
         event.preventDefault();
         if (!ownerId) return;

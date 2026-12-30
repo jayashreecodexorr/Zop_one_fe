@@ -27,7 +27,8 @@ export function PickPeopleDialog({
       title={title}
       submitLabel={submitLabel}
       error={error}
-      isDisabled={isLoading || userIds.length === 0}
+      isBusy={isLoading}
+      isDisabled={userIds.length === 0}
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit(userIds);

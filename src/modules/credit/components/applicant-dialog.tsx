@@ -49,7 +49,7 @@ export function ApplicantDialog({ lead_id: leadId, applicant, onClose }: Applica
       title={applicant ? CREDIT_TEXT.EDIT_APPLICANT : CREDIT_TEXT.CO_APPLICANT_TITLE}
       submitLabel={CREDIT_TEXT.SAVE}
       error={hasErrors ? { message: CREDIT_ERRORS.CHECK } : error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       size="lg"
       onSubmit={submit}
       onClose={onClose}

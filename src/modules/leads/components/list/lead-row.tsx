@@ -4,12 +4,13 @@ import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { memo } from 'react';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
-import { Stepper } from '@/shared/components/ui/stepper';
 import { CHANNEL_LABELS } from '@/shared/constants/channels.constants';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime, formatShort } from '@/shared/utils/format-date';
-import { LEAD_SOURCES, LEADS_TEXT, LIST_JOURNEY_STEPS, WIDE_ONLY } from '../../leads.constants';
+import { useLeadOptions } from '../../hooks/use-lead-options';
+import { LEADS_TEXT, WIDE_ONLY } from '../../leads.constants';
+import { JourneyLine } from '../journey-line';
 import { LeadStatusBadge } from '../lead-status-badge';
 import { ContactIcons } from './contact-icons';
 import type { LeadRowProps } from './lead-list.types';
@@ -19,6 +20,7 @@ const CELL = 'px-1.5 py-0.5 leading-4';
 
 export const LeadRow = memo(function LeadRow({ lead, isSelected, onToggle }: LeadRowProps) {
   const router = useAppRouter();
+  const { labelOf } = useLeadOptions();
   const { owner, appointment, last_activity: lastActivity, vehicles } = lead;
 
   return (
@@ -58,14 +60,16 @@ export const LeadRow = memo(function LeadRow({ lead, isSelected, onToggle }: Lea
         )}
       </td>
       <td className={CELL}>
-        {LEAD_SOURCES[lead.source]}
-        <span className="text-muted block">{lead.campaign}</span>
+        {labelOf('lead_source', lead.source_id)}
+        <span className="text-muted block">
+          {lead.campaign_id && labelOf('campaign', lead.campaign_id)}
+        </span>
       </td>
       <td className={CELL}>
         <LeadStatusBadge status={lead.status_code} />
       </td>
       <td className={CELL}>
-        <Stepper steps={LIST_JOURNEY_STEPS} current={lead.journey_stage} variant="compact" />
+        <JourneyLine journey={lead.journey} variant="compact" />
       </td>
       <td className={CELL}>
         <span className="block max-w-36 truncate max-[1400px]:max-w-24">

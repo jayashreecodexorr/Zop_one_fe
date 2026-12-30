@@ -2,7 +2,7 @@ import { CalendarPlus, Copy, Mail, MapPin, MessageSquare, Phone } from 'lucide-r
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useGetMeQuery } from '@/modules/auth';
-import { LEAD_SOURCES } from '@/modules/leads';
+import { useLeadOptions } from '@/modules/leads';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
@@ -27,6 +27,7 @@ const BOX = 'border-line rounded-lg border p-3';
 /** One lead at a time: call, write or book, then save what happened and go on. */
 export function FocusCard({ item, position, total, onPrevious, onNext }: FocusCardProps) {
   const { data: me } = useGetMeQuery();
+  const { labelOf } = useLeadOptions();
   const [outcome, setOutcome] = useState<CallOutcome>();
   const [dialog, setDialog] = useState<'call' | 'book'>();
   const [saveOutcome, { isLoading }] = useSaveOutcomeMutation();
@@ -55,7 +56,7 @@ export function FocusCard({ item, position, total, onPrevious, onNext }: FocusCa
           <p className="text-muted flex flex-wrap gap-x-3 text-xs">
             <span>{item.phone}</span>
             <span>{item.email}</span>
-            <span>{LEAD_SOURCES[item.source]}</span>
+            <span>{labelOf('lead_source', item.source_id)}</span>
             <span className="flex items-center gap-1">
               <MapPin size={12} />
               {item.location}

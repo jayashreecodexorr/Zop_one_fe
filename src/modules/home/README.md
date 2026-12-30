@@ -18,7 +18,7 @@ are reloaded when it changes or a lead changes (tags `Home`, `LeadList`, `Deal`,
 | `GET /home/sales` | `kpis` (sold, sold_target, opportunities, opportunities_change %, appointments_today, test_drives_today, in_finance, pending_delivery), `action_plan` (overdue, newLeads, confirmAppointments, noNextAction, pendingDeposits, queue), `schedule`, `priorities` (signal + action), `opportunity_pipeline`, `deal_pipeline` |
 | `GET /home/team`  | `kpis` (sold, sold_target, open_opportunities, unassigned_leads, appointments_today, in_showroom, pending_delivery), `leaderboard`, `unassigned` (open leads without owner), `attention` (overdue, noNextAction, unconfirmedToday, numbersStale), pipelines; 403 `FORBIDDEN` without `reports.team`                       |
 
-Assign on an unassigned lead uses `PATCH /leads/:id` with `owner_id`, the same as Reassign on the lead page.
+Assign on an unassigned lead uses `PATCH /leads/:id` with `owner_id` and `bdc_ids`, the same as Reassign on the lead page.
 
 ## Links
 

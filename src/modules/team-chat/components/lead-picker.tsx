@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useCan } from '@/modules/auth';
-import { STAGES, useGetOpportunitiesQuery } from '@/modules/opportunities';
+import { stageLabel, useGetOpportunitiesQuery } from '@/modules/opportunities';
 import { SearchInput } from '@/shared/components/ui/search-input';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { CHAT_TEXT } from '../team-chat.constants';
@@ -44,7 +44,7 @@ export function LeadPicker({ onPick }: LeadPickerProps) {
                 lead_id: leadId,
                 name,
                 vehicle,
-                stage: STAGES[stage].label,
+                stage: stageLabel(board, stage),
                 amount: quoteTotal,
               })
             }
@@ -52,7 +52,7 @@ export function LeadPicker({ onPick }: LeadPickerProps) {
           >
             <span className="block font-medium">{name}</span>
             <span className="text-muted">
-              {vehicle} · {STAGES[stage].label}
+              {vehicle} · {stageLabel(board, stage)}
             </span>
           </button>
         ))}

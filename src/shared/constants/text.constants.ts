@@ -2,6 +2,7 @@ export const APP_NAME = 'zopone';
 
 export const COMMON_TEXT = {
   ADD: 'Add',
+  DID_YOU_MEAN: 'Did you mean',
   CLEAR: 'Clear',
   NO_RESULTS: 'No results',
   ERROR_TITLE: 'Something went wrong',
@@ -57,4 +58,13 @@ export const PAGINATION_TEXT = {
   PREVIOUS: 'Previous page',
   NEXT: 'Next page',
   ROWS_PER_PAGE: 'Rows per page',
+} as const;
+
+/** What a dot of a step line says when the mouse is over it. */
+export const STEP_TEXT = {
+  done: 'Done',
+  current: '',
+  skipped: 'Skipped',
+  pending: 'Not yet',
+  click: 'click to change',
 } as const;

@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { CheckboxList } from '@/shared/components/ui/checkbox-list';
 import { FormDialog } from '@/shared/components/ui/form';
+import { SelectField } from '@/shared/components/ui/select';
 import { TextField } from '@/shared/components/ui/text-field';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateCreditApplicationMutation } from '../credit.api';
-import { CONDITION_OPTIONS, CREDIT_TEXT } from '../credit.constants';
+import { CREDIT_TEXT } from '../credit.constants';
 import type { DecisionDialogProps, DecisionForm } from './credit-props.types';
 import { numberOf } from '@/shared/utils/display-value';
 import { decisionFormOf } from '../credit.utils';
@@ -14,11 +16,16 @@ import { LenderField } from './lender-field';
 export function DecisionDialog({ application, status, onClose }: DecisionDialogProps) {
   const [form, setForm] = useState<DecisionForm>(() => decisionFormOf(application));
   const [update, { isLoading, error }] = useUpdateCreditApplicationMutation();
+  const { optionsOf } = useLeadOptions();
+  const conditions = optionsOf('credit_condition');
   const change = (patch: Partial<DecisionForm>) => setForm((current) => ({ ...current, ...patch }));
-  const amountField = (key: 'approved_amount' | 'down_payment_required', label: string) => (
+  const amountField = (
+    key: 'approved_amount' | 'estimated_payment' | 'down_payment_required',
+    label: string,
+  ) => (
     <TextField
       label={label}
-      inputMode="numeric"
+      inputMode="decimal"
       value={form[key]}
       onChange={({ target }) => change({ [key]: target.value })}
     />
@@ -29,7 +36,7 @@ export function DecisionDialog({ application, status, onClose }: DecisionDialogP
       title={CREDIT_TEXT.DECISION_TITLE}
       submitLabel={CREDIT_TEXT.SAVE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       size="lg"
       onSubmit={(event) => {
         event.preventDefault();
@@ -40,6 +47,9 @@ export function DecisionDialog({ application, status, onClose }: DecisionDialogP
           approved_amount: numberOf(form.approved_amount),
           interest_rate_pct: numberOf(form.interest_rate_pct),
           term_months: numberOf(form.term_months),
+          estimated_payment: numberOf(form.estimated_payment),
+          payment_frequency: form.payment_frequency || null,
+          approval_expiry: form.approval_expiry || null,
           down_payment_required: numberOf(form.down_payment_required),
           conditions: form.conditions,
           decision_notes: form.decision_notes.trim() || null,
@@ -78,17 +88,29 @@ export function DecisionDialog({ application, status, onClose }: DecisionDialogP
           value={form.term_months}
           onChange={({ target }) => change({ term_months: target.value })}
         />
+        {amountField('estimated_payment', CREDIT_TEXT.ESTIMATED_PAYMENT)}
+        <SelectField
+          label={CREDIT_TEXT.FREQUENCY}
+          placeholder={CREDIT_TEXT.NONE}
+          options={optionsOf('installment_frequency', form.payment_frequency)}
+          value={form.payment_frequency}
+          onChange={(frequency) => change({ payment_frequency: frequency })}
+        />
+        <TextField
+          label={CREDIT_TEXT.APPROVAL_EXPIRY}
+          type="date"
+          value={form.approval_expiry}
+          onChange={({ target }) => change({ approval_expiry: target.value })}
+        />
         {amountField('down_payment_required', CREDIT_TEXT.REQUIRED_AMOUNT)}
       </div>
       <CheckboxList
         label={CREDIT_TEXT.CONDITIONS}
-        options={CONDITION_OPTIONS}
+        options={conditions}
         values={form.conditions}
         onChange={(values) =>
           change({
-            conditions: CONDITION_OPTIONS.flatMap(({ value }) =>
-              values.includes(value) ? [value] : [],
-            ),
+            conditions: conditions.flatMap(({ value }) => (values.includes(value) ? [value] : [])),
           })
         }
       />

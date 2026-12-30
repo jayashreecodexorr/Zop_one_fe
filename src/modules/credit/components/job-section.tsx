@@ -1,5 +1,6 @@
 import { Briefcase, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { Button } from '@/shared/components/ui/button';
 import { InfoBlock } from '@/shared/components/ui/info-block';
 import { textOrDash } from '@/shared/utils/display-value';
@@ -7,7 +8,7 @@ import { notify } from '@/shared/utils/notify';
 import { APPLICANT_FORM_TEXT as TEXT, APPLICANT_LIMITS } from '../applicant-form.constants';
 import { jobsBodyOf, jobsOf, newJob, withRow } from '../applicant-rows.utils';
 import { useSaveApplicantMutation } from '../credit.api';
-import { EMPLOYMENT_TYPES, CREDIT_TEXT } from '../credit.constants';
+import { CREDIT_TEXT } from '../credit.constants';
 import { formatMonths } from '../credit.utils';
 import { JobDialog } from './job-dialog';
 import type { JobForm, RowDialogState, RowSectionProps } from './applicant-form.types';
@@ -17,6 +18,7 @@ import { RemoveRowDialog, RowMenu } from './row-actions';
 export function JobSection({ lead_id: leadId, applicant }: RowSectionProps) {
   const [dialog, setDialog] = useState<RowDialogState<JobForm>>();
   const [save, { isLoading, error, reset }] = useSaveApplicantMutation();
+  const { labelOf } = useLeadOptions();
   const rows = jobsOf(applicant);
 
   const open = (type: RowDialogState<JobForm>['type'], row: JobForm) => {
@@ -68,7 +70,7 @@ export function JobSection({ lead_id: leadId, applicant }: RowSectionProps) {
                   </p>
                   <p>{textOrDash(job.employer_name)}</p>
                   <p>
-                    {[job.occupation, EMPLOYMENT_TYPES[job.employment_type]]
+                    {[job.occupation, labelOf('employment_type', job.employment_type)]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>

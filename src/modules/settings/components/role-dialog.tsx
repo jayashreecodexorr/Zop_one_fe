@@ -32,7 +32,7 @@ export function RoleDialog({ role, onClose }: RoleDialogProps) {
       title={role ? `${SETTINGS_TEXT.EDIT_ROLE}: ${role.name}` : SETTINGS_TEXT.CUSTOM_TITLE}
       submitLabel={SETTINGS_TEXT.SAVE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

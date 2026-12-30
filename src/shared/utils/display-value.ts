@@ -1,11 +1,19 @@
 import type { SelectOption } from '../types/common.types';
-import { formatCurrency } from './format-currency';
+import { formatAmount, formatCurrency, formatNumber } from './format-currency';
 import { formatDay } from './format-date';
 
 const EMPTY = '—';
 
 export const moneyOrDash = (amount: number | null): string =>
   amount === null ? EMPTY : formatCurrency(amount);
+
+/** Money that was paid, with its cents. */
+export const amountOrDash = (amount: number | null): string =>
+  amount === null ? EMPTY : formatAmount(amount);
+
+/** An odometer; a dash when it is not known. */
+export const kmOrDash = (km: number | null): string =>
+  km === null ? EMPTY : `${formatNumber(km)} km`;
 
 /** A YYYY-MM-DD day or a date-time, shown as Dec 18, 2026. */
 export const dayOrDash = (day: string | null): string =>

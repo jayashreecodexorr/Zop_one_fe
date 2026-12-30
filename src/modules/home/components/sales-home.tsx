@@ -2,7 +2,6 @@ import { CalendarCheck, CarFront, Landmark, PackageCheck, Target, Trophy } from 
 import { Page } from '@/shared/components/ui/page';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useGetSalesHomeQuery } from '../home.api';
-import { STAGES } from '@/modules/opportunities';
 import { DEAL_STAGES, HOME_TEXT } from '../home.constants';
 import type { HomeViewProps, KpiTile, SalesKpis } from '../home.types';
 import { ActionPlanCard } from './action-plan-card';
@@ -75,8 +74,8 @@ export function SalesHome({ firstName }: HomeViewProps) {
         <PipelineCard
           title={HOME_TEXT.OPPORTUNITY_PIPELINE}
           href={ROUTES.OPPORTUNITIES}
-          stages={data?.opportunity_pipeline.map(({ stage, count }) => ({
-            label: STAGES[stage].label,
+          stages={data?.opportunity_pipeline.map(({ label, count }) => ({
+            label,
             count,
           }))}
         />

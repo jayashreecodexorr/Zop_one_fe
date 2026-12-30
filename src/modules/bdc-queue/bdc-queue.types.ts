@@ -22,7 +22,7 @@ export interface QueueItem {
   customer: string;
   phone: string;
   email: string;
-  source: LeadSource;
+  source_id: LeadSource;
   location: string;
   vehicle: QueueVehicle | null;
   /** What the customer wrote, for example in the website form. */
