@@ -1,7 +1,7 @@
 import { textOf } from '@/shared/utils/display-value';
 import { CREDIT_TEXT, DECIDED } from './credit.constants';
-import type { CreditApplicant, CreditApplication, CreditStatus } from './credit.types';
-import type { ApplicantForm, DecisionForm } from './components/credit-props.types';
+import type { CreditApplication, CreditStatus } from './credit.types';
+import type { DecisionForm } from './components/credit-props.types';
 
 const MONTHS_IN_YEAR = 12;
 
@@ -28,20 +28,6 @@ export const needsDecision = (application: CreditApplication, next: CreditStatus
     (next === 'conditional' && application.conditions.length === 0)
   );
 };
-
-export const applicantFormOf = (applicant: CreditApplicant | undefined): ApplicantForm => ({
-  role: applicant?.role === 'co_signer' ? 'co_signer' : 'co_applicant',
-  relationship: applicant?.relationship ?? '',
-  first_name: applicant?.first_name ?? '',
-  last_name: applicant?.last_name ?? '',
-  date_of_birth: applicant?.date_of_birth ?? '',
-  marital_status: applicant?.marital_status ?? '',
-  housing_status: applicant?.housing_status ?? '',
-  monthly_housing_payment: textOf(applicant?.monthly_housing_payment ?? null),
-  gross_monthly_income: textOf(applicant?.gross_monthly_income ?? null),
-  other_monthly_income: textOf(applicant?.other_monthly_income ?? null),
-  other_income_description: applicant?.other_income_description ?? '',
-});
 
 export const decisionFormOf = (application: CreditApplication): DecisionForm => ({
   lender_id: application.lender_id ?? '',

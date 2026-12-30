@@ -1,11 +1,9 @@
-import { Briefcase, House, PencilLine, Plus, UserRound, Wallet } from 'lucide-react';
+import { PencilLine, Plus, UserRound, Wallet } from 'lucide-react';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import {
-  ADDRESS_TYPES,
   CREDIT_TEXT,
-  EMPLOYMENT_TYPES,
   HOUSING_OPTIONS,
   MARITAL_OPTIONS,
   RELATIONSHIP_OPTIONS,
@@ -13,9 +11,10 @@ import {
 } from '../credit.constants';
 import type { ApplicantSectionProps } from './credit-props.types';
 import { dayOrDash, labelOf, moneyOrDash, textOrDash } from '@/shared/utils/display-value';
-import { formatMonths } from '../credit.utils';
 import { InfoBlock } from '@/shared/components/ui/info-block';
 import { DetailGrid } from '@/shared/components/ui/detail-grid';
+import { AddressSection } from './address-section';
+import { JobSection } from './job-section';
 import { MaskedValue } from './masked-value';
 
 /** One applicant: personal details, homes, jobs and income, as four sections. */
@@ -94,55 +93,8 @@ export function ApplicantSection({
           ]}
         />
       </InfoBlock>
-      <InfoBlock icon={House} title={CREDIT_TEXT.ADDRESSES}>
-        {applicant.addresses.length === 0 ? (
-          <p className="text-muted text-xs">{CREDIT_TEXT.NO_ADDRESS}</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            {applicant.addresses.map((address) => (
-              <div key={address.id} className="min-w-0">
-                <p className="text-muted text-xs">{ADDRESS_TYPES[address.address_type]}</p>
-                <p>{[address.unit_number, address.street_address].filter(Boolean).join('-')}</p>
-                <p>
-                  {address.city}, {address.province} {address.postal_code}
-                </p>
-                <p>{formatMonths(address.duration_months)}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </InfoBlock>
-      <InfoBlock icon={Briefcase} title={CREDIT_TEXT.EMPLOYMENT}>
-        {applicant.employment.length === 0 ? (
-          <p className="text-muted text-xs">{CREDIT_TEXT.NO_EMPLOYMENT}</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            {applicant.employment.map((job) => (
-              <div key={job.id} className="min-w-0">
-                <p className="text-muted text-xs">
-                  {job.period === 'current'
-                    ? CREDIT_TEXT.CURRENT_EMPLOYER
-                    : CREDIT_TEXT.PREVIOUS_EMPLOYER}
-                </p>
-                <p>{textOrDash(job.employer_name)}</p>
-                <p>
-                  {[job.occupation, EMPLOYMENT_TYPES[job.employment_type]]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                <p>
-                  {[
-                    job.duration_months !== null && formatMonths(job.duration_months),
-                    job.employer_phone,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </InfoBlock>
+      <AddressSection lead_id={application.lead_id} applicant={applicant} />
+      <JobSection lead_id={application.lead_id} applicant={applicant} />
       <InfoBlock icon={Wallet} title={CREDIT_TEXT.INCOME}>
         <DetailGrid
           columns={4}

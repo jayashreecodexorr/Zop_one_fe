@@ -1,6 +1,8 @@
 export { CreditTab } from './components/credit-tab';
 export type {
   ApplicantDto,
+  HomeDto,
+  JobDto,
   CreditApplicant,
   CreditApplication,
   DownPaymentStatus,

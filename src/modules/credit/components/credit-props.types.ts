@@ -3,10 +3,6 @@ import type {
   CreditApplication,
   SensitiveField,
   CreditArgs,
-  ApplicantRole,
-  Relationship,
-  MaritalStatus,
-  HousingStatus,
   CreditCondition,
   CreditStatus,
 } from '../credit.types';
@@ -43,21 +39,6 @@ export interface DecisionDialogProps extends CreditSectionProps {
   /** The status to save with the answer. */
   status: CreditStatus;
   onClose: () => void;
-}
-
-/** The text fields of the applicant form; amounts are typed as text. */
-export interface ApplicantForm {
-  role: Exclude<ApplicantRole, 'primary'>;
-  relationship: Relationship | '';
-  first_name: string;
-  last_name: string;
-  date_of_birth: string;
-  marital_status: MaritalStatus | '';
-  housing_status: HousingStatus | '';
-  monthly_housing_payment: string;
-  gross_monthly_income: string;
-  other_monthly_income: string;
-  other_income_description: string;
 }
 
 /** The text fields of the decision form. */

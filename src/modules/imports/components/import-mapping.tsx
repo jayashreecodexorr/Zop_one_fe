@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { SelectField } from '@/shared/components/ui/select';
+import { Select } from '@/shared/components/ui/select';
 import { Table } from '@/shared/components/ui/table';
 import { MAPPING_HEADERS } from '../imports.constants';
 import type { ImportMappingProps } from '../imports.types';
@@ -14,16 +14,20 @@ export function ImportMapping({ fields, columns, onChange }: ImportMappingProps)
           <td className={`${CELL} pl-3 font-medium`}>{source}</td>
           <td className={`${CELL} text-muted`}>
             <span className="flex items-center gap-2">
-              {sample}
-              <ArrowRight size={13} />
+              {/* A long text, such as photo links, must not push the select out of the dialog */}
+              <span title={sample} className="max-w-72 truncate">
+                {sample}
+              </span>
+              <ArrowRight size={13} className="shrink-0" />
             </span>
           </td>
           <td className={`${CELL} w-56`}>
-            <SelectField
+            <Select
               label={source}
               options={fields}
               value={field}
-              onChange={(value) => onChange(source, value || 'skip')}
+              onChange={(value) => onChange(source, value)}
+              className="w-full"
             />
           </td>
         </tr>

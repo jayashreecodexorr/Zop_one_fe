@@ -8,8 +8,8 @@ const vehicleInterestApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getVehicleInterests: build.query<InterestVehicle[], string>({
       query: (leadId) => `/leads/${encodeURIComponent(leadId)}/vehicle-interests`,
-      // A change to the lead's vehicles reloads the list too
-      providesTags: ['VehicleInterest', 'Lead'],
+      // An edit of the lead can change its vehicles. It names the lead by id, so the id is needed here
+      providesTags: (_result, _error, leadId) => ['VehicleInterest', { type: 'Lead', id: leadId }],
     }),
     updateVehicleInterest: build.mutation<InterestVehicle[], UpdateInterestArgs>({
       query: ({ id, body }) => ({ url: interestUrl(id), method: 'PATCH', body }),

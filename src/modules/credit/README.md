@@ -30,4 +30,6 @@ Picking a status that needs the answer of the lender (`submitted`, `conditional`
 - `status`: `draft`, `requested`, `received`, `in_review`, `missing_information`, `pre_qualified`, `submitted`, `conditional`, `approved`, `declined`, `withdrawn`, `expired`.
 - Applicant: `marital_status`, `housing_status`, `income_verification`; `addresses[]` (`address_type`, `street_address`, `unit_number`, `city`, `province`, `postal_code`, `duration_months`); `employment[]` (`period`, `employer_name`, `occupation`, `employment_type`, `duration_months`, `employer_phone`).
 
-Not built yet: editing addresses, employment and licence, consent and bureau scores, and files per applicant.
+Edit application changes the personal details, licence, SIN and income. Add address and Add employment are in their own sections; the 3 dots of a saved row edit or remove it (`applicant-rows.utils.ts`). `addresses` and `employment` are sent as whole lists, which replace the saved ones. The licence number and SIN are sent only when typed, because the backend returns them masked.
+
+Not built yet: consent and bureau scores, the address of an employer (a saved one is kept), and files per applicant.

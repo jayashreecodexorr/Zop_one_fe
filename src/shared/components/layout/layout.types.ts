@@ -8,7 +8,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
-  badge?: number;
+  /** A fixed count, or `leads` for the live number of leads. */
+  badge?: number | 'leads';
   permission?: PermissionNeed;
 }
 
@@ -69,6 +70,8 @@ export interface NavBadgeProps {
   /** True on the open page. */
   isActive: boolean;
 }
+
+export type LeadsBadgeProps = Pick<NavBadgeProps, 'isActive'>;
 
 export interface SidebarItemProps {
   item: NavItem;

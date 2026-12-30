@@ -15,7 +15,7 @@ export const LENDERS: Lender[] = [
 ];
 
 /** The last four characters, the rest hidden. */
-const maskOf = (value: string | undefined, group: string, shown: number): string | null =>
+export const maskOf = (value: string | undefined, group: string, shown: number): string | null =>
   value ? `${group} ${group} ${value.replace(/\D/g, '').slice(-shown)}` : null;
 
 /** Page 13 of the dictionary: the first rule that matches wins. */

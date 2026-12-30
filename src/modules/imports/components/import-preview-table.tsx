@@ -12,7 +12,7 @@ export function ImportPreviewTable({ preview }: ImportPreviewProps) {
   const headers = [{ label: IMPORT_TEXT.ROW }, ...columns, { label: IMPORT_TEXT.RESULT }];
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-0 flex-col gap-3">
       <p className="flex flex-wrap gap-2 text-xs">
         <Badge tone="success">
           {counts.new} {IMPORT_TEXT.READY}
