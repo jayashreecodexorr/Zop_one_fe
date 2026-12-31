@@ -5,21 +5,23 @@ import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { useState } from 'react';
 import { useCan } from '@/modules/auth';
 import { useLeadOptions } from '@/modules/leads';
+import { TableMenu } from '@/modules/views';
+import { SettingsButton } from '@/shared/components/layout/settings-button';
 import { ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
-import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination.constants';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useGetInventorySummaryQuery, useGetVehiclesQuery } from '../inventory.api';
-import { INVENTORY_TEXT, VEHICLE_COLUMNS } from '../inventory.constants';
+import { INVENTORY_TEXT } from '../inventory.constants';
 import { FILTER_TEXT } from '../inventory-filters.constants';
 import type { InventoryFilters, InventoryPageProps } from '../inventory-filters.types';
-import { argsOf, chipsOf, clearedOf, queryOf, withoutGroup } from '../inventory-filters.utils';
-import type { Vehicle, VehicleSort, VehicleSortKey } from '../inventory.types';
+import { argsOf, chipsOf, closedWhenEmpty, queryOf } from '../inventory-filters.utils';
+import type { Vehicle, VehicleSortKey } from '../inventory.types';
 import { saveVehicleOrder } from '../inventory.utils';
-import { FilterChips } from './filter-chips';
+import { useFirstList } from '../use-first-list';
+import { InventoryFilterBar } from './inventory-filter-bar';
 import { InventoryFilterButton } from './inventory-filter-button';
 import { InventoryPagination } from './inventory-pagination';
 import { InventorySummaryCards } from './inventory-summary-cards';
@@ -35,7 +37,8 @@ export function InventoryPage({ filters }: InventoryPageProps) {
   const canImport = useCan('integrations.manage');
   const query = queryOf(filters);
   const [shownQuery, setShownQuery] = useState(query);
-  const [sort, setSort] = useState<VehicleSort>();
+  const { sort } = filters;
+  const isReady = useFirstList(filters);
   const [page, setPage] = useState(1);
   // New filters start again from the first page
   if (shownQuery !== query) {
@@ -45,22 +48,19 @@ export function InventoryPage({ filters }: InventoryPageProps) {
   const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
   const { data: summary } = useGetInventorySummaryQuery();
   const { data, currentData, error, isFetching, refetch } = useGetVehiclesQuery(
-    { ...argsOf(filters), page, limit, sort },
-    { skip: summary?.is_connected === false },
+    { ...argsOf(filters), page, limit },
+    { skip: !isReady || summary?.is_connected === false },
   );
   const reset = () => setPage(1);
   const { labelOf } = useLeadOptions();
   const chips = chipsOf(filters, (status) => labelOf('availability', status));
   const applyFilters = (next: InventoryFilters) =>
-    router.replace(`${ROUTES.INVENTORY}${queryOf(next)}`);
+    router.replace(`${ROUTES.INVENTORY}${queryOf(closedWhenEmpty(next))}`);
 
   /** Ascending, then descending, then the normal order again. */
   const toggleSort = (key: VehicleSortKey) => {
-    setSort((current) => {
-      if (current === key) return `-${key}`;
-      return current === `-${key}` ? undefined : key;
-    });
-    reset();
+    const next = sort === `-${key}` ? undefined : key;
+    applyFilters({ ...filters, sort: sort === key ? `-${key}` : next });
   };
 
   /** Keeps the rows in view so ‹ › on the vehicle page walk them. */
@@ -98,7 +98,9 @@ export function InventoryPage({ filters }: InventoryPageProps) {
   const content = () => {
     if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
     if (!data || (!currentData && data.items.length === 0)) {
-      return <TableSkeleton headers={VEHICLE_COLUMNS} rows={12} isFlush />;
+      return (
+        <InventoryTable vehicles={undefined} sort={sort} onSort={toggleSort} onOpen={openVehicle} />
+      );
     }
     if (data.items.length === 0) {
       return <EmptyState icon={CarFront} title={INVENTORY_TEXT.EMPTY} hint={emptyHint()} />;
@@ -107,16 +109,12 @@ export function InventoryPage({ filters }: InventoryPageProps) {
       <>
         <div className="flex min-h-0 flex-1 flex-col overflow-x-auto [&_th]:text-caption [&_th]:tracking-wide [&_th]:uppercase [&_th_button]:uppercase [&_thead]:bg-[color-mix(in_srgb,var(--color-tint)_60%,white)]">
           <div className="flex min-h-0 min-w-320 flex-1 flex-col">
-            {currentData ? (
-              <InventoryTable
-                vehicles={currentData.items}
-                sort={sort}
-                onSort={toggleSort}
-                onOpen={openVehicle}
-              />
-            ) : (
-              <TableSkeleton headers={VEHICLE_COLUMNS} rows={12} isFlush />
-            )}
+            <InventoryTable
+              vehicles={currentData?.items}
+              sort={sort}
+              onSort={toggleSort}
+              onOpen={openVehicle}
+            />
           </div>
         </div>
         <InventoryPagination
@@ -134,11 +132,11 @@ export function InventoryPage({ filters }: InventoryPageProps) {
 
   return (
     <Page isFitted>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 gap-2 max-md:flex-col">
         <div className="min-w-0 flex-1">
           <InventorySummaryCards summary={summary} />
         </div>
-        <div className="border-line rounded-card shadow-card flex items-center gap-2 border bg-white px-3">
+        <div className="border-line rounded-card shadow-card flex items-center gap-2 border bg-white px-3 max-md:py-2">
           <InventoryFilterButton filters={filters} onApply={applyFilters} />
           {canImport && (
             <ButtonLink href={`${ROUTES.INVENTORY}/import`}>
@@ -146,14 +144,12 @@ export function InventoryPage({ filters }: InventoryPageProps) {
               {INVENTORY_TEXT.IMPORT}
             </ButtonLink>
           )}
+          <SettingsButton />
+          <TableMenu list="inventory" />
         </div>
       </div>
+      <InventoryFilterBar filters={filters} chips={chips} onApply={applyFilters} />
       <section className="border-line rounded-card shadow-card flex min-h-0 flex-1 flex-col overflow-hidden border bg-white">
-        <FilterChips
-          chips={chips}
-          onRemove={(group) => applyFilters(withoutGroup(filters, group))}
-          onClear={() => applyFilters(clearedOf(filters))}
-        />
         {content()}
       </section>
     </Page>

@@ -8,7 +8,8 @@ import { jobErrors } from '../applicant-rows.utils';
 import { CREDIT_TEXT } from '../credit.constants';
 import type { JobForm, RowDialogProps } from './applicant-form.types';
 import { DurationFields } from './duration-fields';
-import { SelectError } from './form-section';
+import { FormSection, SelectError } from './form-section';
+import { PlaceFields } from './place-fields';
 
 /** Adds or changes one job of the applicant. */
 export function JobDialog({
@@ -78,6 +79,11 @@ export function JobDialog({
         />
         <DurationFields value={form} errors={errors} onChange={change} />
       </div>
+      <FormSection title={TEXT.EMPLOYER_ADDRESS}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <PlaceFields value={form} errors={errors} onChange={change} isRequired={false} />
+        </div>
+      </FormSection>
     </FormDialog>
   );
 }

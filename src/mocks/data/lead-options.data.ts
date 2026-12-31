@@ -1,4 +1,5 @@
 import type { LeadOption, LeadOptions } from '@/modules/leads';
+import { COUNTRIES } from './countries.data';
 import { DEMO_STEPS } from './journey.data';
 import { DOCUMENTS } from './lead-labels.data';
 import { INVENTORY } from './vehicles.data';
@@ -48,9 +49,15 @@ export const LEAD_OPTIONS: LeadOptions = {
       'referral',
       'walk_in',
       'phone_up',
+      'whatsapp',
+      'instagram',
+      'facebook',
+      'email',
+      'text_message',
       'other',
     ],
     {
+      whatsapp: 'WhatsApp',
       meta_ads: 'Meta Ads',
       google_ads: 'Google Ads',
       autotrader: 'AutoTrader',
@@ -159,6 +166,32 @@ export const LEAD_OPTIONS: LeadOptions = {
     SK: 'Saskatchewan',
     YT: 'Yukon',
   }),
+  country: COUNTRIES,
+  residency_status: list(['citizen', 'permanent_resident', 'work_permit', 'study_permit', 'other']),
+  pay_frequency: list(['weekly', 'bi_weekly', 'semi_monthly', 'monthly', 'annual', 'irregular'], {
+    bi_weekly: 'Bi-weekly',
+    semi_monthly: 'Semi-monthly',
+  }),
+  income_verification: list(['unverified', 'pending', 'verified', 'unable_to_verify']),
+  paystubs_available: list(['yes', 'no', 'unknown']),
+  consent_status: list(['not_requested', 'requested', 'granted', 'declined', 'revoked']),
+  credit_rating: list(['excellent', 'good', 'fair', 'poor', 'unrated']),
+  credit_file_category: list(
+    [
+      'consent_evidence',
+      'credit_reports',
+      'income_proof',
+      'job_letters',
+      'bank_statements',
+      'other_files',
+    ],
+    {
+      credit_reports: 'Credit report',
+      income_proof: 'Proof of income',
+      job_letters: 'Job letter',
+      other_files: 'Other supporting file',
+    },
+  ),
   appraisal_status: list(
     [
       'new_request',

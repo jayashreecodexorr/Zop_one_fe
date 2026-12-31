@@ -2,6 +2,7 @@ import { http } from 'msw';
 import type { CreateLeadDto } from '@/modules/leads';
 import { vehicleName } from '@/modules/inventory';
 import { buildLeadDetail, LEADS } from '../data/leads.data';
+import { pipelineForNew } from '../data/pipelines.data';
 import { crmUserOf, USERS } from '../data/users.data';
 import { INVENTORY } from '../data/vehicles.data';
 import { apiUrl, notFound, success } from '../mock-utils';
@@ -36,6 +37,7 @@ export const buildNewLead = (
   campaign_id: dto.campaign_id,
   status_code: 'not_contacted',
   purchase_type: dto.purchase_type,
+  pipeline_id: pipelineForNew(dto.purchase_type).id,
   journey_stage: dto.is_in_showroom ? 'visit' : 'created',
   vehicles,
   appointment: null,

@@ -56,8 +56,43 @@ export interface CustomerDetail extends Customer {
   leads: CustomerLead[];
 }
 
+export type ContactChannel = 'email' | 'sms' | 'phone' | 'whatsapp';
+export type ContactChoice = 'unknown' | 'opted_in' | 'opted_out';
+
+/** Body of POST /customers/:id/contact-preferences: one change; the latest of a channel applies. */
+export interface ContactPreferenceDto {
+  channel: ContactChannel;
+  preference: ContactChoice;
+  /** When the customer said so. */
+  effective_at: string;
+  /** The form, message or import that shows it. */
+  evidence_ref: string | null;
+}
+
+/** One row of GET /customers/:id/contact-preferences, newest first; no row is Unknown. */
+export interface ContactPreference extends ContactPreferenceDto {
+  id: string;
+}
+
+export interface AddPreferenceArgs {
+  customer_id: string;
+  body: ContactPreferenceDto;
+}
+
+export interface PreferencesCardProps {
+  customerId: string;
+  canEdit: boolean;
+}
+
+export interface PreferenceDialogProps {
+  customerId: string;
+  onClose: () => void;
+}
+
 export interface CustomerTableProps {
-  customers: Customer[];
+  /** Undefined while they load. */
+  customers: Customer[] | undefined;
+  skeletonRows?: number;
 }
 
 /** The text fields of the edit dialog. */

@@ -50,6 +50,7 @@ export function QuoteEditor({ lead, leadId, vehicle, version }: QuoteEditorProps
     router.replace(quotePath(leadId, vehicle.id));
   };
 
+  const saved = { leadId, version, isDirty: edits !== undefined };
   const lockedText = version.deal_id ? TEXT.HAS_DEAL : isLatest ? TEXT.LOCKED : TEXT.OLD_VERSION;
 
   return (
@@ -61,8 +62,10 @@ export function QuoteEditor({ lead, leadId, vehicle, version }: QuoteEditorProps
         {!isDraft && <p className="text-muted text-sm">{lockedText}</p>}
         <PriceSection form={form} onChange={change} />
         <LinesSection form={form} onChange={change} />
-        <TradeSection leadId={leadId} form={form} onChange={change} />
-        {form.purchase_type === 'finance' && <FinanceSection form={form} onChange={change} />}
+        <TradeSection {...saved} form={form} onChange={change} />
+        {form.purchase_type === 'finance' && (
+          <FinanceSection {...saved} form={form} onChange={change} />
+        )}
       </fieldset>
       <Card title={TEXT.PREVIEW} className="self-start lg:sticky lg:top-3">
         <QuotePreview lead={lead} vehicle={vehicle} version={version} />

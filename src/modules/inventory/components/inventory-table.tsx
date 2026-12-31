@@ -1,15 +1,23 @@
-import { Table } from '@/shared/components/ui/table';
-import { VEHICLE_COLUMNS } from '../inventory.constants';
+import { useLeadOptions } from '@/modules/leads';
+import { ListTable } from '@/modules/views';
+import { VEHICLE_SORT_KEYS } from '../inventory.constants';
 import type { InventoryTableProps } from '../inventory.types';
-import { InventoryRow } from './inventory-row';
+import { vehicleCellsOf } from './vehicle-cells';
 
 /** Scrolls sideways on narrow screens; the header stays while the rows scroll. A row opens its page. */
 export function InventoryTable({ vehicles, sort, onSort, onOpen }: InventoryTableProps) {
+  const { labelOf } = useLeadOptions();
   return (
-    <Table headers={VEHICLE_COLUMNS} sort={sort} onSort={onSort} isFlush>
-      {vehicles.map((vehicle) => (
-        <InventoryRow key={vehicle.id} vehicle={vehicle} onOpen={() => onOpen(vehicle)} />
-      ))}
-    </Table>
+    <ListTable
+      list="inventory"
+      rows={vehicles}
+      idOf={({ id }) => id}
+      cells={vehicleCellsOf(labelOf, onOpen)}
+      sortKeys={VEHICLE_SORT_KEYS}
+      sort={sort}
+      onSort={onSort}
+      onRowClick={onOpen}
+      isFlush
+    />
   );
 }

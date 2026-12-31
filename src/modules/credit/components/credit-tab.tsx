@@ -73,8 +73,8 @@ export function CreditTab({ leadId }: CreditTabProps) {
           <FileText size={20} className="shrink-0" />
           <h2 className="text-heading font-bold">{CREDIT_TEXT.TITLE}</h2>
           <p className="text-muted mr-auto text-xs">
-            {CREDIT_TEXT.UPDATED} {dayOrDash(application.updated_at)} {CREDIT_TEXT.BY}{' '}
-            {application.updated_by}
+            {CREDIT_TEXT.APPLIED}: {dayOrDash(application.application_date)} · {CREDIT_TEXT.UPDATED}{' '}
+            {dayOrDash(application.updated_at)} {CREDIT_TEXT.BY} {application.updated_by}
           </p>
           {primary && canSee && (
             <Button variant="dark" size="sm" onClick={() => setDialog(primary)}>

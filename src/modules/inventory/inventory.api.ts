@@ -1,5 +1,6 @@
 import { baseApi } from '@/services/base-api';
 import type {
+  InventorySavedFilter,
   InventorySummary,
   VehicleDetail,
   VehicleList,
@@ -16,6 +17,10 @@ const inventoryApi = baseApi.injectEndpoints({
       query: () => '/inventory/summary',
       providesTags: ['Vehicle'],
     }),
+    getInventoryFilters: build.query<InventorySavedFilter[], void>({
+      query: () => ({ url: '/saved-filters', params: { list: 'inventory' } }),
+      providesTags: ['SavedFilter'],
+    }),
     getVehicle: build.query<VehicleDetail, string>({
       query: (id) => `/inventory/${id}`,
       providesTags: ['Vehicle'],
@@ -23,5 +28,9 @@ const inventoryApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetVehiclesQuery, useGetInventorySummaryQuery, useGetVehicleQuery } =
-  inventoryApi;
+export const {
+  useGetVehiclesQuery,
+  useGetInventoryFiltersQuery,
+  useGetInventorySummaryQuery,
+  useGetVehicleQuery,
+} = inventoryApi;

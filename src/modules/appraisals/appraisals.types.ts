@@ -56,6 +56,7 @@ interface AppraisalPhoto {
 }
 
 export interface AppraisalDocument extends StoredFile {
+  /** vehicle_ownership, carfax_report, inspection_report, lien_payoff_statement or other. */
   category: string;
 }
 
@@ -113,6 +114,10 @@ export interface AppraisalFields {
   market_high: number | null;
   wholesale_value: number | null;
   retail_potential: number | null;
+  /** What the dealership allows to pay; the offers to the customer are apart from it. */
+  approved_value: number | null;
+  /** Null is not chosen; a new appraisal starts with the user who makes it. */
+  appraiser_id: string | null;
 }
 
 /** GET /leads/:id/appraisals: one per customer vehicle; a lead can have several. */
@@ -123,7 +128,6 @@ export interface Appraisal extends AppraisalFields {
   lead_id: string;
   customer_id: string;
   status_code: AppraisalStatus | null;
-  appraiser_id: string | null;
   appraiser_name: string | null;
   /** The first photo is the main one. */
   photos: string[];
@@ -195,6 +199,8 @@ export interface AppraisalPhotoArgs extends AppraisalFileArgs {
 export interface AppraisalUploadArgs extends AppraisalFileArgs {
   /** Missing is another document. */
   category?: string;
+  /** The file of the same type that this one replaces. */
+  previous_file_id?: string;
 }
 
 export interface AppraisalDocumentArgs extends AppraisalArgs {

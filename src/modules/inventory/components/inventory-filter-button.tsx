@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { Funnel } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { FILTER_TEXT } from '../inventory-filters.constants';
@@ -30,7 +30,7 @@ export function InventoryFilterButton({ filters, onApply }: InventoryFilterButto
   return (
     <div ref={boxRef} className="relative">
       <IconButton
-        icon={SlidersHorizontal}
+        icon={Funnel}
         label={FILTER_TEXT.FILTERS}
         count={chipsOf(filters, String).length}
         isActive={isOpen}

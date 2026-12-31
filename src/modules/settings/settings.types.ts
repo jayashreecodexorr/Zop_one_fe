@@ -3,7 +3,7 @@ import type { Permission } from '@/modules/auth';
 
 type TeamTab = 'members' | 'teams' | 'roles';
 
-/** A tab of My team; it shows only with its permission. */
+/** A tab of Users; it shows only with its permission. */
 export interface TeamTabItem {
   value: TeamTab;
   label: string;
@@ -129,12 +129,12 @@ export interface MemberFilters {
   teamId: string | undefined;
 }
 
-/** The tabs of My team, shown in the head of the box of each tab. */
+/** The tabs of Users, shown in the head of the box of each tab. */
 export interface TeamTabProps {
   tabs: ReactNode;
 }
 
-/** The one white box of My team: the tabs and an action on top, the list below scrolls. */
+/** The one white box of Users: the tabs and an action on top, the list below scrolls. */
 export interface TeamBoxProps extends TeamTabProps {
   action: ReactNode;
   children: ReactNode;
@@ -144,9 +144,10 @@ export interface TeamListProps {
   team: TeamList;
 }
 
-export interface MembersTableProps extends TeamListProps {
-  members: TeamMember[];
-  onAction: (member: TeamMember, action: MemberAction) => void;
+/** Without the team, grey rows show while it loads. */
+export interface MembersTableProps extends Partial<TeamListProps> {
+  members?: TeamMember[] | undefined;
+  onAction?: (member: TeamMember, action: MemberAction) => void;
 }
 
 export interface MemberActionsMenuProps {

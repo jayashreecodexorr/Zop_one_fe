@@ -2,11 +2,16 @@
 
 Two pages:
 
-- **My team** `/team` (its own sidebar item, above Team chat). Tabs: Members (count, `users.invite`), Teams
+- **Users** `/team` (its own sidebar item, above Team chat). Tabs: Users (count, `users.invite`), Teams
   (count, `users.invite`, `/team?tab=teams`) and Roles and permissions (`roles.manage`, `/team?tab=roles`). + Invite
   user shows only with `users.invite`. A tab the user may not open is hidden.
-- **Settings** `/settings` (`dealership.manage`): only the Dealership profile. Old `/settings/team` and
-  `/settings/roles` links go to My team.
+- **Settings** `/settings` (everyone): cards of links, each by its own permission, with a search. The links are in
+  `settings-home.constants.ts`; one without a page yet has `href: null` and stays hidden. The editors open over the
+  page: `?modal=columns` (module `views`), `?modal=pipelines` (module `pipelines`).
+  The Dealership profile is `/settings/dealership` (`dealership.manage`). Old `/settings/team` and
+  `/settings/roles` links go to Users.
+- **Settings dialog** (`SettingsDialog`): the same cards over another page, opened by the settings icon of the leads
+  list. An editor takes the place of the cards and has a back arrow.
 
 Sales targets and Lead sources are removed (no screen, no endpoint, no `targets.manage`).
 

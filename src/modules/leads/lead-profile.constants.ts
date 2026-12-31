@@ -42,6 +42,8 @@ export const FULFILLED_ITEMS: readonly RequestedItemStatus[] = ['received', 'ver
 /** Statuses that need a reason. */
 export const ITEMS_WITH_REASON: readonly RequestedItemStatus[] = ['rejected', 'waived'];
 
+export const SOCIAL_ID_MAX = 128;
+
 export const ITEM_REASON_MAX = 500;
 
 export const ITEM_TONES: Readonly<Record<RequestedStatus, Tone>> = {
@@ -74,6 +76,7 @@ export const PROFILE_TEXT = {
   NO_SMS: 'no SMS',
   LAST_CONTACT: 'Last contact',
   BE_BACK: 'Be back',
+  SOCIAL_ID: 'Social lead ID',
   CONVERSATION: 'Conversation',
   CONVERSATION_SAVED: 'Conversation saved.',
   MESSAGE: 'Original message',

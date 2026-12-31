@@ -49,6 +49,11 @@ export function PersonalFields({ form, errors, applicant, onChange }: PersonalFi
           isRequired
         />
         <TextField
+          label={CREDIT_TEXT.MIDDLE_NAME}
+          value={form.middle_name}
+          onChange={({ target }) => onChange({ middle_name: target.value })}
+        />
+        <TextField
           label={CREDIT_TEXT.LAST_NAME}
           value={form.last_name}
           onChange={({ target }) => onChange({ last_name: target.value })}

@@ -1,6 +1,6 @@
 import type { SelectOption } from '@/shared/types/common.types';
 import type { DayRangeLook, RangeKey } from './inventory-filters.types';
-import type { InventoryTab, VehicleCondition } from './inventory.types';
+import type { InventoryTab, VehicleCondition, VehicleSortKey } from './inventory.types';
 
 /** Every vehicle when the URL has no `status`. */
 export const DEFAULT_TAB: InventoryTab = 'all';
@@ -12,6 +12,15 @@ export const RANGE_KEYS: readonly RangeKey[] = [
   'max_price',
   'min_km',
   'max_km',
+];
+
+export const SORT_KEYS: readonly VehicleSortKey[] = [
+  'days_in_stock',
+  'advertised_price',
+  'odometer_km',
+  'year',
+  'created_at',
+  'updated_at',
 ];
 
 /** The choices of "Days in stock"; 60+ and 90+ match the Over 60 and Over 90 cards. */
@@ -30,6 +39,7 @@ export const CONDITION_OPTIONS: readonly SelectOption<VehicleCondition>[] = [
 ];
 
 export const FILTER_TEXT = {
+  ALL: 'All inventory',
   FILTERS: 'Filters',
   STATUS: 'Status',
   DAYS: 'Days in stock',

@@ -5,6 +5,8 @@ import type { PanelKey } from '../../types/common.types';
 
 /** One link of the menu; there are no groups. */
 export interface NavItem {
+  /** Fixed name of the item. */
+  key: string;
   label: string;
   href: string;
   icon: LucideIcon;
@@ -77,8 +79,8 @@ export interface SidebarItemProps {
   item: NavItem;
   /** True when only the icon shows. */
   isSmall?: boolean;
-  /** The menu item of the open page. */
-  current: NavItem | undefined;
+  /** True on its own page and the pages below it. */
+  isActive: boolean;
   onNavigate?: () => void;
 }
 

@@ -5,9 +5,8 @@ import { LeadsBadge } from './leads-badge';
 import { NavBadge, ROW } from './nav-badge';
 
 /** One menu item. */
-export function SidebarItem({ item, current, isSmall = false, onNavigate }: SidebarItemProps) {
+export function SidebarItem({ item, isActive, isSmall = false, onNavigate }: SidebarItemProps) {
   const { icon: Icon, label, href, badge } = item;
-  const isActive = current === item;
 
   return (
     <Link

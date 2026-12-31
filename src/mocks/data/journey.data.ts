@@ -1,8 +1,6 @@
-import type { JourneyStep } from '@/modules/leads';
 import type { BoardStage } from '@/modules/opportunities';
-import type { MockLead } from '../mocks.types';
 
-/** The journey of the demo dealership; a real one has its own steps in the database. */
+/** The work a demo lead can do, in order; the stages of its pipeline tick by it. */
 export const DEMO_STEPS = [
   { code: 'created', label: 'Created' },
   { code: 'contacted', label: 'Contacted' },
@@ -24,15 +22,6 @@ export const DEMO_COLUMNS = [
 
 export const stepIndex = (stage: string): number =>
   DEMO_STEPS.findIndex(({ code }) => code === stage);
-
-/** The demo leads did every step up to theirs; an appointment that is gone can be booked again. */
-export const demoJourneyOf = (lead: MockLead): JourneyStep[] => {
-  const reached = stepIndex(lead.journey_stage);
-  return DEMO_STEPS.map((step, index) => {
-    const isGone = step.code === 'appointment' && index === reached && !lead.appointment;
-    return { ...step, is_manual: false, state: index <= reached && !isGone ? 'done' : 'pending' };
-  });
-};
 
 export const demoColumnsOf = (countOf: (stage: string) => number): BoardStage[] =>
   DEMO_COLUMNS.map((column) => ({ ...column, is_manual: false, count: countOf(column.stage) }));

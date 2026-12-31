@@ -12,8 +12,8 @@ export const CHANNEL_LABELS: Readonly<Record<Channel, string>> = {
 /** Channels a text message can be sent on. */
 export const MESSAGE_CHANNEL_OPTIONS: readonly SelectOption<MessageChannel>[] = [
   { value: 'sms', label: CHANNEL_LABELS.sms },
-  { value: 'email', label: CHANNEL_LABELS.email },
   { value: 'whatsapp', label: CHANNEL_LABELS.whatsapp },
+  { value: 'email', label: CHANNEL_LABELS.email },
   { value: 'instagram', label: CHANNEL_LABELS.instagram },
   { value: 'facebook', label: CHANNEL_LABELS.facebook },
 ];

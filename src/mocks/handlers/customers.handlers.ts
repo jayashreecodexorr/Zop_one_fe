@@ -1,10 +1,17 @@
 import { http } from 'msw';
-import type { Customer, CustomerDetail, CustomerFilter } from '@/modules/customers';
+import type {
+  ContactPreference,
+  ContactPreferenceDto,
+  Customer,
+  CustomerDetail,
+  CustomerFilter,
+} from '@/modules/customers';
 import { contactOf } from '../data/lead-extras.data';
-import { leadsInView } from '../data/scope.data';
+import { can, leadsInView } from '../data/scope.data';
 import {
   activityAt,
   apiUrl,
+  created,
   failure,
   notFound,
   paginate,
@@ -79,7 +86,27 @@ const SORTS: Record<string, (first: Customer, second: Customer) => number> = {
 
 const isFilter = (value: string): value is CustomerFilter => value in FILTERS;
 
+/** Every change by customer id, newest first. */
+const PREFERENCES = new Map<string, ContactPreference[]>();
+const PREFERENCES_URL = apiUrl('/customers/:id/contact-preferences');
+
+const isKnown = (request: Request, customerId: string): boolean =>
+  customersOf(leadsInView(request)).some(({ id }) => id === customerId);
+
 export const customersHandlers = [
+  http.get<IdParams>(PREFERENCES_URL, ({ params, request }) =>
+    isKnown(request, params.id) ? success(PREFERENCES.get(params.id) ?? []) : notFound(),
+  ),
+  http.post<IdParams, ContactPreferenceDto>(PREFERENCES_URL, async ({ params, request }) => {
+    if (!isKnown(request, params.id)) return notFound();
+    if (!can(request, 'leads.update')) return failure('FORBIDDEN');
+    const change = { ...(await request.json()), id: crypto.randomUUID() };
+    const next = [change, ...(PREFERENCES.get(params.id) ?? [])].sort((first, second) =>
+      second.effective_at.localeCompare(first.effective_at),
+    );
+    PREFERENCES.set(params.id, next);
+    return created(next, 'Contact preference saved');
+  }),
   http.get<never>(apiUrl('/customers'), ({ request }) => {
     const params = new URL(request.url).searchParams;
     const all = customersOf(leadsInView(request));

@@ -158,9 +158,14 @@ export function AppraisalDetails({ appraisal }: AppraisalSectionProps) {
           ]}
         />
         <DetailGrid
+          columns={4}
           items={[
             { label: APPRAISAL_TEXT.MARKET_RANGE, value: range },
             { label: APPRAISAL_TEXT.WHOLESALE, value: moneyOrDash(appraisal.wholesale_value) },
+            {
+              label: APPRAISAL_TEXT.APPROVED_VALUE,
+              value: moneyOrDash(appraisal.approved_value ?? null),
+            },
             { label: APPRAISAL_TEXT.RETAIL, value: moneyOrDash(appraisal.retail_potential) },
           ]}
         />

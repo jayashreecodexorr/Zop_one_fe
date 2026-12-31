@@ -184,18 +184,14 @@ export interface InventorySummaryCardsProps {
 }
 
 interface VehiclesViewProps {
-  vehicles: Vehicle[];
+  /** Undefined while they load. */
+  vehicles: Vehicle[] | undefined;
   onOpen: (vehicle: Vehicle) => void;
 }
 
 export interface InventoryTableProps extends VehiclesViewProps {
   sort: VehicleSort | undefined;
   onSort: (key: VehicleSortKey) => void;
-}
-
-export interface InventoryRowProps {
-  vehicle: Vehicle;
-  onOpen: () => void;
 }
 
 export interface InventoryPaginationProps {
@@ -220,11 +216,6 @@ export interface VehicleStatusProps {
 
 export interface LeadCountProps {
   vehicle: Vehicle;
-}
-
-export interface DateCellProps {
-  at: string;
-  className?: string;
 }
 
 export interface VehicleSectionProps {

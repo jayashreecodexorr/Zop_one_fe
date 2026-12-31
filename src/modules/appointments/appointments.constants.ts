@@ -1,4 +1,3 @@
-import type { TableHeader } from '@/shared/components/ui/ui.types';
 import type { SelectOption } from '@/shared/types/common.types';
 import type {
   AppointmentState,
@@ -70,12 +69,3 @@ export const APPOINTMENT_STATES: Readonly<Record<AppointmentState, AppointmentSt
 };
 
 export const DAYS_IN_WEEK = 7;
-
-export const LIST_HEADERS: readonly TableHeader<never>[] = [
-  { label: APPOINTMENTS_TEXT.WHEN },
-  { label: APPOINTMENTS_TEXT.CUSTOMER },
-  { label: APPOINTMENTS_TEXT.TYPE },
-  { label: APPOINTMENTS_TEXT.VEHICLE },
-  { label: APPOINTMENTS_TEXT.SALESPERSON },
-  { label: APPOINTMENTS_TEXT.STATUS },
-];

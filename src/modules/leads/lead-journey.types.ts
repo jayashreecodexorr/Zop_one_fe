@@ -1,16 +1,19 @@
+import type { AutoRule } from '@/modules/pipelines';
 import type { LeadMilestones } from './lead-profile.types';
 
-/** A code of the journey steps of the dealership, for example visit. */
+/** The id of a stage of the lead's pipeline, or the work it stands for, for example visit. */
 export type JourneyStage = string;
 
-/** One step of the journey of the dealership, with its state on one lead. */
+/** One stage of the lead's pipeline, with its state on the lead. */
 export interface JourneyStep {
   code: JourneyStage;
   label: string;
   /** done: the work happened; skipped: the lead is past it without it. */
   state: 'done' | 'skipped' | 'pending';
-  /** A step the dealership added: people tick it. The CRM ticks the others by the work. */
+  /** People tick it. The CRM ticks the others by the work. */
   is_manual: boolean;
+  /** The work that ticks it; absent until the backend has pipelines. */
+  auto_rule?: AutoRule | null;
 }
 
 export interface JourneyLineProps {

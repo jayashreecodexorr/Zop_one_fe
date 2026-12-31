@@ -50,6 +50,8 @@ export interface PendingMessage<A> {
 /** An uploaded file of a record, for example a document of a credit application or an appraisal. */
 export interface StoredFile {
   id: string;
+  /** The file this one replaced. */
+  previous_file_id?: string | null;
   name: string;
   /** Bytes. */
   size: number;
@@ -74,3 +76,6 @@ export interface ZonedTime {
   /** Minutes since midnight. */
   minutes: number;
 }
+
+/** The editors of /settings?modal=. */
+export type SettingsModal = 'columns' | 'pipelines';

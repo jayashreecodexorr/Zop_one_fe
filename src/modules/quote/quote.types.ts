@@ -47,7 +47,12 @@ interface QuoteOption extends OptionTerms {
   is_selected: boolean;
   payment_count: number;
   payment_amount: number;
-  borrowing_cost: number;
+  /** The last one, with the cents that rounding left. */
+  final_payment: number;
+  /** Every payment, the last one once. */
+  total_payments: number;
+  /** Null when it cannot be worked out. */
+  borrowing_cost: number | null;
 }
 
 /**
@@ -87,6 +92,9 @@ export interface QuoteVersion extends Omit<Worksheet, 'lines'> {
   deposit_received: number;
   balance_due: number | null;
   approved_by: string | null;
+  approved_at: string | null;
+  /** The application of the lead, for a finance quote. */
+  credit_application_id: string | null;
   presented_at: string | null;
   responded_at: string | null;
   response_notes: string | null;
@@ -186,7 +194,16 @@ export interface QuoteSectionProps {
   onChange: (patch: Partial<QuoteForm>) => void;
 }
 
+export interface FinanceSectionProps extends QuoteSectionProps {
+  leadId: string;
+  version: QuoteVersion;
+  /** Unsaved changes: the saved payments no longer fit. */
+  isDirty: boolean;
+}
+
 export interface TradeSectionProps extends QuoteSectionProps {
+  version: QuoteVersion;
+  isDirty: boolean;
   leadId: string;
 }
 
@@ -198,6 +215,8 @@ export interface LineRowProps {
 
 export interface OptionRowProps {
   option: OptionForm;
+  /** The saved option with its payments; missing until it is saved. */
+  saved: QuoteOption | undefined;
   isSelected: boolean;
   onSelect: () => void;
   onChange: (patch: Partial<OptionForm>) => void;

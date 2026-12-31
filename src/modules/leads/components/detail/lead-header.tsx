@@ -49,7 +49,7 @@ export function LeadHeader({ lead, onStatusChange, onAction }: LeadHeaderProps) 
           </p>
         </div>
       </div>
-      <div className="max-xl:order-last max-xl:w-full xl:w-80 2xl:w-96">
+      <div className="max-xl:order-last max-xl:w-full xl:w-96 2xl:w-120">
         <JourneyLine
           journey={lead.journey}
           milestones={lead.milestones}

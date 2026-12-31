@@ -1,10 +1,11 @@
 import type { JourneyStage, JourneyStep, LeadDetail } from '../../leads.types';
+import { workOf } from '../../lead-journey.utils';
 import { milestoneOf } from '../../lead-milestones.utils';
 import type { JourneyRow } from './lead-detail.types';
 import { LEAD_EVENTS } from './lead-flow.constants';
 
 export const isStepDone = ({ journey }: LeadDetail, step: JourneyStage): boolean =>
-  journey.some(({ code, state }) => code === step && state === 'done');
+  journey.some((item) => workOf(item) === step && item.state === 'done');
 
 /** The first step the lead has still to do; undefined when the journey is complete. */
 export const nextStepOf = ({ journey }: LeadDetail): JourneyStep | undefined =>
@@ -16,11 +17,12 @@ export const nextStepOf = ({ journey }: LeadDetail): JourneyStep | undefined =>
  */
 export const journeyRowsOf = ({ journey, log, milestones }: LeadDetail): JourneyRow[] =>
   journey.map((step) => {
+    const work = workOf(step);
     // Created is the first line of the log; every other step is its latest journey line
     const entry =
-      step.code === 'created'
+      work === 'created'
         ? log.find((item) => item.type === 'status' && item.from === null)
-        : log.findLast((item) => item.type === 'journey' && item.stage === step.code);
+        : log.findLast((item) => item.type === 'journey' && item.stage === work);
     const cause = entry
       ? log.find(
           (item) =>
@@ -36,7 +38,7 @@ export const journeyRowsOf = ({ journey, log, milestones }: LeadDetail): Journey
         : null;
     return {
       ...step,
-      at: entry?.at ?? milestoneOf(milestones, step.code),
+      at: entry?.at ?? milestoneOf(milestones, work),
       author: entry?.author ?? null,
       how,
     };

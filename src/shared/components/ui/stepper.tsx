@@ -9,8 +9,6 @@ const DOT_STATES: Readonly<Record<StepState, string>> = {
   skipped: 'border-slate-300 bg-slate-300 text-white',
   pending: 'border-slate-300 bg-white',
 };
-/** Labels stay on one line up to this many steps; more steps wrap theirs. */
-const ONE_LINE_STEPS = 7;
 
 function StepDot({ state, isCompact }: StepDotProps) {
   const Icon = state === 'done' ? Check : state === 'skipped' ? Minus : null;
@@ -40,7 +38,7 @@ export function StepLine({ steps, label, variant = 'labelled' }: StepLineProps) 
           title={[step.label, STEP_TEXT[step.state], step.hint, step.onClick && STEP_TEXT.click]
             .filter(Boolean)
             .join(' – ')}
-          className="relative flex flex-1 flex-col items-center gap-1.5"
+          className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5"
         >
           {index > 0 && (
             <span
@@ -67,8 +65,7 @@ export function StepLine({ steps, label, variant = 'labelled' }: StepLineProps) 
           {!isCompact && (
             <span
               className={cn(
-                'text-center text-micro leading-tight tracking-tighter',
-                steps.length <= ONE_LINE_STEPS && 'whitespace-nowrap',
+                'max-w-full truncate px-px text-center text-micro leading-tight tracking-tighter',
                 step.state === 'done' || step.state === 'current'
                   ? 'text-ink font-medium'
                   : 'text-slate-600',

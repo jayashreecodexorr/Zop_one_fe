@@ -1,0 +1,18 @@
+export const SAVED_FILTER_TEXT = {
+  TITLE: 'Saved filters',
+  SYSTEM: 'System',
+  EMPTY: 'Set filters and press "Save" to keep them here.',
+  RENAME: 'Rename',
+  RENAME_TITLE: 'Rename filter',
+  DELETE: 'Delete',
+  DELETE_TITLE: 'Delete filter',
+  DELETE_HINT: 'is removed from your saved filters. Nothing in the list changes.',
+  SAVE: 'Save',
+  SAVE_NEW: 'Save as new',
+  NAME: 'Filter name',
+  NAME_REQUIRED: 'Enter a name',
+  REPLACE: 'Save to',
+  SAVED: 'Filter saved',
+  RENAMED: 'Filter renamed',
+  DELETED: 'Filter deleted',
+} as const;

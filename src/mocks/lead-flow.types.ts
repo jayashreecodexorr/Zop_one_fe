@@ -15,6 +15,8 @@ export interface LeadChanges {
   event: (event: LeadEvent, detail?: string | null) => void;
   /** The journey only moves forward. */
   advance: (stage: JourneyStage) => void;
+  /** A stage ticked by hand, or not ticked any more. */
+  ticked: (stage: JourneyStage, isDone: boolean) => void;
   status: (status: LeadStatus) => void;
   /** forAppointment: the call to confirm a booked appointment. */
   next: (next: NextActionDto | null, forAppointment?: boolean) => void;

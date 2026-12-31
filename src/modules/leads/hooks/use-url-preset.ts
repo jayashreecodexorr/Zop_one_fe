@@ -4,7 +4,7 @@ import { useAppDispatch } from '@/store/hooks';
 import { FOLLOW_UP_OPTIONS, LEAD_TABS } from '../leads.constants';
 import { presetApplied } from '../leads.slice';
 
-/** Applies the filter of a dashboard link, for example /leads?followUp=overdue. */
+/** Applies the filter of a dashboard link, for example /leads?follow_up=overdue. */
 export function useUrlPreset(): void {
   const params = useSearchParams();
   const dispatch = useAppDispatch();
@@ -21,7 +21,11 @@ export function useUrlPreset(): void {
     dispatch(
       presetApplied({
         tab,
-        filters: { follow_up: followUp, journey, owner, inventory_vehicle_id: vehicleId },
+        filters: {
+          ...(followUp && { follow_up: [followUp] }),
+          ...(owner && { assigned_to: [owner] }),
+        },
+        linkFilters: { journey, inventory_vehicle_id: vehicleId },
       }),
     );
   }, [params, dispatch]);

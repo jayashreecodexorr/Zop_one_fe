@@ -35,7 +35,11 @@ export const leadNotesHandlers = [
   http.post<IdParams, CreateNoteDto>(NOTES_URL, async ({ params, request }) => {
     if (!LEADS.some(({ id }) => id === params.id)) return notFound();
     if (!can(request, 'leads.update')) return failure('FORBIDDEN');
-    const { body: text, is_pinned: isPinned } = await request.json();
+    const {
+      body: text,
+      is_pinned: isPinned,
+      mentioned_user_ids: mentions = [],
+    } = await request.json();
     const error = textError(text);
     if (error) return failure('VALIDATION_FAILED', error);
     const user = crmUserOf(request);
@@ -46,6 +50,7 @@ export const leadNotesHandlers = [
       author: user.name,
       body: text.trim(),
       is_pinned: isPinned,
+      mentioned_user_ids: mentions,
       at: localDateTime(new Date()),
     };
     NOTES.push(note);
@@ -55,13 +60,13 @@ export const leadNotesHandlers = [
     if (isPinned) changes?.notePinned();
     return created(noteOf(note, user.id), 'Note added');
   }),
-  http.patch<NoteParams, UpdateNoteDto>(`${NOTES_URL}/:noteId`, async ({ params, request }) => {
+  http.patch<NoteParams, UpdateNoteDto>(`${NOTES_URL}/:note_id`, async ({ params, request }) => {
     const note = NOTES.find(
       ({ id, lead_id: leadId }) => id === params.note_id && leadId === params.id,
     );
     if (!note) return notFound();
     if (!can(request, 'leads.update')) return failure('FORBIDDEN');
-    const { body: text, is_pinned: isPinned } = await request.json();
+    const { body: text, is_pinned: isPinned, mentioned_user_ids: mentions } = await request.json();
     const user = crmUserOf(request);
     if (text !== undefined && note.authorId !== user.id) {
       return failure('FORBIDDEN', 'Only the author can change a note');
@@ -69,6 +74,7 @@ export const leadNotesHandlers = [
     const error = textError(text);
     if (error) return failure('VALIDATION_FAILED', error);
     const changes = changesFor(note.lead_id, request);
+    if (mentions) note.mentioned_user_ids = mentions;
     if (text !== undefined) {
       note.body = text.trim();
       changes?.event('note_edited', previewOf(note.body));

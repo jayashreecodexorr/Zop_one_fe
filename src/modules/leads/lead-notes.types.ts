@@ -12,6 +12,8 @@ export interface LeadNote {
   /** True for the signed-in user's own notes; only those can be edited. */
   is_mine: boolean;
   is_pinned: boolean;
+  /** People of the team the note is for. */
+  mentioned_user_ids?: string[];
   at: string;
 }
 
@@ -19,6 +21,8 @@ export interface LeadNote {
 export interface CreateNoteDto {
   body: string;
   is_pinned: boolean;
+  /** Only people who may see the note. */
+  mentioned_user_ids?: string[];
 }
 
 /** Body of PATCH /leads/:id/notes/:noteId; text only on the user's own note (else 403). */

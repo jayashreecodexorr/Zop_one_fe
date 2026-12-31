@@ -33,6 +33,8 @@ export const appraisalFormOf = (appraisal: Appraisal | undefined): AppraisalForm
   market_high: textOf(appraisal?.market_high ?? null),
   wholesale_value: textOf(appraisal?.wholesale_value ?? null),
   retail_potential: textOf(appraisal?.retail_potential ?? null),
+  approved_value: textOf(appraisal?.approved_value ?? null),
+  appraiser_id: appraisal?.appraiser_id ?? '',
 });
 
 const textOrNull = (text: string): string | null => text.trim() || null;
@@ -63,6 +65,8 @@ export const appraisalBodyOf = (form: AppraisalForm): Partial<AppraisalFields> =
   market_high: numberOf(form.market_high),
   wholesale_value: numberOf(form.wholesale_value),
   retail_potential: numberOf(form.retail_potential),
+  approved_value: numberOf(form.approved_value),
+  ...(form.appraiser_id && { appraiser_id: form.appraiser_id }),
 });
 
 export const lienFormOf = (lien: AppraisalLien | undefined): LienForm => ({

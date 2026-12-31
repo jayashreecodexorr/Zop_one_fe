@@ -12,6 +12,7 @@ export const NOTES: MockNote[] = [
     author: USERS.sam.name,
     body: '@Devin Customer has a 2019 Corolla to trade. Please have the Civic ready.',
     is_pinned: true,
+    mentioned_user_ids: [USERS.devin.id],
     at: december(8, '10:25'),
   },
   {
@@ -26,13 +27,22 @@ export const NOTES: MockNote[] = [
 ];
 
 export const noteOf = (
-  { id, body: text, author, is_pinned: isPinned, at, authorId }: MockNote,
+  {
+    id,
+    body: text,
+    author,
+    is_pinned: isPinned,
+    at,
+    authorId,
+    mentioned_user_ids: mentions = [],
+  }: MockNote,
   userId: string,
 ): LeadNote => ({
   id,
   body: text,
   author,
   is_pinned: isPinned,
+  mentioned_user_ids: mentions,
   at,
   is_mine: authorId === userId,
 });

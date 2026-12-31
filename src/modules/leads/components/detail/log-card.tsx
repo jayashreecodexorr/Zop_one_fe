@@ -12,6 +12,7 @@ import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format-date';
 import { useLeadOptions } from '../../hooks/use-lead-options';
 import { useLeadStatuses } from '../../hooks/use-lead-statuses';
+import { workOf } from '../../lead-journey.utils';
 import type { JourneyStage, LeadLogEntry, LeadStatus } from '../../leads.types';
 import { DETAIL_TEXT } from './lead-detail.constants';
 import { LEAD_EVENTS } from './lead-flow.constants';
@@ -54,7 +55,7 @@ const logText = (
   }
 };
 
-export function LogCard({ log, onOpenTab }: LogCardProps) {
+export function LogCard({ journey, log, onOpenTab }: LogCardProps) {
   const { labelOf } = useLeadStatuses();
   const { labelOf: nameOf } = useLeadOptions();
   return (
@@ -79,7 +80,13 @@ export function LogCard({ log, onOpenTab }: LogCardProps) {
       <ul className="flex flex-1 flex-col gap-1 text-caption">
         {(onOpenTab ? log.slice(-LOG_SIZE) : log).map((entry) => {
           const { icon: Icon, className } = LOG_ICONS[entry.type];
-          const text = logText(entry, labelOf, (step) => nameOf('journey_stage', step));
+          const text = logText(
+            entry,
+            labelOf,
+            (step) =>
+              journey.find((item) => item.code === step || workOf(item) === step)?.label ??
+              nameOf('journey_stage', step),
+          );
           return (
             <li key={entry.id} className="flex max-h-7 flex-1 items-center gap-2">
               <span

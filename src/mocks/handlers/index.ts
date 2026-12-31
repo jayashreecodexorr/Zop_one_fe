@@ -18,6 +18,8 @@ import { liveHandlers } from './live.handlers';
 import { partnerApiHandlers } from './partner-api.handlers';
 import { websiteFormsHandlers } from './website-forms.handlers';
 import { opportunitiesHandlers } from './opportunities.handlers';
+import { pipelinesHandlers } from './pipelines.handlers';
+import { savedFiltersHandlers } from './saved-filters.handlers';
 import { searchHandlers } from './search.handlers';
 import { staticCrmHandlers } from './static-crm.handlers';
 import { staticAdminHandlers } from './static-admin.handlers';
@@ -28,6 +30,8 @@ import { teamChatHandlers } from './team-chat.handlers';
 import { settingsHandlers } from './settings.handlers';
 import { auditHandlers } from './audit.handlers';
 import { reportsHandlers } from './reports.handlers';
+import { customColumnsHandlers } from './custom-columns.handlers';
+import { viewsHandlers } from './views.handlers';
 
 /** A short wait on every call, so the loading states show as they will with the real API. */
 const MOCK_DELAY_MS = 200;
@@ -66,4 +70,8 @@ export const handlers = [
   ...reportsHandlers,
   ...conversationsHandlers,
   ...searchHandlers,
+  ...viewsHandlers,
+  ...customColumnsHandlers,
+  ...pipelinesHandlers,
+  ...savedFiltersHandlers,
 ];

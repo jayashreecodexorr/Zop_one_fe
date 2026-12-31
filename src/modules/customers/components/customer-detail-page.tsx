@@ -18,6 +18,7 @@ import { useGetCustomerQuery } from '../customers.api';
 import { CUSTOMERS_TEXT } from '../customers.constants';
 import type { CustomerDetailPageProps } from '../customers.types';
 import { CustomerDialog } from './customer-dialog';
+import { PreferencesCard } from './preferences-card';
 
 /** One customer: contact, dates and every lead of them; a new lead copies the contact. */
 export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
@@ -109,6 +110,7 @@ export function CustomerDetailPage({ id }: CustomerDetailPageProps) {
           </ButtonLink>
         )}
       </Card>
+      <PreferencesCard customerId={customer.id} canEdit={canEdit} />
       <Card padding="none">
         <h2 className="border-line border-b px-3 py-2 text-subheading font-bold">
           {CUSTOMERS_TEXT.LEADS} ({customer.leads.length})

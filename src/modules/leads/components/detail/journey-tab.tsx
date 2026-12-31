@@ -42,7 +42,7 @@ export function JourneyTab({ lead }: LeadSectionProps) {
               <div className="min-w-0 flex-1">
                 <p className={cn('font-medium', row.state !== 'done' && 'text-muted')}>
                   {row.label}
-                  {row.code === lead.journey_stage && (
+                  {row.code === (lead.stage?.id ?? lead.journey_stage) && (
                     <span className="text-success ml-2 text-xs font-semibold">
                       {JOURNEY_TEXT.NOW}
                     </span>

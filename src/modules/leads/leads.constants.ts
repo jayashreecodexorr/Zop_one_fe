@@ -11,15 +11,14 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import type { TableHeader } from '@/shared/components/ui/ui.types';
 import type { SelectOption } from '@/shared/types/common.types';
 import type { LeadStatConfig, LeadTabConfig } from './components/list/lead-list.types';
 import type { FollowUp, LeadSortKey, NextActionType } from './leads.types';
 
 export const FOLLOW_UP_OPTIONS: readonly SelectOption<FollowUp>[] = [
-  { value: 'overdue', label: 'Overdue' },
-  { value: 'no_next_action', label: 'No next action' },
-  { value: 'missed_appointment', label: 'Missed appointment' },
+  { value: 'overdue', label: 'Overdue', dot: 'bg-danger' },
+  { value: 'no_next_action', label: 'No next action', dot: 'bg-attention' },
+  { value: 'missed_appointment', label: 'Missed appointment', dot: 'bg-danger' },
 ];
 
 export const NEXT_ACTION_ICONS: Readonly<Record<NextActionType, LucideIcon>> = {
@@ -30,41 +29,49 @@ export const NEXT_ACTION_ICONS: Readonly<Record<NextActionType, LucideIcon>> = {
 };
 
 export const LEAD_TABS: readonly LeadTabConfig[] = [
-  { value: 'all', label: 'All Leads', statKey: 'total' },
-  { value: 'mine', label: 'My Leads', statKey: 'mine' },
+  { value: 'all', label: 'All', statKey: 'total' },
+  { value: 'mine', label: 'My leads', statKey: 'mine' },
   { value: 'unread', label: 'Unread', statKey: 'unread' },
-  { value: 'appointments_today', label: 'Appointments Today', statKey: 'appointments_today' },
-  { value: 'in_showroom', label: 'In Showroom', statKey: 'in_showroom' },
-  { value: 'be_back', label: 'Be Back', statKey: 'be_back' },
+  { value: 'appointments_today', label: 'Appointments today', statKey: 'appointments_today' },
+  { value: 'in_showroom', label: 'In showroom', statKey: 'in_showroom' },
+  { value: 'be_back', label: 'Be-back', statKey: 'be_back' },
 ];
 
+/** Value of the "Assigned to" filter for leads without a salesperson. */
+export const UNASSIGNED_OWNER = 'unassigned';
+
 export const LEAD_STAT_CARDS: readonly LeadStatConfig[] = [
-  { key: 'total', label: 'Total Leads', icon: UsersRound, tone: 'primary' },
+  { key: 'total', label: 'Total leads', icon: UsersRound, tone: 'primary' },
   { key: 'untouched', label: 'Untouched', icon: Zap, tone: 'warning' },
-  { key: 'appointments_today', label: 'Appointments Today', icon: CalendarDays, tone: 'primary' },
-  { key: 'in_showroom', label: 'In Showroom', icon: Car, tone: 'primary' },
-  { key: 'be_back', label: 'Be Back', icon: CircleCheck, tone: 'info' },
+  { key: 'appointments_today', label: 'Appointments today', icon: CalendarDays, tone: 'primary' },
+  { key: 'in_showroom', label: 'In showroom', icon: Car, tone: 'primary' },
+  { key: 'be_back', label: 'Be-back', icon: CircleCheck, tone: 'info' },
   { key: 'sold_month_to_date', label: 'Sold (MTD)', icon: Trophy, tone: 'success' },
 ];
 
 export const LEADS_TEXT = {
   TITLE: 'Leads',
   UNASSIGNED: 'Unassigned',
-  ADD: 'Add Lead',
+  ADD: 'Add lead',
   TABS: 'Lead lists',
   STATUS: 'Status',
   OWNER: 'Assigned to',
-  SOURCE: 'Lead Source',
-  TYPE: 'Purchase Type',
-  JOURNEY: 'Journey',
-  MORE_FILTERS: 'More Filters',
+  SOURCE: 'Lead source',
+  TYPE: 'Lead type',
+  STAGE: 'Stage',
+  ONE_VEHICLE: 'Leads of one vehicle',
   FOLLOW_UP: 'Follow-up',
   LIST_VIEW: 'List view',
   GRID_VIEW: 'Grid view',
+  ALL: 'All leads',
   SELECT_ALL: 'Select all leads on this page',
   SELECT: 'Select',
   MORE: 'more',
   CONFIRMED: 'Confirmed',
+  PIPELINE: 'pipeline',
+  NO_NEXT_ACTION: 'No next action',
+  OVERDUE: 'Overdue',
+  MISSED: 'Missed appointment',
   NONE: '—',
   EMPTY: 'No leads found',
   EMPTY_HINT: 'Change the tab or the filters to see more leads.',
@@ -84,18 +91,11 @@ export const TEAM_TEXT = {
   REMOVE: 'Remove',
 } as const;
 
-/** Small laptops have no room for the last column. */
-export const WIDE_ONLY = 'max-[1400px]:hidden';
-
-export const LEAD_COLUMNS: readonly TableHeader<LeadSortKey>[] = [
-  { label: 'Customer', sortKey: 'name' },
-  { label: 'Contact' },
-  { label: 'Assigned to', sortKey: 'owner' },
-  { label: 'Source / Campaign' },
-  { label: 'Status' },
-  { label: 'Journey', sortKey: 'journey' },
-  { label: 'Vehicle Interest' },
-  { label: 'Appointment' },
-  { label: 'Next Action' },
-  { label: 'Last Activity', className: WIDE_ONLY },
-];
+/** What the API sorts by for the sortable columns. */
+export const LEAD_SORT_KEYS: Readonly<Record<string, LeadSortKey>> = {
+  customer: 'name',
+  assigned_to: 'owner',
+  last_activity: 'last_activity',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+};

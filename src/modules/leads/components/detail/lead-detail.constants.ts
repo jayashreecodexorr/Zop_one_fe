@@ -108,6 +108,8 @@ export const NOTES_TEXT = {
   EDIT: 'Edit note',
   NOTE: 'Note',
   PLACEHOLDER: 'Write a note for the team. Use @name to mention someone.',
+  MENTIONS: 'Mention',
+  MENTIONED: 'For',
   PIN: 'Pin this note on the lead',
   PIN_NOTE: 'Pin note',
   UNPIN_NOTE: 'Unpin note',

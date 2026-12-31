@@ -1,46 +1,39 @@
 import { CalendarX } from 'lucide-react';
+import { ListTable } from '@/modules/views';
 import { Badge } from '@/shared/components/ui/badge';
+import type { TableCells } from '@/shared/components/ui/data-table.types';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { TableSkeleton } from '@/shared/components/ui/skeletons';
-import { Table } from '@/shared/components/ui/table';
 import { formatDateTime } from '@/shared/utils/format-date';
 import {
   APPOINTMENT_STATES,
   APPOINTMENT_TYPES,
   APPOINTMENTS_TEXT,
-  LIST_HEADERS,
 } from '../appointments.constants';
-import type { ListViewProps } from '../appointments.types';
+import type { Appointment, ListViewProps } from '../appointments.types';
 
-const CELL = 'px-1.5 py-2';
+const CELLS: TableCells<Appointment> = {
+  customer: ({ customer }) => <span className="font-medium">{customer}</span>,
+  starts_at: ({ starts_at: at }) => formatDateTime(at),
+  type: ({ type }) => APPOINTMENT_TYPES[type].label,
+  owner: ({ owner }) => owner?.name ?? APPOINTMENTS_TEXT.UNASSIGNED,
+  state: ({ state }) => (
+    <Badge tone={APPOINTMENT_STATES[state].tone}>{APPOINTMENT_STATES[state].label}</Badge>
+  ),
+};
 
-/** The appointments of the week as rows. */
+/** The appointments of the week as rows, with the columns the user chose. */
 export function ListView({ list, onOpen }: ListViewProps) {
-  if (!list) return <TableSkeleton headers={LIST_HEADERS} />;
-  if (list.items.length === 0)
+  if (list?.items.length === 0)
     return <EmptyState icon={CalendarX} title={APPOINTMENTS_TEXT.NO_WEEK} />;
 
   return (
-    <Table headers={LIST_HEADERS} sort={undefined} onSort={() => undefined}>
-      {list.items.map((item) => {
-        const state = APPOINTMENT_STATES[item.state];
-        return (
-          <tr
-            key={item.id}
-            onClick={() => onOpen(item)}
-            className="cursor-pointer hover:bg-slate-50"
-          >
-            <td className={`${CELL} pl-3`}>{formatDateTime(item.starts_at)}</td>
-            <td className={`${CELL} font-medium`}>{item.customer}</td>
-            <td className={CELL}>{APPOINTMENT_TYPES[item.type].label}</td>
-            <td className={CELL}>{item.vehicle}</td>
-            <td className={CELL}>{item.owner?.name ?? APPOINTMENTS_TEXT.UNASSIGNED}</td>
-            <td className={CELL}>
-              <Badge tone={state.tone}>{state.label}</Badge>
-            </td>
-          </tr>
-        );
-      })}
-    </Table>
+    <ListTable
+      list="appointments"
+      rows={list?.items}
+      skeletonRows={10}
+      idOf={({ id }) => id}
+      cells={CELLS}
+      onRowClick={onOpen}
+    />
   );
 }

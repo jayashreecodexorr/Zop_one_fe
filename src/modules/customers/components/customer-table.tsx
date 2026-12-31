@@ -1,54 +1,53 @@
 import Link from 'next/link';
+import { useLeadOptions } from '@/modules/leads';
+import { ListTable } from '@/modules/views';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
-import { Table } from '@/shared/components/ui/table';
+import type { TableCells } from '@/shared/components/ui/data-table.types';
 import { customerPath } from '@/shared/constants/routes.constants';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { textOrDash } from '@/shared/utils/display-value';
-import { formatDay, formatShort } from '@/shared/utils/format-date';
-import { CUSTOMER_COLUMNS, CUSTOMERS_TEXT } from '../customers.constants';
-import type { CustomerTableProps } from '../customers.types';
+import { CUSTOMERS_TEXT } from '../customers.constants';
+import type { Customer, CustomerTableProps } from '../customers.types';
 
-const CELL = 'px-1.5 py-2';
-
-/** A click on a row opens the customer. */
-export function CustomerTable({ customers }: CustomerTableProps) {
+/** The customers with the columns the user chose; a click on a row opens the customer. */
+export function CustomerTable({ customers, skeletonRows = 10 }: CustomerTableProps) {
   const router = useAppRouter();
+  const { labelOf } = useLeadOptions();
+  const cells: TableCells<Customer> = {
+    customer: ({ id, name }) => (
+      <span className="flex items-center gap-2 font-semibold">
+        <Avatar name={name} size="sm" />
+        <Link href={customerPath(id)} onClick={(event) => event.stopPropagation()}>
+          {name}
+        </Link>
+      </span>
+    ),
+    phone: ({ phone, mobile }) => textOrDash(phone || mobile),
+    leads: ({ open_leads_count: open, leads_count: total }) => (
+      <span className="flex items-center gap-1.5">
+        {open > 0 && (
+          <Badge tone="success">
+            {open} {CUSTOMERS_TEXT.OPEN}
+          </Badge>
+        )}
+        <span className="text-muted">
+          {total} {CUSTOMERS_TEXT.TOTAL}
+        </span>
+      </span>
+    ),
+    preferred_channel: ({ preferred_channel: channel }) => labelOf('preferred_channel', channel),
+    language_code: ({ language_code: language }) => labelOf('language', language),
+  };
 
   return (
-    <Table headers={CUSTOMER_COLUMNS} sort={undefined} onSort={() => undefined}>
-      {customers.map((customer) => (
-        <tr
-          key={customer.id}
-          onClick={() => router.push(customerPath(customer.id))}
-          className="cursor-pointer hover:bg-slate-50"
-        >
-          <td className={`${CELL} pl-3`}>
-            <span className="flex items-center gap-2 font-semibold">
-              <Avatar name={customer.name} size="sm" />
-              <Link href={customerPath(customer.id)} onClick={(event) => event.stopPropagation()}>
-                {customer.name}
-              </Link>
-            </span>
-          </td>
-          <td className={CELL}>{textOrDash(customer.phone || customer.mobile)}</td>
-          <td className={CELL}>{textOrDash(customer.email)}</td>
-          <td className={CELL}>
-            <span className="flex items-center gap-1.5">
-              {customer.open_leads_count > 0 && (
-                <Badge tone="success">
-                  {customer.open_leads_count} {CUSTOMERS_TEXT.OPEN}
-                </Badge>
-              )}
-              <span className="text-muted">
-                {customer.leads_count} {CUSTOMERS_TEXT.TOTAL}
-              </span>
-            </span>
-          </td>
-          <td className={`${CELL} text-muted`}>{formatShort(customer.last_activity_at)}</td>
-          <td className={`${CELL} text-muted pr-3`}>{formatDay(customer.created_at)}</td>
-        </tr>
-      ))}
-    </Table>
+    <ListTable
+      list="customers"
+      rows={customers}
+      skeletonRows={skeletonRows}
+      idOf={({ id }) => id}
+      cells={cells}
+      onRowClick={({ id }) => router.push(customerPath(id))}
+    />
   );
 }

@@ -1,3 +1,4 @@
+import { coverOf, vehicleName, type Vehicle } from '@/modules/inventory';
 import { CHANNEL_LABELS } from '@/shared/constants/channels.constants';
 import type { MessageChannel } from '@/shared/types/common.types';
 import { formatDay } from '@/shared/utils/format-date';
@@ -9,7 +10,7 @@ import {
   MAX_FILE_SIZE,
   MAX_FILES,
 } from './attachments.constants';
-import type { TimelineDay, TimelineEvent } from './conversations.types';
+import type { MessageVehicle, TimelineDay, TimelineEvent } from './conversations.types';
 
 /** Events come oldest first, so the events of one day are next to each other. */
 export const groupByDay = (events: TimelineEvent[]): TimelineDay[] => {
@@ -28,7 +29,12 @@ const searchText = (event: TimelineEvent): string => {
     case 'system':
       return `${event.title} ${event.description}`;
     case 'message':
-      return [event.author, event.text, ...event.attachments.map(({ name }) => name)].join(' ');
+      return [
+        event.author,
+        event.subject,
+        event.text,
+        ...event.attachments.map(({ name }) => name),
+      ].join(' ');
     case 'note':
       return `${event.author} ${event.text}`;
     case 'call':
@@ -56,3 +62,11 @@ export const attachmentError = (files: File[], channel: MessageChannel): string 
 };
 
 export const firstNameOf = (name: string): string => name.split(' ')[0] ?? name;
+
+/** What a message carries of a vehicle in the inventory. */
+export const messageVehicleOf = (vehicle: Vehicle): MessageVehicle => ({
+  id: vehicle.id,
+  name: vehicleName(vehicle),
+  price: vehicle.advertised_price,
+  image_url: coverOf(vehicle) ?? null,
+});

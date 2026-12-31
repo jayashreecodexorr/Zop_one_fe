@@ -15,7 +15,13 @@ export const HOME_OPTIONS: readonly SelectOption<HomeType>[] = [
 ];
 
 /** The same limits as in the backend. */
-export const APPLICANT_LIMITS = { ROWS: 10, LICENCE: 40, POSTAL_CODE: 7, YEARS_LENGTH: 2 } as const;
+export const APPLICANT_LIMITS = {
+  ROWS: 10,
+  LICENCE: 40,
+  POSTAL_CODE: 7,
+  YEARS_LENGTH: 2,
+  SCORE_LENGTH: 3,
+} as const;
 /** Nine digits with a space or dash after each three. */
 export const SIN_LENGTH = 11;
 
@@ -24,8 +30,13 @@ export const CREDIT_ERRORS = {
   SIN: 'A SIN has 9 digits.',
   POSTAL_CODE: 'Enter a postal code such as L6P 1A2.',
   MONTHS: 'Enter 0 to 11 months.',
+  SCORE: 'A score is between 300 and 900.',
+  FUTURE_DATE: 'The date cannot be in the future.',
+  EVIDENCE: 'Add the signed consent or its digital record.',
   CHECK: 'Check the fields marked in red.',
 } as const;
+
+export const SCORE_RANGE = { MIN: 300, MAX: 900 } as const;
 
 export const ROW_ACTIONS = { EDIT: 'Edit', REMOVE: 'Remove' } as const;
 
@@ -37,8 +48,11 @@ export const APPLICANT_FORM_TEXT = {
   STREET: 'Street address',
   UNIT: 'Unit',
   CITY: 'City',
+  COUNTRY: 'Country',
   PROVINCE: 'Province',
+  REGION: 'State or region',
   POSTAL_CODE: 'Postal code',
+  EMPLOYER_ADDRESS: 'Employer address',
   LANDLORD: 'Landlord name',
   ADD_JOB: 'Add employment',
   EDIT_JOB: 'Edit employment',

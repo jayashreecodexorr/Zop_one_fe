@@ -9,6 +9,7 @@ import type { ApplicantForm } from './applicant-form.types';
 import type { ApplicantDialogProps } from './credit-props.types';
 import { IncomeFields } from './income-fields';
 import { PersonalFields } from './personal-fields';
+import { ResidencyFields } from './residency-fields';
 
 const INVALID = '[aria-invalid="true"], [data-invalid]';
 
@@ -55,6 +56,7 @@ export function ApplicantDialog({ lead_id: leadId, applicant, onClose }: Applica
       onClose={onClose}
     >
       <PersonalFields {...fields} applicant={applicant} />
+      <ResidencyFields {...fields} />
       <IncomeFields {...fields} />
     </FormDialog>
   );

@@ -112,7 +112,10 @@ export interface LeadFormFields {
   cosigner_available: YesNo | null;
   /** YYYY-MM-DD */
   store_visit_date: string | null;
+  /** When the customer plans to come back. */
   be_back_at: string | null;
+  /** The id of the ad platform, as text: it can start with zeros. */
+  social_lead_id?: string | null;
   conversation_state: ConversationState;
   /** What the customer wrote when the lead came in. */
   original_message: string | null;
@@ -151,6 +154,10 @@ export interface LeadFormDialogProps extends LeadCardProps {
 export interface ProfileAmountField {
   key: 'budget_min' | 'budget_max' | 'payment_goal' | 'max_down_payment';
   label: string;
+}
+
+export interface CustomRowsProps {
+  leadId: string;
 }
 
 export interface LabelledValue {

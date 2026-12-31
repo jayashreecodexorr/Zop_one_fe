@@ -2,21 +2,16 @@
 
 import { UserRound } from 'lucide-react';
 import { useState } from 'react';
+import { TableMenu } from '@/modules/views';
 import { Card } from '@/shared/components/ui/card';
 import { EmptyState, ErrorState } from '@/shared/components/ui/empty-state';
 import { Page } from '@/shared/components/ui/page';
 import { Pagination } from '@/shared/components/ui/pagination';
 import { Select } from '@/shared/components/ui/select';
-import { TableSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { DEFAULT_PAGE_SIZE } from '@/shared/constants/pagination.constants';
 import { useGetCustomersQuery } from '../customers.api';
-import {
-  CUSTOMER_COLUMNS,
-  CUSTOMER_FILTERS,
-  CUSTOMER_SORTS,
-  CUSTOMERS_TEXT,
-} from '../customers.constants';
+import { CUSTOMER_FILTERS, CUSTOMER_SORTS, CUSTOMERS_TEXT } from '../customers.constants';
 import type { CustomerFilter, CustomerSort } from '../customers.types';
 import { CustomerTable } from './customer-table';
 
@@ -36,7 +31,7 @@ export function CustomersPage() {
   const content = () => {
     if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
     if (!data || (!currentData && data.items.length === 0)) {
-      return <TableSkeleton headers={CUSTOMER_COLUMNS} hasAvatar />;
+      return <CustomerTable customers={undefined} />;
     }
     if (data.items.length === 0) {
       return (
@@ -51,11 +46,7 @@ export function CustomersPage() {
     }
     return (
       <>
-        {currentData ? (
-          <CustomerTable customers={currentData.items} />
-        ) : (
-          <TableSkeleton headers={CUSTOMER_COLUMNS} rows={data.items.length} hasAvatar />
-        )}
+        <CustomerTable customers={currentData?.items} skeletonRows={data.items.length} />
         <Pagination
           list={data}
           unit={CUSTOMERS_TEXT.UNIT}
@@ -91,6 +82,7 @@ export function CustomersPage() {
             }}
             className="border-line rounded-md border bg-white"
           />
+          <TableMenu list="customers" />
         </span>
       </div>
       {content()}

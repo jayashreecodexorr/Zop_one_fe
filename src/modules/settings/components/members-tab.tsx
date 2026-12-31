@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useOpenDirectChatMutation } from '@/modules/team-chat';
+import { TableMenu } from '@/modules/views';
 import { FilterSelect } from '@/shared/components/ui/select';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { ROUTES } from '@/shared/constants/routes.constants';
@@ -86,6 +87,9 @@ export function MembersTab({ team }: TeamListProps) {
           value={filters.teamId}
           onChange={(teamId) => setFilters({ ...filters, teamId })}
         />
+        <span className="ml-auto">
+          <TableMenu list="users" />
+        </span>
       </div>
       <div className="border-line flex min-h-0 flex-1 flex-col border-t">
         {shown.length > 0 ? (

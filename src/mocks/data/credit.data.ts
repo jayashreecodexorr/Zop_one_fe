@@ -1,9 +1,11 @@
 import type {
   CreditApplicant,
   CreditApplication,
+  CreditDocument,
   DownPaymentStatus,
   Lender,
 } from '@/modules/credit';
+import { todayKey } from '@/shared/utils/format-date';
 import type { MockLead } from '../mocks.types';
 import type { MockSecrets } from '../static.types';
 import { downPaymentOf } from './receipts.data';
@@ -28,6 +30,15 @@ const downPaymentStatusOf = (required: number | null, received: number): DownPay
   return received < required ? 'partial' : 'complete';
 };
 
+/** Full months from today, at least 0; null for a permit without a date. */
+const monthsUntil = (day: string | null): number | null => {
+  if (!day) return null;
+  const [year = 0, month = 0, date = 0] = day.split('-').map(Number);
+  const [thisYear = 0, thisMonth = 0, today = 0] = todayKey().split('-').map(Number);
+  const months = (year - thisYear) * 12 + month - thisMonth - (date < today ? 1 : 0);
+  return Math.max(0, months);
+};
+
 /** Works out the totals and the down payment, as the backend does on every save. */
 export const withTotals = (saved: CreditApplication): CreditApplication => {
   const application = { ...saved, down_payment_received: downPaymentOf(saved.lead_id) };
@@ -39,6 +50,7 @@ export const withTotals = (saved: CreditApplication): CreditApplication => {
         applicant.gross_monthly_income === null
           ? null
           : applicant.gross_monthly_income + (applicant.other_monthly_income ?? 0),
+      permit_remaining_months: monthsUntil(applicant.permit_expiry),
     })),
     down_payment_status: downPaymentStatusOf(
       application.down_payment_required,
@@ -121,7 +133,28 @@ const MICHAEL: CreditApplicant = {
   other_income_description: 'Rental income',
   total_monthly_income: null,
   income_verification: 'verified',
+  income_comments: null,
+  residency_status: 'permanent_resident',
+  permit_expiry: null,
+  permit_remaining_months: null,
+  months_in_country: 110,
+  consent_status: 'granted',
+  consent_at: '2026-12-15T11:30',
+  equifax_score: 712,
+  transunion_score: 705,
+  credit_rating: 'good',
+  report_date: '2026-12-16',
+  credit_comments: null,
+  paystubs_available: 'yes',
 };
+
+const FILES: Pick<CreditDocument, 'name' | 'category' | 'size'>[] = [
+  { name: 'Paystubs.pdf', category: 'income_proof', size: 1_258_291 },
+  { name: 'Job letter.pdf', category: 'job_letters', size: 460_800 },
+  { name: 'Bank statements (3 months).pdf', category: 'bank_statements', size: 2_936_013 },
+  { name: 'Signed credit consent.pdf', category: 'consent_evidence', size: 184_320 },
+  { name: 'Equifax report.pdf', category: 'credit_reports', size: 512_000 },
+];
 
 /** Credit applications by lead id; Michael's matches the client's screenshots. */
 export const CREDIT_APPLICATIONS = new Map<string, CreditApplication>([
@@ -151,12 +184,10 @@ export const CREDIT_APPLICATIONS = new Map<string, CreditApplication>([
       down_payment_received: 5000,
       down_payment_status: 'unknown',
       down_payment_outstanding: null,
-      documents: [
-        { name: 'Proof of income – Paystubs.pdf', size: 1_258_291 },
-        { name: 'Job letter.pdf', size: 460_800 },
-        { name: 'Bank statements (3 months).pdf', size: 2_936_013 },
-      ].map(({ name, size }, index) => ({
+      documents: FILES.map(({ name, category, size }, index) => ({
         id: `doc-${index + 1}`,
+        applicant_id: MICHAEL.id,
+        category,
         name,
         size,
         uploaded_by: USERS.sam.name,
@@ -198,6 +229,19 @@ export const blankApplicant = (firstName: string, lastName: string): CreditAppli
   other_income_description: null,
   total_monthly_income: null,
   income_verification: 'unverified',
+  income_comments: null,
+  residency_status: null,
+  permit_expiry: null,
+  permit_remaining_months: null,
+  months_in_country: null,
+  consent_status: 'not_requested',
+  consent_at: null,
+  equifax_score: null,
+  transunion_score: null,
+  credit_rating: null,
+  report_date: null,
+  credit_comments: null,
+  paystubs_available: null,
 });
 
 /** A new Draft with the lead's customer as the primary applicant. */

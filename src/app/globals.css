@@ -116,6 +116,22 @@
   --color-status-grey: #9ca3af;
   --color-status-pink: #ec4899;
 
+  /* Text that asks for attention: nobody assigned, no next step */
+  --color-attention: #b45309;
+
+  /* ---------- Round picture of a lead source ---------- */
+  --color-source-facebook: #1877f2;
+  --color-source-instagram: #d62976;
+  --color-source-whatsapp: #128c4b;
+  --color-source-search: #2563eb;
+  --color-source-text: #0284c7;
+  --color-source-email: #6b7280;
+  --color-source-website: #111827;
+  --color-source-walk-in: #a16207;
+  --color-source-listing: #0f766e;
+  --color-source-referral: #7c3aed;
+  --color-source-phone: #15803d;
+
   /* Full background of a warning toast; success and error use the two colours above */
   --color-toast-warning: #b45309;
 

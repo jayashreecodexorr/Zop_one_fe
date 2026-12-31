@@ -13,3 +13,8 @@ export interface ConfirmDialogProps {
   onClose: () => void;
   children: ReactNode;
 }
+
+export interface DiscardDialogProps {
+  onDiscard: () => void;
+  onClose: () => void;
+}

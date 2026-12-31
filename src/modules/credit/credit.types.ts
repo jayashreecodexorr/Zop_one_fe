@@ -1,5 +1,7 @@
 import type { NoteItem, StoredFile } from '@/shared/types/common.types';
 
+export type * from './lender.types';
+
 /** Codes of the client's field dictionary (page 13); Draft is the default. */
 export type CreditStatus =
   | 'draft'
@@ -37,8 +39,20 @@ export type EmploymentType =
   | 'unemployed'
   | 'other';
 type PaymentFrequency = 'weekly' | 'bi_weekly' | 'semi_monthly' | 'monthly';
-type PayFrequency = PaymentFrequency | 'annual' | 'irregular';
-type IncomeVerification = 'unverified' | 'pending' | 'verified' | 'unable_to_verify';
+export type PayFrequency = PaymentFrequency | 'annual' | 'irregular';
+export type ResidencyStatus =
+  'citizen' | 'permanent_resident' | 'work_permit' | 'study_permit' | 'other';
+export type ConsentStatus = 'not_requested' | 'requested' | 'granted' | 'declined' | 'revoked';
+export type PaystubsAvailable = 'yes' | 'no' | 'unknown';
+/** Which field of the dictionary (page 11) a file belongs to. */
+export type CreditFileCategory =
+  | 'consent_evidence'
+  | 'credit_reports'
+  | 'income_proof'
+  | 'job_letters'
+  | 'bank_statements'
+  | 'other_files';
+export type IncomeVerification = 'unverified' | 'pending' | 'verified' | 'unable_to_verify';
 export type CreditCondition =
   'down_payment' | 'proof_of_income' | 'job_letter' | 'statements' | 'co_signer' | 'other';
 /** The two fields a user with credit.viewSensitive can show in full. */
@@ -119,6 +133,26 @@ interface ApplicantFields {
   /** Needed when other income is above 0. */
   other_income_description: string | null;
   income_verification: IncomeVerification;
+  /** Finance only. */
+  income_comments: string | null;
+  residency_status: ResidencyStatus | null;
+  /** YYYY-MM-DD, of a time-limited permit. */
+  permit_expiry: string | null;
+  /** Total months. */
+  months_in_country: number | null;
+  consent_status: ConsentStatus;
+  /** When consent was granted, declined or revoked; the earlier ones stay in the activity. */
+  consent_at: string | null;
+  /** The bureau fields are filled in only while consent is granted. */
+  equifax_score: number | null;
+  transunion_score: number | null;
+  /** A code of the dealership's list. */
+  credit_rating: string | null;
+  /** YYYY-MM-DD, not in the future; required with a credit report. */
+  report_date: string | null;
+  /** Finance only, never on the sales timeline. */
+  credit_comments: string | null;
+  paystubs_available: PaystubsAvailable | null;
 }
 
 export interface CreditApplicant extends ApplicantFields {
@@ -132,13 +166,18 @@ export interface CreditApplicant extends ApplicantFields {
   sin: string | null;
   /** Gross plus other income; null while gross is not known. */
   total_monthly_income: number | null;
+  /** Full months until the permit ends, at least 0; null while the expiry is not known. */
+  permit_remaining_months: number | null;
   /** Current home first. */
   addresses: ApplicantAddress[];
   /** Current job first. */
   employment: Employment[];
 }
 
-type CreditDocument = StoredFile;
+export interface CreditDocument extends StoredFile {
+  category: CreditFileCategory;
+  applicant_id: string;
+}
 
 /** Finance notes: only finance staff see them; never on the sales timeline. */
 type FinanceNote = NoteItem;
@@ -183,16 +222,6 @@ export interface CreditApplication extends CreditDecision {
   notes: FinanceNote[];
   /** False without credit.viewSensitive: only the status, decision and down payment are sent. */
   can_see_details: boolean;
-}
-
-export interface Lender {
-  id: string;
-  name: string;
-}
-
-/** Body of POST /lenders; needs dealership.manage. */
-export interface LenderDto {
-  name: string;
 }
 
 /** Body of PATCH /leads/:id/credit-application: send only what changes. */
@@ -249,8 +278,13 @@ export interface RevealedValue {
   value: string;
 }
 
+/** Multipart body of POST .../documents. */
 export interface UploadCreditArgs extends CreditArgs {
+  applicant_id: string;
+  category: CreditFileCategory;
   file: File;
+  /** The file of this applicant and type that this one replaces. */
+  previous_file_id?: string;
 }
 
 export interface DocumentArgs extends CreditArgs {

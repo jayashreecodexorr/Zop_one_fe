@@ -1,8 +1,10 @@
+import type { SavedFilterBase } from '@/modules/saved-filters';
 import type { SelectOption } from '@/shared/types/common.types';
 import type {
   InventoryTab,
   VehicleCondition,
   VehicleListArgs,
+  VehicleSort,
   VehicleStatus,
 } from './inventory.types';
 
@@ -18,10 +20,30 @@ export interface InventoryFilters extends Partial<Record<RangeKey, number>> {
   /** Typed in the header search. */
   search: string;
   condition?: VehicleCondition | undefined;
+  /** Without one the newest vehicle is first. */
+  sort?: VehicleSort | undefined;
+  /** Id of the open saved filter. */
+  saved?: string | undefined;
 }
 
-/** GET /inventory params from the filters; the page adds page, limit and sort. */
-export type VehicleFilterArgs = Omit<VehicleListArgs, 'page' | 'limit' | 'sort'>;
+/** What a saved filter of the inventory brings back; the words of the search are not part of it. */
+export interface InventoryFilterView {
+  filters: Omit<InventoryFilters, 'search' | 'sort' | 'saved'>;
+  sort: VehicleSort | null;
+}
+
+/** One entry of GET /saved-filters?list=inventory. */
+export type InventorySavedFilter = SavedFilterBase & InventoryFilterView;
+
+/** The list as it was left, so coming back shows it again. */
+export interface InventoryState {
+  /** The query of the page without the search. */
+  query: string;
+  isOpened: boolean;
+}
+
+/** GET /inventory params from the filters; the page adds page and limit. */
+export type VehicleFilterArgs = Omit<VehicleListArgs, 'page' | 'limit'>;
 
 /** The parts of the filter button; each one is a chip above the table. */
 export type FilterGroup = 'status' | 'days' | 'price' | 'km' | 'condition';
@@ -81,4 +103,8 @@ export interface RangeFieldsProps {
   error: string | undefined;
   onMin: (value: string) => void;
   onMax: (value: string) => void;
+}
+
+export interface InventoryFilterBarProps extends InventoryFilterButtonProps {
+  chips: readonly FilterChip[];
 }

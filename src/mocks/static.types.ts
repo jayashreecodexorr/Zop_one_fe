@@ -37,6 +37,7 @@ export interface MockQuote
       | 'payoff_amount'
       | 'tax_rate_percent'
       | 'approved_by'
+      | 'approved_at'
       | 'presented_at'
       | 'responded_at'
       | 'response_notes'
@@ -66,5 +67,5 @@ export type QuoteTotals = Pick<
 
 export type PaymentPlan = Pick<
   QuoteVersion['options'][number],
-  'payment_count' | 'payment_amount' | 'borrowing_cost'
+  'payment_count' | 'payment_amount' | 'final_payment' | 'total_payments' | 'borrowing_cost'
 >;

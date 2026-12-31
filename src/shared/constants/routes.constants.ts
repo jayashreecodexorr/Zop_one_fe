@@ -1,3 +1,5 @@
+import type { SettingsModal } from '../types/common.types';
+
 export const ROUTES = {
   LOGIN: '/login',
   FORGOT_PASSWORD: '/forgot-password',
@@ -13,6 +15,7 @@ export const ROUTES = {
   INVENTORY: '/inventory',
   INTEGRATIONS: '/integrations',
   SETTINGS: '/settings',
+  DEALERSHIP_PROFILE: '/settings/dealership',
   /** All Opportunities for users who see all leads, else My Opportunities. */
   OPPORTUNITIES: '/opportunities',
   OPPORTUNITIES_MINE: '/opportunities/mine',
@@ -37,6 +40,10 @@ export const ROUTES = {
   PROFILE_PASSWORD: '/profile/password',
 } as const;
 
+/** A settings editor that opens over the Settings page. */
+export const settingsModalPath = (modal: SettingsModal): string =>
+  `${ROUTES.SETTINGS}?modal=${modal}`;
+
 export const leadPath = (id: string): string => `${ROUTES.LEADS}/${id}`;
 export const customerPath = (id: string): string => `${ROUTES.CUSTOMERS}/${encodeURIComponent(id)}`;
 
@@ -52,5 +59,8 @@ export const quotePath = (id: string, vehicleId?: string, versionId?: string): s
   }).toString();
   return `${leadPath(id)}/quote${query && `?${query}`}`;
 };
+
+/** The lead page with another tab open, for example credit. */
+export const leadTabPath = (id: string, tab: string): string => `${leadPath(id)}?tab=${tab}`;
 
 export const editLeadPath = (id: string): string => `${leadPath(id)}/edit`;

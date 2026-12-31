@@ -8,6 +8,7 @@ export const COMMON_TEXT = {
   ERROR_TITLE: 'Something went wrong',
   RETRY: 'Try again',
   CLOSE: 'Close',
+  BACK: 'Back',
   CANCEL: 'Cancel',
   SHOW_PASSWORD: 'Show password',
   HIDE_PASSWORD: 'Hide password',
@@ -17,12 +18,19 @@ export const COMMON_TEXT = {
   TYPE: 'Type',
   TO_CONFIRM: 'to confirm',
   NETWORK_ERROR: 'The server could not be reached.',
+  CHOOSE_FILE: 'Choose a file',
+  NEW_VERSION: 'Upload new version',
+  EARLIER_VERSION: 'Earlier version',
   DOWNLOAD: 'Download',
   DELETE: 'Delete',
   FILE_ACTIONS: 'File actions',
   NONE: 'None',
   NOTE: 'Note',
   SAVE: 'Save',
+  MOVE: 'Move',
+  DISCARD_TITLE: 'Close without saving',
+  DISCARD: 'Discard changes',
+  DISCARD_HINT: 'Your changes are not saved yet and will be lost.',
 } as const;
 
 export const MESSAGE_STATUS_TEXT = {
@@ -34,6 +42,7 @@ export const MESSAGE_STATUS_TEXT = {
 } as const;
 
 export const LAYOUT_TEXT = {
+  SETTINGS: 'Settings',
   CALL: 'Call log',
   ACCOUNT: 'Account',
   LOG_OUT: 'Sign out',

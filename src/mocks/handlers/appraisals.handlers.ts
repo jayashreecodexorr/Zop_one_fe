@@ -10,7 +10,7 @@ import type {
 import { localDateTime } from '@/shared/utils/format-date';
 import { APPRAISALS, blankAppraisal, withAppraisalTotals } from '../data/appraisals.data';
 import { can, leadsInView } from '../data/scope.data';
-import { crmUserOf } from '../data/users.data';
+import { crmUserOf, USERS } from '../data/users.data';
 import { apiUrl, created, failure, notFound, success, TODAY_DATE } from '../mock-utils';
 import type { IdParams } from '../mocks.types';
 import type { DocumentParams } from '../static.types';
@@ -35,6 +35,9 @@ const found = (request: Request, id: string) => {
     return notFound();
   return can(request, 'leads.update') ? appraisal : failure('FORBIDDEN');
 };
+
+const nameOf = (id: string | null | undefined): string | undefined =>
+  Object.values(USERS).find((user) => user.id === id)?.name;
 
 const save = (appraisal: Appraisal, message: string) => {
   const saved = withAppraisalTotals(appraisal);
@@ -62,11 +65,12 @@ export const appraisalsHandlers = [
       if (!leadsInView(request).some(({ id }) => id === params.id)) return notFound();
       if (!can(request, 'leads.update')) return failure('FORBIDDEN');
       const user = crmUserOf(request);
+      const body = await request.json();
       const appraisal = {
         ...blankAppraisal(params.id, `AP-${REFERENCE_BASE + APPRAISALS.length}`),
         appraiser_id: user.id,
-        appraiser_name: user.name,
-        ...(await request.json()),
+        ...body,
+        appraiser_name: nameOf(body.appraiser_id) ?? user.name,
       };
       APPRAISALS.push(appraisal);
       return created(appraisal, 'Appraisal created');
@@ -81,7 +85,11 @@ export const appraisalsHandlers = [
       return failure('VALIDATION_FAILED', 'Add the accepted offer first');
     }
     const { liens, ...fields } = body;
-    const next = { ...appraisal, ...fields };
+    const next = {
+      ...appraisal,
+      ...fields,
+      appraiser_name: nameOf(fields.appraiser_id) ?? appraisal.appraiser_name,
+    };
     if (liens) {
       next.liens = liens.map((lien) => ({
         ...lien,
@@ -145,16 +153,26 @@ export const appraisalsHandlers = [
     if (appraisal instanceof Response) return appraisal;
     const file = await fileOf(request);
     if (!file) return failure('VALIDATION_FAILED', 'Choose a file');
+    const query = new URL(request.url).searchParams;
+    const previousId = query.get('previous_file_id');
     const document = {
       id: crypto.randomUUID(),
-      category: new URL(request.url).searchParams.get('category') ?? 'other',
+      previous_file_id: appraisal.documents.find(({ id }) => id === previousId)?.id ?? null,
+      category: query.get('category') ?? 'other',
       name: file.name,
       size: file.size,
       uploaded_by: crmUserOf(request).name,
       uploaded_at: localDateTime(new Date()),
       url: URL.createObjectURL(file),
     };
-    return save({ ...appraisal, documents: [...appraisal.documents, document] }, 'Uploaded');
+    return save(
+      {
+        ...appraisal,
+        documents: [...appraisal.documents, document],
+        ...(document.category === 'inspection_report' && { inspection_url: document.url }),
+      },
+      'Uploaded',
+    );
   }),
   http.delete<DocumentParams>(`${APPRAISAL_URL}/documents/:document_id`, ({ params, request }) => {
     const appraisal = found(request, params.id);

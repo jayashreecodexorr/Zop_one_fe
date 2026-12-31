@@ -72,12 +72,16 @@ export const vehicleInterestsHandlers = [
   http.post<IdParams, TestDriveDto>(`${INTEREST_URL}/test-drives`, async ({ params, request }) => {
     const vehicle = found(request, params.id);
     if (vehicle instanceof Response) return vehicle;
-    const { scheduled_at: scheduledAt, employee_id: employeeId } = await request.json();
+    const {
+      scheduled_at: scheduledAt,
+      employee_id: employeeId,
+      appointment_id: appointmentId = null,
+    } = await request.json();
     if (!scheduledAt) return failure('VALIDATION_FAILED', 'Choose the date and time');
     const employee = nameOf(employeeId) ?? crmUserOf(request);
     const testDrive = {
       id: crypto.randomUUID(),
-      appointment_id: null,
+      appointment_id: appointmentId,
       status: 'booked' as const,
       scheduled_at: scheduledAt,
       started_at: null,

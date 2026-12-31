@@ -1,69 +1,81 @@
+import { SearchSelect } from '@/shared/components/ui/search-select';
 import { SelectBox } from '@/shared/components/ui/select';
 import { cn } from '@/shared/utils/cn';
-import type { FormFieldProps, FormInputProps, FormSelectProps } from './lead-create.types';
+import type {
+  FormFieldProps,
+  FormInputProps,
+  FormRowProps,
+  FormSearchProps,
+  FormSelectProps,
+} from './lead-create.types';
 
-const LABEL = 'text-xs font-semibold text-ink';
-const BOX = 'h-9 w-full rounded-lg border bg-white text-sm';
+const BOX = 'h-9 rounded-md';
 
-function Label({ label, isRequired }: Pick<FormFieldProps, 'label' | 'isRequired'>) {
+/** A label above any control, for the dialogs that share fields with the form. */
+export function FormField({ label, children }: FormFieldProps) {
   return (
-    <span className={LABEL}>
-      {label}
-      {isRequired && <span className="text-danger"> *</span>}
-    </span>
-  );
-}
-
-function FieldError({ error }: Pick<FormFieldProps, 'error'>) {
-  return error ? <span className="text-danger text-xs">{error}</span> : null;
-}
-
-/** A label above any control, and its error below. */
-export function FormField({ label, isRequired, error, className, children }: FormFieldProps) {
-  return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <Label label={label} isRequired={isRequired} />
+    <div className="flex flex-col gap-1">
+      <span className="text-ink text-xs font-semibold">{label}</span>
       {children}
-      <FieldError error={error} />
     </div>
   );
 }
 
-/** A text box of the lead form; `prefix` shows grey text such as the country code. */
-export function FormInput({
+/** One line of the form: the label on the left, the control with its error on the right. */
+export function FormRow({
   label,
-  isRequired,
   error,
-  prefix,
-  className,
-  ...props
-}: FormInputProps) {
+  isRequired = false,
+  isWide = false,
+  children,
+}: FormRowProps) {
   return (
-    <label className={cn('flex flex-col gap-1', className)}>
-      <Label label={label} isRequired={isRequired} />
+    <div
+      className={cn(
+        'grid gap-x-3.5 gap-y-1 sm:grid-cols-[150px_minmax(0,1fr)]',
+        isWide && 'lg:col-span-2',
+      )}
+    >
+      <span aria-hidden className="text-compact text-slate-600 sm:pt-2 sm:text-right">
+        {label}
+        {isRequired && <span className="text-danger"> *</span>}
+      </span>
+      <div className="flex min-w-0 flex-col gap-1">
+        {children}
+        {error && <span className="text-danger text-xs">{error}</span>}
+      </div>
+    </div>
+  );
+}
+
+/** A text box; `prefix` shows grey text such as the country code. */
+export function FormInput({ label, isRequired, error, prefix, ...props }: FormInputProps) {
+  return (
+    <FormRow label={label} error={error} isRequired={isRequired}>
       <span
         className={cn(
           BOX,
-          'flex items-center focus-within:border-primary',
+          'flex w-full items-center border bg-white text-sm focus-within:border-primary',
           error ? 'border-danger' : 'border-line',
           props.readOnly && 'bg-slate-50',
         )}
       >
         {prefix && (
-          <span className="shrink-0 border-r border-line pr-2.5 pl-3 text-muted">{prefix}</span>
+          <span className="border-line text-muted shrink-0 border-r pr-2.5 pl-3">{prefix}</span>
         )}
         <input
+          aria-label={label}
+          aria-required={isRequired}
           aria-invalid={error !== undefined}
-          className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-3 outline-none placeholder:text-muted"
+          className="placeholder:text-muted h-full min-w-0 flex-1 rounded-md bg-transparent px-3 outline-none"
           {...props}
         />
       </span>
-      <FieldError error={error} />
-    </label>
+    </FormRow>
   );
 }
 
-/** A dropdown of the lead form; `icon` sits inside the box before the value. */
+/** A dropdown for a short list. */
 export function FormSelect<T extends string>({
   label,
   options,
@@ -71,29 +83,28 @@ export function FormSelect<T extends string>({
   onChange,
   isRequired,
   placeholder,
-  icon,
+  error,
 }: FormSelectProps<T>) {
   return (
-    <FormField label={label} isRequired={isRequired}>
-      <div className="relative">
-        {icon && (
-          <span className="pointer-events-none absolute top-1/2 left-3 z-10 flex -translate-y-1/2">
-            {icon}
-          </span>
-        )}
-        <SelectBox
-          label={label}
-          options={options}
-          value={value}
-          placeholder={placeholder}
-          onChange={(next) => onChange(options.find((item) => item.value === next)?.value ?? '')}
-          onClear={placeholder === undefined ? undefined : () => onChange('')}
-          className={cn(
-            'flex w-full *:[[role=combobox]]:h-9 *:[[role=combobox]]:w-full *:[[role=combobox]]:rounded-lg *:[[role=combobox]]:border-line *:[[role=combobox]]:text-sm',
-            icon ? '*:[[role=combobox]]:pl-12' : '*:[[role=combobox]]:pl-3',
-          )}
-        />
-      </div>
-    </FormField>
+    <FormRow label={label} error={error} isRequired={isRequired}>
+      <SelectBox
+        label={label}
+        options={options}
+        value={value}
+        placeholder={placeholder}
+        onChange={(next) => onChange(options.find((item) => item.value === next)?.value ?? '')}
+        onClear={placeholder === undefined ? undefined : () => onChange('')}
+        className="flex w-full *:[[role=combobox]]:h-9 *:[[role=combobox]]:w-full *:[[role=combobox]]:text-sm"
+      />
+    </FormRow>
+  );
+}
+
+/** A dropdown to type in, for a long list. */
+export function FormSearch({ isRequired, ...props }: FormSearchProps) {
+  return (
+    <FormRow label={props.label} error={props.error} isRequired={isRequired}>
+      <SearchSelect {...props} className={BOX} />
+    </FormRow>
   );
 }

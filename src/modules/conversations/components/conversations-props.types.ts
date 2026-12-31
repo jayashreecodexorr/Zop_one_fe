@@ -4,8 +4,10 @@ import type { DetailTab, LeadDetail } from '@/modules/leads';
 import type { Tone } from '@/shared/types/common.types';
 import type {
   CallEvent,
+  ChannelFilter,
   ConversationSummary,
   MessageEvent,
+  MessageVehicle,
   NoteEvent,
   TimelineEvent,
   SendMessageArgs,
@@ -26,7 +28,35 @@ export interface ConversationPanelProps extends LeadIdProps {
   customerName: string;
 }
 
-export interface ComposerProps {
+/** What the timeline shows: one channel, and the messages with the searched text. */
+export interface ChatFiltersProps {
+  channel: ChannelFilter;
+  search: string;
+  onChannelChange: (channel: ChannelFilter) => void;
+  onSearchChange: (search: string) => void;
+}
+
+export interface VehicleStripProps extends LeadIdProps {
+  /** The vehicles that go with the message. */
+  selected: readonly MessageVehicle[];
+  onToggle: (vehicle: MessageVehicle) => void;
+}
+
+export interface VehicleCardProps {
+  vehicle: MessageVehicle;
+  isSelected: boolean;
+  /** The customer already wants this one. */
+  isInterested: boolean;
+  onToggle: (vehicle: MessageVehicle) => void;
+}
+
+export interface MessageVehiclesProps {
+  vehicles: readonly MessageVehicle[];
+}
+
+export interface ComposerProps extends LeadIdProps {
+  /** On the right of the channel tabs. */
+  filters: ReactNode;
   conversationId: string;
   customerName: string;
   /** Shows the message at once; the panel sends it. */

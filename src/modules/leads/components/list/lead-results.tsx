@@ -6,7 +6,7 @@ import { useAppSelector } from '@/store/hooks';
 import { useLeadsList } from '../../hooks/use-leads-list';
 import { LEADS_TEXT } from '../../leads.constants';
 import { LeadCard } from './lead-card';
-import { LeadListSkeleton } from './lead-list-skeleton';
+import { LeadCardsSkeleton } from './lead-list-skeleton';
 import { LeadPagination } from './lead-pagination';
 import { LeadTable } from './lead-table';
 
@@ -22,9 +22,7 @@ export function LeadResults() {
   const isGrid = isMobile || view === 'grid';
   if (!data || (!currentData && data.items.length === 0)) {
     return (
-      <div className={BOX}>
-        <LeadListSkeleton isGrid={isGrid} />
-      </div>
+      <div className={BOX}>{isGrid ? <LeadCardsSkeleton /> : <LeadTable leads={undefined} />}</div>
     );
   }
   if (data.items.length === 0) {
@@ -33,7 +31,7 @@ export function LeadResults() {
 
   return (
     <div aria-busy={isFetching} className={BOX}>
-      {!currentData && <LeadListSkeleton isGrid={isGrid} />}
+      {!currentData && isGrid && <LeadCardsSkeleton />}
       {currentData && isGrid && (
         <div className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {currentData.items.map((lead) => (
@@ -41,7 +39,7 @@ export function LeadResults() {
           ))}
         </div>
       )}
-      {currentData && !isGrid && <LeadTable leads={currentData.items} />}
+      {!isGrid && <LeadTable leads={currentData?.items} />}
       <div className="border-line shrink-0 border-t px-3 py-1.5">
         <LeadPagination list={data} isFetching={isFetching} />
       </div>

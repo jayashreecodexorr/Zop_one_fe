@@ -8,6 +8,7 @@ import { formatTime } from '@/shared/utils/format-date';
 import { CONVERSATION_TEXT } from '../conversations.constants';
 import { firstNameOf } from '../conversations.utils';
 import type { MessageBubbleProps } from './conversations-props.types';
+import { MessageVehicles } from './message-vehicles';
 
 /** Sent messages on the right in grey with their status, the customer's on the left in white. */
 export function MessageBubble({ event, onRetry }: MessageBubbleProps) {
@@ -39,6 +40,10 @@ export function MessageBubble({ event, onRetry }: MessageBubbleProps) {
             ))}
           </div>
         )}
+        {event.vehicles && event.vehicles.length > 0 && (
+          <MessageVehicles vehicles={event.vehicles} />
+        )}
+        {event.subject && <p className="font-semibold wrap-anywhere">{event.subject}</p>}
         {event.text && <p className="wrap-anywhere whitespace-pre-wrap">{event.text}</p>}
         <p
           className={cn(

@@ -134,6 +134,7 @@ export const VISIT_TEXT = {
   CHECK_IN: 'Check in',
   CHECK_OUT: 'Check out',
   IN_SHOWROOM: 'In showroom',
+  CHECKED_IN_AT: 'Checked in',
   CHECKED_IN: 'Customer checked in. The lead is in the showroom list.',
   CHECK_OUT_TITLE: 'Customer left without buying',
   CHECK_OUT_HINT: 'The lead moves to Be Back, with a call to bring the customer back.',

@@ -7,7 +7,7 @@ export function FilterChips({ chips, onRemove, onClear }: FilterChipsProps) {
   if (chips.length === 0) return null;
 
   return (
-    <div className="border-line flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2">
+    <div className="flex flex-wrap items-center gap-2">
       {chips.map(({ group, label }) => (
         <span
           key={group}

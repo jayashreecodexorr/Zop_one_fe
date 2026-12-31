@@ -3,6 +3,7 @@ import { useCan } from '@/modules/auth';
 import { WORKSHEET_STATUSES, type WorksheetStatus } from '@/modules/vehicle-interest';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
+import { formatDateTime } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { useSetQuoteStatusMutation } from '../quote.api';
 import { NEXT_STATUSES, QUOTE_TEXT as TEXT, STATUS_ACTIONS } from '../quote.constants';
@@ -20,6 +21,12 @@ export function QuoteStatus({ version, isDirty }: QuoteStatusProps) {
     canChange && !version.deal_id
       ? NEXT_STATUSES[version.status].filter((status) => status !== 'approved' || canApprove)
       : [];
+
+  const dates = [
+    { label: TEXT.APPROVED_AT, at: version.approved_at },
+    { label: TEXT.PRESENTED_AT, at: version.presented_at },
+    { label: TEXT.RESPONDED_AT, at: version.responded_at },
+  ].flatMap(({ label, at }) => (at ? [{ label, at }] : []));
 
   const choose = (status: WorksheetStatus) => {
     if (status === 'accepted' || status === 'declined') return setAnswer(status);
@@ -39,6 +46,16 @@ export function QuoteStatus({ version, isDirty }: QuoteStatusProps) {
           </span>
         )}
       </p>
+      {dates.length > 0 && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+          {dates.map(({ label, at }) => (
+            <div key={label} className="contents">
+              <dt className="text-muted">{label}</dt>
+              <dd>{formatDateTime(at)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {version.response_notes && (
         <p className="text-xs">
           <span className="text-muted">{TEXT.ANSWER}:</span> {version.response_notes}

@@ -11,6 +11,7 @@ export { CreateLeadPage } from './components/create/lead-create-page';
 export { EditLeadPage } from './components/create/edit-lead-page';
 export { LeadsPage } from './components/list/leads-page';
 export { useGetLeadQuery, useGetLeadStatsQuery, useUpdateLeadMutation } from './leads.api';
+export { WORK_OF_RULE } from './lead-journey.utils';
 export { toLocal, withTimes } from './lead-times.utils';
 export { JourneyLine } from './components/journey-line';
 export { AppointmentDialog } from './components/detail/appointment-dialog';
@@ -33,6 +34,7 @@ export type {
   LeadAppointment,
   LeadEvent,
   LeadLogEntry,
+  LeadColumnFields,
   LeadCustomer,
   LeadDetail,
   LeadInquiry,
@@ -49,6 +51,7 @@ export type {
   LeadStatus,
   LeadStatusItem,
   LeadType,
+  PossibleMatch,
   PurchaseType,
   NextActionDto,
   NextActionType,

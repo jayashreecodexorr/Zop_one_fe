@@ -68,6 +68,7 @@ const FRESH = {
   row_version: 1,
   deposit_received: null,
   approved_by: null,
+  approved_at: null,
   presented_at: null,
   responded_at: null,
   response_notes: null,
@@ -176,14 +177,18 @@ export const quoteHandlers = [
       }
       const now = localDateTime(new Date());
       const next: MockQuote = { ...quote, status, response_notes: notes };
-      if (status === 'approved') next.approved_by = user.name;
+      if (status === 'approved') {
+        next.approved_by = user.name;
+        next.approved_at = now;
+      }
       if (status === 'accepted' || status === 'declined') next.responded_at = now;
       if (status === 'presented') {
         if (!quote.tax_profile_id) return failure('VALIDATION_FAILED', 'Choose the tax first');
         if (quote.purchase_type === 'finance' && quote.selected_option === null) {
           return failure('VALIDATION_FAILED', 'Choose a payment option first');
         }
-        next.presented_at = now;
+        // The first time stays
+        next.presented_at = quote.presented_at ?? now;
         next.deposit_received = toVersion(quote).deposit_received;
         // The customer has the numbers: the lead moves on and its vehicle is quoted
         const changes = changesFor(quote.lead_id, request);

@@ -7,6 +7,7 @@ import { dayOrDash } from '@/shared/utils/display-value';
 import { formatDateTime } from '@/shared/utils/format-date';
 import type { LeadDetail } from '../../leads.types';
 import { ConversationStateSelect } from './conversation-state';
+import { CustomRows } from './custom-rows';
 import { useLeadOptions } from '../../hooks/use-lead-options';
 import { DEFAULT_FREQUENCY, PROFILE_TEXT } from '../../lead-profile.constants';
 import type { LabelledValue, LeadCardProps, LeadProfile } from '../../lead-profile.types';
@@ -53,6 +54,7 @@ const detailRowsOf = (
       label: PROFILE_TEXT.LANGUAGE,
       value: customer.language_code && labelOf('language', customer.language_code),
     },
+    { label: PROFILE_TEXT.SOCIAL_ID, value: fields.social_lead_id },
     { label: PROFILE_TEXT.OPT_OUT, value: optOuts.join(', ') },
   ].filter(({ value }) => value);
   return [
@@ -117,6 +119,7 @@ export function LeadDetailsCard({ lead }: LeadCardProps) {
             <dd className="font-semibold">{value}</dd>
           </div>
         ))}
+        <CustomRows leadId={lead.id} />
       </dl>
       {message && (
         <div className="mt-2 text-xs">

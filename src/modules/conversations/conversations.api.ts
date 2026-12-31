@@ -32,12 +32,14 @@ const conversationsApi = baseApi.injectEndpoints({
       ],
     }),
     sendMessage: build.mutation<MessageEvent, SendMessageArgs>({
-      query: ({ conversation_id: conversationId, channel, text, files, send_as: sendAs }) => {
+      query: ({ conversation_id: conversationId, send_as: sendAs, ...message }) => {
         const body = new FormData();
-        body.append('channel', channel);
-        body.append('text', text);
+        body.append('channel', message.channel);
+        body.append('text', message.text);
+        if (message.channel === 'email') body.append('subject', message.subject);
         body.append('send_as', sendAs);
-        for (const file of files) body.append('files', file);
+        for (const { id } of message.vehicles) body.append('vehicle_ids', id);
+        for (const file of message.files) body.append('files', file);
         return { url: messagesPath(conversationId), method: 'POST', body };
       },
       invalidatesTags: (result, _error, { conversation_id: conversationId }) =>

@@ -89,6 +89,8 @@ export interface VehicleInterestCardProps extends OpenTabProps, Pick<LeadDetail,
 }
 
 export interface LogCardProps extends Pick<LeadDetail, 'log'> {
+  /** The stages of the lead, for their names. */
+  journey: readonly JourneyStep[];
   /** Without it the card lists every change: the Activity tab. */
   onOpenTab?: (tab: DetailTab) => void;
 }

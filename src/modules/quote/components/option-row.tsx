@@ -1,14 +1,24 @@
 import { Trash2 } from 'lucide-react';
 import { useGetLendersQuery } from '@/modules/credit';
 import { useLeadOptions } from '@/modules/leads';
+import { DetailGrid } from '@/shared/components/ui/detail-grid';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { SelectField } from '@/shared/components/ui/select';
 import { TextField } from '@/shared/components/ui/text-field';
-import { QUOTE_TEXT as TEXT } from '../quote.constants';
+import { amountOrDash } from '@/shared/utils/display-value';
+import { formatAmount } from '@/shared/utils/format-currency';
+import { FREQUENCY_UNITS, QUOTE_TEXT as TEXT } from '../quote.constants';
 import type { OptionRowProps } from '../quote.types';
 
 /** Lender, rate, term and how often the customer pays. */
-export function OptionRow({ option, isSelected, onSelect, onChange, onRemove }: OptionRowProps) {
+export function OptionRow({
+  option,
+  saved,
+  isSelected,
+  onSelect,
+  onChange,
+  onRemove,
+}: OptionRowProps) {
   const { optionsOf } = useLeadOptions();
   const { data: lenders = [] } = useGetLendersQuery();
 
@@ -49,6 +59,21 @@ export function OptionRow({ option, isSelected, onSelect, onChange, onRemove }: 
           onChange={(source) => source && onChange({ terms_source: source })}
         />
       </div>
+      {saved && (
+        <DetailGrid
+          columns={3}
+          items={[
+            {
+              label: TEXT.PAYMENT,
+              value: `${formatAmount(saved.payment_amount)} ${TEXT.PER} ${FREQUENCY_UNITS[saved.frequency]}`,
+            },
+            { label: TEXT.PAYMENT_COUNT, value: saved.payment_count },
+            { label: TEXT.FINAL_PAYMENT, value: amountOrDash(saved.final_payment) },
+            { label: TEXT.TOTAL_PAYMENTS, value: amountOrDash(saved.total_payments) },
+            { label: TEXT.BORROWING_COST, value: amountOrDash(saved.borrowing_cost) },
+          ]}
+        />
+      )}
       <div className="flex items-center justify-between">
         <label className="flex items-center gap-2 text-sm">
           <input

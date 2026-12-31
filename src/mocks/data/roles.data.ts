@@ -29,6 +29,7 @@ const MANAGER: Permission[] = [
   ...SALES.filter((permission) => permission !== 'bdcQueue.work'),
   'leads.viewAll',
   'leads.assign',
+  'pipelines.manage',
   // Watches the BDC queue and reassigns leads; the BDC team does the work
   'bdcQueue.view',
   'reports.team',

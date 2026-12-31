@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react';
 import type {
   ApplicantRole,
+  ConsentStatus,
+  CreditApplication,
   CreditApplicant,
   CreditArgs,
   EmploymentPeriod,
   EmploymentType,
   HomeType,
   HousingStatus,
+  IncomeVerification,
   MaritalStatus,
-  PlaceDto,
+  PayFrequency,
+  PaystubsAvailable,
   Relationship,
+  ResidencyStatus,
 } from '../credit.types';
 
 /** How long, typed as years and months. */
@@ -23,28 +28,37 @@ export interface FormRow {
   key: string;
 }
 
-export interface AddressForm extends DurationForm, FormRow {
-  address_type: HomeType;
-  /** Kept as saved; a new address is in Canada. */
+/** Where a home or an employer is; the rules follow the country. */
+export interface PlaceForm {
   country_code: string;
   street_address: string;
   unit_number: string;
   city: string;
   province: string;
   postal_code: string;
+}
+
+export interface PlaceFieldsProps {
+  value: PlaceForm;
+  errors: ApplicantErrors;
+  /** False for the address of an employer, which may stay empty. */
+  isRequired: boolean;
+  onChange: (patch: Partial<PlaceForm>) => void;
+}
+
+export interface AddressForm extends PlaceForm, DurationForm, FormRow {
+  address_type: HomeType;
   housing_status: HousingStatus | '';
   landlord_name: string;
   monthly_housing_payment: string;
 }
 
-export interface JobForm extends DurationForm, FormRow {
+export interface JobForm extends PlaceForm, DurationForm, FormRow {
   period: EmploymentPeriod;
   employment_type: EmploymentType | '';
   employer_name: string;
   occupation: string;
   employer_phone: string;
-  /** Not on the form; sent back as saved, because a save replaces every job. */
-  employer_address: PlaceDto | null;
 }
 
 /** The fields of the applicant form; amounts are typed as text. */
@@ -52,6 +66,7 @@ export interface ApplicantForm {
   role: Exclude<ApplicantRole, 'primary'>;
   relationship: Relationship | '';
   first_name: string;
+  middle_name: string;
   last_name: string;
   date_of_birth: string;
   marital_status: MaritalStatus | '';
@@ -63,6 +78,47 @@ export interface ApplicantForm {
   gross_monthly_income: string;
   other_monthly_income: string;
   other_income_description: string;
+  pay_frequency: PayFrequency | '';
+  income_verification: IncomeVerification;
+  income_comments: string;
+  paystubs_available: PaystubsAvailable | '';
+  residency_status: ResidencyStatus | '';
+  permit_expiry: string;
+  /** Time in Canada. */
+  years: string;
+  months: string;
+}
+
+/** Consent, scores and reports of one applicant. */
+export interface CreditCheckForm {
+  consent_status: ConsentStatus;
+  equifax_score: string;
+  transunion_score: string;
+  credit_rating: string;
+  report_date: string;
+  credit_comments: string;
+  consent_file: File | null;
+  report_file: File | null;
+}
+
+export interface CreditCheckProps {
+  application: CreditApplication;
+  applicant: CreditApplicant;
+}
+
+export interface CreditCheckDialogProps extends CreditCheckProps {
+  onClose: () => void;
+}
+
+export interface BureauFieldsProps {
+  form: CreditCheckForm;
+  errors: ApplicantErrors;
+  onChange: (patch: Partial<CreditCheckForm>) => void;
+}
+
+export interface UploadDialogProps {
+  application: CreditApplication;
+  onClose: () => void;
 }
 
 /** Messages by field name. */

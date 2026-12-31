@@ -23,6 +23,12 @@ import type {
   ReceiptKind,
   ReceiptStatus,
   Relationship,
+  ConsentStatus,
+  CreditFileCategory,
+  IncomeVerification,
+  PayFrequency,
+  PaystubsAvailable,
+  ResidencyStatus,
 } from '@/modules/credit';
 import type { VehicleStatus } from '@/modules/inventory';
 import type { ProductCategory, TaxCode, TermsSource } from '@/modules/quote';
@@ -70,6 +76,14 @@ interface OptionCodes extends Record<AddableKind, string> {
   employment_type: EmploymentType;
   employment_period: EmploymentPeriod;
   province: string;
+  country: string;
+  residency_status: ResidencyStatus;
+  pay_frequency: PayFrequency;
+  income_verification: IncomeVerification;
+  paystubs_available: PaystubsAvailable;
+  consent_status: ConsentStatus;
+  credit_rating: string;
+  credit_file_category: CreditFileCategory;
   appraisal_status: AppraisalStatus;
   appraisal_type: AppraisalType;
   transmission: Transmission;

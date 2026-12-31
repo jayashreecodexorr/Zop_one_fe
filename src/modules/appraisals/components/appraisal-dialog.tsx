@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAddOption, useLeadOptions } from '@/modules/leads';
+import { useAddOption, useLeadOptions, usePeople } from '@/modules/leads';
 import { CheckboxList } from '@/shared/components/ui/checkbox-list';
 import { FormDialog } from '@/shared/components/ui/form';
 import { SearchSelectField } from '@/shared/components/ui/search-select';
@@ -33,6 +33,7 @@ const FIELDS: readonly AppraisalFieldSpec[] = [
   ['market_high', APPRAISAL_TEXT.MARKET_HIGH, 'decimal'],
   ['wholesale_value', APPRAISAL_TEXT.WHOLESALE_AMOUNT, 'decimal'],
   ['retail_potential', APPRAISAL_TEXT.RETAIL_AMOUNT, 'decimal'],
+  ['approved_value', APPRAISAL_TEXT.APPROVED_AMOUNT, 'decimal'],
   ['carfax_report', APPRAISAL_TEXT.CARFAX_LINK, 'url'],
 ];
 
@@ -42,6 +43,11 @@ export function AppraisalDialog({ leadId, appraisal, onClose }: AppraisalDialogP
   const [create, creating] = useCreateAppraisalMutation();
   const [update, updating] = useUpdateAppraisalMutation();
   const { optionsOf } = useLeadOptions();
+  const { options: people } = usePeople(
+    appraisal?.appraiser_id
+      ? [{ id: appraisal.appraiser_id, name: appraisal.appraiser_name ?? '', title: '' }]
+      : [],
+  );
   const addSource = useAddOption('lead_source');
   const change = (patch: Partial<AppraisalForm>) =>
     setForm((current) => ({ ...current, ...patch }));
@@ -86,6 +92,13 @@ export function AppraisalDialog({ leadId, appraisal, onClose }: AppraisalDialogP
           value={form.source_id}
           onChange={(source) => change({ source_id: source })}
           onAdd={addSource}
+        />
+        <SearchSelectField
+          label={APPRAISAL_TEXT.APPRAISER}
+          placeholder={APPRAISAL_TEXT.APPRAISER_ME}
+          options={people}
+          value={form.appraiser_id}
+          onChange={(id) => change({ appraiser_id: id })}
         />
         <SelectField
           label={APPRAISAL_TEXT.TRANSMISSION}

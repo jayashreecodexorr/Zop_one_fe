@@ -26,6 +26,10 @@ export interface AppraisalDialogProps {
   onClose: (created?: Appraisal) => void;
 }
 
+export interface UploadDialogProps extends AppraisalSectionProps {
+  onClose: () => void;
+}
+
 export interface OfferDialogProps extends AppraisalSectionProps {
   /** The answer to start with. */
   response: OfferResponse;
@@ -58,6 +62,8 @@ export interface AppraisalForm {
   market_high: string;
   wholesale_value: string;
   retail_potential: string;
+  approved_value: string;
+  appraiser_id: string;
 }
 
 export interface OfferForm {
@@ -107,7 +113,13 @@ export interface LienFieldsProps {
 
 type AppraisalTextKey = Exclude<
   keyof AppraisalForm,
-  'type_code' | 'source_id' | 'feature_ids' | 'transmission' | 'drivetrain' | 'fuel_type'
+  | 'type_code'
+  | 'source_id'
+  | 'appraiser_id'
+  | 'feature_ids'
+  | 'transmission'
+  | 'drivetrain'
+  | 'fuel_type'
 >;
 
 /** One text field of the form: key, label and kind of input. */

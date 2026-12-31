@@ -1,5 +1,11 @@
 import type { LabelledTone, Tone } from '@/shared/types/common.types';
-import type { AddressType, CreditStatus, DownPaymentStatus } from './credit.types';
+import type {
+  AddressType,
+  ConsentStatus,
+  CreditStatus,
+  DownPaymentStatus,
+  ResidencyStatus,
+} from './credit.types';
 
 /** Only the colour of each status; the names come from GET /leads/options. */
 export const CREDIT_STATUS_TONES: Readonly<Record<CreditStatus, Tone>> = {
@@ -33,6 +39,19 @@ export const ADDRESS_TYPES: Readonly<Record<AddressType, string>> = {
 
 /** Statuses that need the lender and the decision date. */
 export const DECIDED: readonly CreditStatus[] = ['conditional', 'approved', 'declined'];
+
+export const CONSENT_TONES: Readonly<Record<ConsentStatus, Tone>> = {
+  not_requested: 'neutral',
+  requested: 'info',
+  granted: 'success',
+  declined: 'danger',
+  revoked: 'warning',
+};
+
+/** Answers whose time is saved. */
+export const CONSENT_AT: readonly ConsentStatus[] = ['granted', 'declined', 'revoked'];
+/** Permits that end. */
+export const PERMITS: readonly ResidencyStatus[] = ['work_permit', 'study_permit', 'other'];
 
 export const SENSITIVE_PERMISSION = 'credit.viewSensitive';
 
@@ -80,6 +99,34 @@ export const CREDIT_TEXT = {
   ROLE: 'Role',
   RELATIONSHIP: 'Relationship',
   FIRST_NAME: 'First name',
+  MIDDLE_NAME: 'Middle name',
+  APPLIED: 'Application date',
+  RESIDENCY_TITLE: 'Residency and permit',
+  RESIDENCY: 'Current status',
+  PERMIT_EXPIRY: 'Permit expiry',
+  PERMIT_REMAINING: 'Permit remaining',
+  PERMIT_EXPIRED: 'Expired',
+  TIME_IN_CANADA: 'Time in Canada',
+  PAY_FREQUENCY: 'Income frequency',
+  VERIFICATION: 'Income verification',
+  INCOME_COMMENTS: 'Income comments',
+  PAYSTUBS: 'Paystubs available',
+  CREDIT_CHECK: 'Consent and credit report',
+  EDIT_CREDIT_CHECK: 'Edit consent and credit report',
+  CONSENT: 'Credit consent',
+  CONSENT_AT: 'Consent recorded at',
+  CONSENT_FILE: 'Consent evidence',
+  CONSENT_FIRST: 'Scores and reports can be added once the consent is granted.',
+  EQUIFAX: 'Equifax score (EF)',
+  TRANSUNION: 'TransUnion score (TU)',
+  RATING: 'Credit rating',
+  REPORT_DATE: 'Credit report date',
+  REPORT_FILE: 'Credit report',
+  CREDIT_COMMENTS: 'Credit comments',
+  UPLOAD_TITLE: 'Upload document',
+  FILE_TYPE: 'Document type',
+  FILE_FOR: 'Applicant',
+  FILE: 'File',
   LAST_NAME: 'Last name',
   DATE_OF_BIRTH: 'Date of birth',
   LICENCE: "Driver's licence",

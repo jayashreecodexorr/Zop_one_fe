@@ -5,20 +5,21 @@ import { useState } from 'react';
 import { hasPermission, useGetMeQuery } from '@/modules/auth';
 import { Button } from '@/shared/components/ui/button';
 import { Page } from '@/shared/components/ui/page';
-import { RowsSkeleton, TableSkeleton } from '@/shared/components/ui/skeletons';
+import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { useGetTeamQuery } from '../settings.api';
-import { SETTINGS_TEXT, TEAM_HEADERS, TEAM_TABS } from '../settings.constants';
+import { SETTINGS_TEXT, TEAM_TABS } from '../settings.constants';
 import type { TeamPageProps } from '../settings.types';
 import { InviteUserDialog } from './invite-user-dialog';
 import { MembersTab } from './members-tab';
+import { MembersTable } from './members-table';
 import { RolesSection } from './roles-section';
 import { TeamBox } from './team-box';
 import { TeamsTab } from './teams-tab';
 
-/** My team: Members, Teams and Roles and permissions, as tabs of one box. */
+/** Users: Users, Teams and Roles and permissions, as tabs of one box. */
 export function TeamPage({ tab }: TeamPageProps) {
   const { data: me } = useGetMeQuery();
   const { data: team } = useGetTeamQuery();
@@ -59,7 +60,7 @@ export function TeamPage({ tab }: TeamPageProps) {
           </Button>
         }
       >
-        {!team && <TableSkeleton headers={TEAM_HEADERS} hasAvatar isFlush />}
+        {!team && <MembersTable />}
         {team && active.value === 'members' && <MembersTab team={team} />}
         {team && active.value === 'teams' && <TeamsTab team={team} />}
       </TeamBox>

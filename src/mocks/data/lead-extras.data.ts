@@ -97,9 +97,11 @@ const NO_FIELDS: LeadFormFields = {
 /** The other fields of the lead form, once they are changed. */
 const FIELDS = new Map<string, LeadFormFields>();
 
-const fieldsOf = (lead: MockLead): LeadFormFields =>
+export const fieldsOf = (lead: MockLead): LeadFormFields =>
   FIELDS.get(lead.id) ?? {
     ...NO_FIELDS,
+    social_lead_id:
+      lead.source_id === 'meta_ads' ? `00${lead.id.replace(/\D/g, '').padStart(13, '4821')}` : null,
     original_message: lead.id === 'lead-1' ? (MICHAEL_INQUIRIES.at(-1)?.message ?? null) : null,
   };
 
@@ -114,11 +116,13 @@ export const changeFields = (lead: MockLead, dto: Partial<LeadFormFields>): void
     ...saved,
     payment_frequency: pick('payment_frequency'),
     conversation_state: pick('conversation_state'),
-    lead_type: pick('lead_type'),
+    lead_type: optional('lead_type') ?? null,
     max_biweekly_budget: optional('max_biweekly_budget') ?? null,
     has_trade: optional('has_trade') ?? null,
     cosigner_available: optional('cosigner_available') ?? null,
     store_visit_date: optional('store_visit_date') ?? null,
+    be_back_at: optional('be_back_at') ?? null,
+    social_lead_id: optional('social_lead_id') ?? null,
     subsource_id: optional('subsource_id') ?? null,
     finance_advisor_id: optional('finance_advisor_id') ?? null,
   });
@@ -132,6 +136,17 @@ export const withExtras = (lead: MockLead, detail: LeadDetail): LeadDetail => ({
   lead_number: lead.id.replace('lead-', '').padStart(5, '0'),
   customer: contactOf(lead),
   fields: fieldsOf(lead),
+  checked_in_at: lead.is_in_showroom ? (lead.checked_in_at ?? null) : null,
+  next_appointment: lead.appointment && {
+    id: `${lead.id}-appointment`,
+    appointment_type: /test drive/i.test(lead.appointment.purpose)
+      ? 'test_drive'
+      : 'showroom_visit',
+    starts_at: lead.appointment.starts_at,
+    ends_at: null,
+    host: lead.owner,
+  },
+
   vehicles: detail.vehicles.map((vehicle) => {
     const id = interestIdOf(lead.id, vehicle.name);
     return { ...vehicle, vehicle_interest_id: id, quotes_count: quotesOf(id).length };

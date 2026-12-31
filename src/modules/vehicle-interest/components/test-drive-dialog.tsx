@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { usePeople } from '@/modules/leads';
+import { useGetLeadQuery, useLeadOptions, usePeople } from '@/modules/leads';
 import { FormDialog } from '@/shared/components/ui/form';
 import { SearchSelectField } from '@/shared/components/ui/search-select';
 import { SelectField } from '@/shared/components/ui/select';
 import { TextField } from '@/shared/components/ui/text-field';
-import { localDateTime } from '@/shared/utils/format-date';
+import { formatDateTime, localDateTime } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { useScheduleTestDriveMutation, useUpdateTestDriveMutation } from '../vehicle-interest.api';
 import { VEHICLE_INTEREST_TEXT as TEXT } from '../vehicle-interest.constants';
@@ -22,6 +22,11 @@ export function TestDriveDialog({
   const [when, setWhen] = useState(() =>
     drive?.scheduled_at ? localDateTime(new Date(drive.scheduled_at)) : startsAt,
   );
+  const { labelOf } = useLeadOptions();
+  const { data: lead } = useGetLeadQuery(vehicle.lead_id);
+  const appointment = lead?.next_appointment;
+  const [appointmentId, setAppointmentId] = useState(drive?.appointment_id ?? '');
+  const isLinked = Boolean(appointment && appointmentId === appointment.id);
   const [employeeId, setEmployeeId] = useState(drive?.employee_id ?? '');
   const { options: people } = usePeople(
     drive ? [{ id: drive.employee_id, name: drive.employee_name, title: '' }] : [],
@@ -41,6 +46,7 @@ export function TestDriveDialog({
         event.preventDefault();
         const body = {
           scheduled_at: new Date(when).toISOString(),
+          appointment_id: appointmentId || null,
           ...(employeeId && { employee_id: employeeId }),
         };
         const saving = drive
@@ -63,8 +69,27 @@ export function TestDriveDialog({
           onChange={(id) => id && setVehicleId(id)}
         />
       )}
+      {appointment && (
+        <SelectField
+          label={TEXT.APPOINTMENT}
+          placeholder={TEXT.NO_APPOINTMENT}
+          options={[
+            {
+              value: appointment.id,
+              label: `${labelOf('appointment_type', appointment.appointment_type)} · ${formatDateTime(appointment.starts_at)}`,
+            },
+          ]}
+          value={appointmentId}
+          onChange={(id) => {
+            setAppointmentId(id);
+            // The drive is at the time of its appointment
+            if (id) setWhen(localDateTime(new Date(appointment.starts_at)));
+          }}
+        />
+      )}
       <TextField
         label={TEXT.WHEN}
+        disabled={isLinked}
         type="datetime-local"
         required
         value={when}

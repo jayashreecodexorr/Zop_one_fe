@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { useState } from 'react';
 import { Breadcrumb } from '@/shared/components/layout/breadcrumb';
@@ -43,7 +44,10 @@ export function LeadDetailPage({
   appraisals,
 }: LeadDetailPageProps) {
   const { data: lead, error, refetch } = useGetLeadQuery(id);
-  const [tab, setTab] = useState<DetailTab>('conversation');
+  const asked = useSearchParams().get('tab');
+  const [tab, setTab] = useState<DetailTab>(
+    () => DETAIL_TABS.find(({ value }) => value === asked)?.value ?? 'conversation',
+  );
   const [dialog, setDialog] = useState<LeadDialog>();
   const [updateLead] = useUpdateLeadMutation();
   const router = useAppRouter();

@@ -43,6 +43,12 @@ export const CONVERSATION_TEXT = {
   CHANNELS: 'Channels',
   SEARCH: 'Search in conversation',
   FILTERS: 'More filters',
+  SHOW: 'Show',
+  SUBJECT: 'Subject',
+  VEHICLES: 'Vehicles for this message',
+  SEARCH_VEHICLES: 'Search inventory',
+  NO_VEHICLES: 'No vehicles found',
+  INTERESTED: 'Interested',
   EMPTY: 'No messages found',
   BACK: 'Back to inbox',
   OUTGOING_CALL: 'Outgoing call',
@@ -76,6 +82,11 @@ export const CONVERSATION_TEXT = {
   TEMPLATES: 'Message templates',
   NO_TEMPLATES: 'No templates yet.',
 } as const;
+
+export const SUBJECT_MAX = 255;
+
+/** Vehicles shown at once above the message box; the search finds the others. */
+export const CHAT_VEHICLES_LIMIT = 10;
 
 /** The biggest page the API sends; loading older pages while scrolling comes later. */
 export const CONVERSATION_PAGE_SIZE = 100;

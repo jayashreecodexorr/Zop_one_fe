@@ -54,10 +54,10 @@ const appraisalsApi = baseApi.injectEndpoints({
       invalidatesTags: tagsOf,
     }),
     uploadAppraisalDocument: build.mutation<Appraisal, AppraisalUploadArgs>({
-      query: ({ id, file, category }) => ({
+      query: ({ id, file, category, previous_file_id: previousId }) => ({
         url: `${appraisalUrl(id)}/documents`,
         method: 'POST',
-        params: { category },
+        params: { category, previous_file_id: previousId },
         body: fileBody(file),
       }),
       invalidatesTags: tagsOf,

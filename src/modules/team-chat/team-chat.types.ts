@@ -218,7 +218,7 @@ export interface ChatComposerProps {
 export type ChatPopover = 'emoji' | 'mention' | 'lead';
 
 export interface TeamChatPageProps {
-  /** The chat to open, for example a direct chat from My team. */
+  /** The chat to open, for example a direct chat from Users. */
   channelId: string | undefined;
 }
 

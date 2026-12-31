@@ -2,6 +2,7 @@ import type { QuoteDto, QuoteVersion, TaxProfile } from '@/modules/quote';
 import type { Worksheet } from '@/modules/vehicle-interest';
 import type { MockQuote, PaymentPlan, QuoteTotals } from '../static.types';
 import { TODAY_DATE } from '../mock-utils';
+import { CREDIT_APPLICATIONS } from './credit.data';
 import { interestIdOf } from './lead-labels.data';
 import { receivedOf, roundCents } from './receipts.data';
 import { USERS } from './users.data';
@@ -50,6 +51,7 @@ const MICHAEL_V1: MockQuote = {
   selected_option: 0,
   deposit_received: 0,
   approved_by: null,
+  approved_at: null,
   presented_at: '2026-12-18T11:20',
   responded_at: '2026-12-18T15:00',
   response_notes: 'Wants more for the Corolla.',
@@ -130,10 +132,13 @@ const planOf = (principal: number, option: QuoteDto['options'][number]): Payment
     balance = roundCents(balance + balance * rate - payment);
   }
   const last = roundCents(balance + balance * rate);
+  const total = roundCents(payment * (count - 1) + last);
   return {
     payment_count: count,
     payment_amount: payment,
-    borrowing_cost: roundCents(payment * (count - 1) + last - principal),
+    final_payment: last,
+    total_payments: total,
+    borrowing_cost: roundCents(total - principal),
   };
 };
 
@@ -156,6 +161,10 @@ export const toVersion = (quote: MockQuote): QuoteVersion => {
     options,
     latest_version_id: latestOf(quote.worksheet_id)?.id ?? null,
     deal_id: null,
+    credit_application_id:
+      quote.purchase_type === 'finance'
+        ? (CREDIT_APPLICATIONS.get(quote.lead_id)?.id ?? null)
+        : null,
     is_expired: quote.expires_on !== null && quote.expires_on < TODAY_DATE,
     total: totals.amount_financed ?? totals.net_price,
     payment_amount: selected?.payment_amount ?? null,

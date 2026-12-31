@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { notify } from '@/shared/utils/notify';
+import { workOf } from '../../lead-journey.utils';
 import { useUpdateLeadMutation } from '../../leads.api';
 import { AppointmentDialog } from './appointment-dialog';
 import { JOURNEY_TEXT, STEP_HINTS } from './journey.constants';
@@ -44,7 +45,7 @@ export function JourneyNextStep({ lead }: LeadSectionProps) {
         </Button>
       );
     }
-    switch (step.code) {
+    switch (workOf(step)) {
       case 'contacted':
         return lead.next_action ? (
           <Button size="sm" onClick={() => setDialog('done')}>
@@ -98,7 +99,9 @@ export function JourneyNextStep({ lead }: LeadSectionProps) {
     }
   };
 
-  const hint = step ? (STEP_HINTS[step.code] ?? JOURNEY_TEXT.MANUAL_HINT) : JOURNEY_TEXT.COMPLETE;
+  const hint = step
+    ? (STEP_HINTS[workOf(step)] ?? JOURNEY_TEXT.MANUAL_HINT)
+    : JOURNEY_TEXT.COMPLETE;
 
   return (
     <Card padding="sm" className="flex flex-wrap items-center gap-2">

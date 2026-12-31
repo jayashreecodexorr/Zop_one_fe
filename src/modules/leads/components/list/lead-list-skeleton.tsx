@@ -1,12 +1,9 @@
-import { Bone, LoadingArea, TableSkeleton } from '@/shared/components/ui/skeletons';
-import { LEAD_COLUMNS } from '../../leads.constants';
-import type { LeadListSkeletonProps } from './lead-list.types';
+import { Bone, LoadingArea } from '@/shared/components/ui/skeletons';
 
 const CARDS = 8;
 
-/** The leads while they load, as rows or as cards, whichever is shown. */
-export function LeadListSkeleton({ isGrid }: LeadListSkeletonProps) {
-  if (!isGrid) return <TableSkeleton headers={LEAD_COLUMNS} rows={12} hasCheckbox isFlush />;
+/** The leads while they load, as cards; the table has its own grey rows. */
+export function LeadCardsSkeleton() {
   return (
     <LoadingArea className="grid min-h-0 flex-1 content-start gap-2 overflow-hidden p-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {Array.from({ length: CARDS }, (_, index) => (

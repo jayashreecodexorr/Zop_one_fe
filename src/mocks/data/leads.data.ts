@@ -13,7 +13,8 @@ import { MICHAEL_LOG, seedLogOf } from './lead-log.data';
 import { withExtras } from './lead-extras.data';
 import { dealInfoOf } from './lead-profile.data';
 import { noteSummaryOf } from './lead-notes.data';
-import { demoJourneyOf } from './journey.data';
+import { seedColumns } from './lead-columns.data';
+import { demoJourneyOf, followUpsOf, leadStageOf } from './lead-stage.data';
 import { seedPipeline } from './pipeline.data';
 import { locationOfLead, LOCATIONS } from './locations.data';
 import { DEALERSHIP, USERS } from './users.data';
@@ -228,6 +229,7 @@ export const LEADS: MockLead[] = Array.from({ length: LEAD_COUNT }, (_, index) =
   generateLead(index),
 );
 seedPipeline(LEADS);
+seedColumns(LEADS);
 // The seeded history is written once, from the state the lead starts with
 for (const lead of LEADS) lead.log = lead.id === 'lead-1' ? [...MICHAEL_LOG] : seedLogOf(lead);
 
@@ -258,6 +260,8 @@ const seededBdc = ({ owner }: MockLead): UserSummary[] =>
 
 const seededDetail = (lead: MockLead): Omit<LeadDetail, 'pinned_note'> => ({
   ...lead,
+  ...leadStageOf(lead),
+  follow_up: followUpsOf(lead),
   journey: demoJourneyOf(lead),
   conversation_id: lead.id.replace('lead', 'conversation'),
   dealership: Object.values(LOCATIONS).find(({ id }) => id === lead.store_id)?.name ?? DEALERSHIP,

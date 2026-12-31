@@ -8,6 +8,7 @@ import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format-date';
 import { useGetLeadNotesQuery } from '../../lead-notes.api';
+import { usePeople } from '../../hooks/use-people';
 import type { LeadNote } from '../../leads.types';
 import { NOTES_TEXT } from './lead-detail.constants';
 import type { LeadSectionProps } from './lead-detail.types';
@@ -19,6 +20,9 @@ export function NotesTab({ lead }: LeadSectionProps) {
   const { data: notes } = useGetLeadNotesQuery(lead.id);
   const canChange = useCan('leads.update');
   const { pin, isPinning } = usePinNote(lead.id);
+  const { people } = usePeople();
+  const namesOf = ({ mentioned_user_ids: ids = [] }: LeadNote): string[] =>
+    people.filter(({ id }) => ids.includes(id)).map(({ name }) => `@${name}`);
   // Null adds a note; a note edits it
   const [editing, setEditing] = useState<LeadNote | null>();
 
@@ -55,6 +59,11 @@ export function NotesTab({ lead }: LeadSectionProps) {
                 {note.is_pinned && <Badge tone="warning">{NOTES_TEXT.PINNED}</Badge>}
               </p>
               <p className="mt-0.5 text-compact whitespace-pre-line">{note.body}</p>
+              {namesOf(note).length > 0 && (
+                <p className="text-primary mt-0.5 text-xs">
+                  {NOTES_TEXT.MENTIONED} {namesOf(note).join(', ')}
+                </p>
+              )}
             </div>
             {canChange && (
               <IconButton

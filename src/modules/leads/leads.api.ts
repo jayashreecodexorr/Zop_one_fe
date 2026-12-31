@@ -1,4 +1,5 @@
 import { BY_LOCATION, baseApi } from '@/services/base-api';
+import { listParamsOf } from './lead-filters.utils';
 import { toUtc, withTimes } from './lead-times.utils';
 import type {
   CreateLeadDto,
@@ -9,6 +10,8 @@ import type {
   LeadListArgs,
   LeadStats,
   LeadStatusItem,
+  PossibleMatch,
+  PossibleMatchArgs,
   UpdateLeadArgs,
 } from './leads.types';
 
@@ -20,12 +23,17 @@ const leadsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getLeads: build.query<LeadList, LeadListArgs>({
       extraOptions: BY_LOCATION,
-      query: (params) => ({ url: '/leads', params }),
+      query: (args) => ({ url: '/leads', params: listParamsOf(args) }),
       providesTags: ['LeadList'],
     }),
     getLeadStats: build.query<LeadStats, void>({
       extraOptions: BY_LOCATION,
       query: () => '/leads/stats',
+      providesTags: ['LeadList'],
+    }),
+    /** The newest lead with this phone or email; null when there is none. */
+    getPossibleMatch: build.query<PossibleMatch | null, PossibleMatchArgs>({
+      query: (params) => ({ url: '/leads/possible-match', params }),
       providesTags: ['LeadList'],
     }),
     /** A fixed list, so it is loaded once and kept. */
@@ -39,7 +47,7 @@ const leadsApi = baseApi.injectEndpoints({
     }),
     createLead: build.mutation<CreatedLead, CreateLeadDto>({
       query: (body) => ({ url: '/leads', method: 'POST', body }),
-      invalidatesTags: (result) => (result ? ['LeadList'] : []),
+      invalidatesTags: (result) => (result ? ['LeadList', 'CustomValue'] : []),
     }),
     /** Every change of a lead: edit, status, next action, appointment, visit, sold, documents. */
     updateLead: build.mutation<LeadChangeResult, UpdateLeadArgs>({
@@ -48,8 +56,14 @@ const leadsApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body: withTimes(body, toUtc),
       }),
-      invalidatesTags: (result, _error, { id }) =>
-        result ? [{ type: 'Lead', id }, 'LeadList'] : [],
+      invalidatesTags: (result, _error, { id, body }) =>
+        result
+          ? [
+              { type: 'Lead', id },
+              'LeadList',
+              ...(body.custom_values ? ['CustomValue' as const] : []),
+            ]
+          : [],
     }),
   }),
 });
@@ -59,6 +73,7 @@ export const {
   useGetLeadStatsQuery,
   useGetLeadStatusesQuery,
   useGetLeadQuery,
+  useGetPossibleMatchQuery,
   useCreateLeadMutation,
   useUpdateLeadMutation,
 } = leadsApi;

@@ -6,6 +6,7 @@ import type { LeadChange, LeadChanges, LeadLogDraft } from '../lead-flow.types';
 import type { MockLead } from '../mocks.types';
 import { createDealFor } from './deals.data';
 import { stepIndex } from './journey.data';
+import { advanceStage, tickError, tickStage } from './lead-stage.data';
 import { changeDealInfo, dealInfoOf } from './lead-profile.data';
 import { documentName } from './lead-labels.data';
 import { buildLeadDetail, LEADS } from './leads.data';
@@ -35,10 +36,16 @@ export const changesOf = (lead: MockLead, author: string): LeadChanges => {
   return {
     event: (event, detail = null) => record({ type: 'event', event, detail }),
     advance: (stage) => {
+      advanceStage(lead, stage);
       if (stepIndex(stage) <= stepIndex(lead.journey_stage)) return;
       lead.journey_stage = stage;
       lead.stage_days = 0;
       record({ type: 'journey', stage });
+    },
+    ticked: (stage, isDone) => {
+      lead.stage_days = 0;
+      // The log has no line for a tick that is taken away
+      if (isDone) record({ type: 'journey', stage });
     },
     assigned: (assignees) => record({ type: 'assigned', assignees }),
     notePinned: () => record({ type: 'note_pinned' }),
@@ -101,7 +108,8 @@ export const dealError = (
 /** Why the work in the body cannot be done on this lead (409), checked before anything changes. */
 export const workError = (lead: MockLead, dto: UpdateLeadDto): string | undefined => {
   if (dto.appointment_status && !lead.appointment) return 'No appointment is booked';
-  if (dto.journey_step) return 'This step is ticked by the work itself';
+  const blocked = dto.journey_step && tickError(lead, dto.journey_step.code);
+  if (blocked) return blocked;
   if (dto.showroom?.action === 'check_in' && lead.is_in_showroom) {
     return 'The customer is already checked in';
   }
@@ -179,6 +187,7 @@ const doShowroom = (lead: MockLead, dto: UpdateLeadDto, changes: LeadChanges): v
   const { showroom } = dto;
   if (showroom?.action === 'check_in') {
     lead.is_in_showroom = true;
+    lead.checked_in_at = localDateTime(new Date());
     lead.last_visit = null;
     lead.is_be_back = false;
     lead.is_untouched = false;
@@ -250,6 +259,11 @@ export const doWork = (lead: MockLead, dto: UpdateLeadDto, changes: LeadChanges)
   if (dto.is_flagged !== undefined && dto.is_flagged !== dealInfoOf(lead).is_flagged) {
     changeDealInfo(lead, { is_flagged: dto.is_flagged });
     changes.event(dto.is_flagged ? 'flagged' : 'unflagged');
+  }
+  if (dto.journey_step) {
+    const { code, is_done: isDone } = dto.journey_step;
+    tickStage(lead, code, isDone);
+    changes.ticked(code, isDone);
   }
   doNextAction(lead, dto, changes);
   doAppointment(lead, dto, changes);

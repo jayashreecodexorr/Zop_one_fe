@@ -79,6 +79,7 @@ export const blankAppraisal = (leadId: string, reference: string): Appraisal => 
   market_high: null,
   wholesale_value: null,
   retail_potential: null,
+  approved_value: null,
   photos: [],
   photo_items: [],
   liens: [],
@@ -129,6 +130,7 @@ export const APPRAISALS: Appraisal[] = [
     market_high: 15_500,
     wholesale_value: 14_000,
     retail_potential: 17_995,
+    approved_value: 13_800,
     photos: PHOTOS.map(({ url }) => url),
     photo_items: PHOTOS,
     liens: [
@@ -172,8 +174,8 @@ export const APPRAISALS: Appraisal[] = [
     documents: [
       { name: 'Vehicle ownership.pdf', size: 312_000, category: 'vehicle_ownership' },
       { name: 'Lien payoff statement.pdf', size: 184_000, category: 'lien_payoff_statement' },
-      { name: 'CARFAX report.pdf', size: 1_150_000, category: 'other' },
-      { name: 'Inspection report.pdf', size: 860_000, category: 'other' },
+      { name: 'CARFAX report.pdf', size: 1_150_000, category: 'carfax_report' },
+      { name: 'Inspection report.pdf', size: 860_000, category: 'inspection_report' },
     ].map(({ name, size, category }, index) => ({
       id: `appraisal-doc-${index + 1}`,
       name,

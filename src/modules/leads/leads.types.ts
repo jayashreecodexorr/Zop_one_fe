@@ -10,7 +10,6 @@ import type {
   TradeInDto,
 } from './lead-profile.types';
 import type { Channel, ContactChannel } from '@/shared/types/common.types';
-import type { PageArgs, PaginatedList } from '@/shared/types/pagination.types';
 import type { UserSummary } from '@/shared/types/user.types';
 import type { Vehicle } from '@/modules/inventory';
 import type {
@@ -22,6 +21,7 @@ import type {
   LeadAppointment,
   NextAppointment,
 } from './lead-appointment.types';
+import type { FollowUp, LeadColumnFields } from './lead-columns.types';
 import type { LeadCustomer, PreferredChannel, YesNo } from './lead-contact.types';
 import type { JourneyStage, JourneyStep } from './lead-journey.types';
 import type { LeadLogEntry } from './lead-log.types';
@@ -29,8 +29,11 @@ import type { LeadNote } from './lead-notes.types';
 import type { LeadStatus } from './lead-status.types';
 
 export type * from './lead-appointment.types';
+export type * from './lead-columns.types';
 export type * from './lead-contact.types';
+export type * from './lead-filters.types';
 export type * from './lead-journey.types';
+export type * from './saved-filters.types';
 export type * from './lead-log.types';
 export type * from './lead-notes.types';
 export type * from './lead-options.types';
@@ -38,19 +41,23 @@ export type * from './lead-status.types';
 
 /** What kind of deal it is; the same list for every dealership. */
 export type LeadType = 'retail' | 'wholesale' | 'only_sell' | 'other';
+export interface PossibleMatchArgs {
+  /** The last 10 digits; empty when not typed yet. */
+  phone: string;
+  email: string;
+}
+/** A lead that already has the phone or email of a new one. */
+export interface PossibleMatch {
+  id: string;
+  name: string;
+  matched_on: 'phone' | 'email';
+}
 export type PurchaseType = 'cash' | 'finance' | 'undecided';
 /** A code of the dealership's own list of sources, for example walk_in. */
 export type LeadSource = string;
 type DeliveryStage = 'deal' | 'docs' | 'prep' | 'delivery';
-export type LeadTab = 'all' | 'mine' | 'unread' | 'appointments_today' | 'in_showroom' | 'be_back';
-export type FollowUp = 'overdue' | 'no_next_action' | 'missed_appointment';
 /** Only work for the salesperson; visits are handled on the appointment card, not here. */
 export type NextActionType = 'call' | 'message' | 'email' | 'task';
-export type LeadsView = 'list' | 'grid';
-export type LeadSortKey = 'name' | 'owner' | 'journey';
-/** "-name" is descending. */
-type LeadSort = LeadSortKey | `-${LeadSortKey}`;
-
 export interface LeadNextAction {
   type: NextActionType;
   title: string;
@@ -63,7 +70,7 @@ export interface LeadNextAction {
   for_appointment: boolean;
 }
 
-export interface LeadListItem {
+export interface LeadListItem extends LeadColumnFields {
   id: string;
   name: string;
   phone: string;
@@ -110,7 +117,7 @@ interface LeadExtraDetail {
 /** The backend sends only the text, author and time; without an id it is edited on the Notes tab. */
 type PinnedNote = LeadNote | Pick<LeadNote, 'body' | 'author' | 'at'>;
 
-export interface LeadDetail extends Omit<LeadListItem, 'vehicles'>, LeadDealInfo {
+export interface LeadDetail extends Omit<LeadListItem, 'vehicles' | 'created_at'>, LeadDealInfo {
   conversation_id: string;
   /** Short number people can say on the phone; absent on demo leads. */
   lead_number?: string | null;
@@ -127,9 +134,8 @@ export interface LeadDetail extends Omit<LeadListItem, 'vehicles'>, LeadDealInfo
   fields?: LeadFormFields;
   /** Fields of a partner lead that match nothing above; empty for leads made in the CRM. */
   extra_details: LeadExtraDetail[];
-  /** Absent on demo leads. */
+  /** Absent on demo leads, both. */
   last_appointment?: LastAppointment | null;
-  /** Absent on demo leads. */
   next_appointment?: NextAppointment | null;
   /** When each step was reached first; absent on demo leads. */
   milestones?: LeadMilestones;
@@ -137,6 +143,8 @@ export interface LeadDetail extends Omit<LeadListItem, 'vehicles'>, LeadDealInfo
   delivery_stage: DeliveryStage | null;
   /** The customer has checked in and not left yet. */
   is_in_showroom: boolean;
+  /** When the customer checked in; null when not in the showroom. */
+  checked_in_at?: string | null;
   /** The latest changes, oldest first. */
   log: LeadLogEntry[];
 }
@@ -150,27 +158,11 @@ export interface LeadStats {
   in_showroom: number;
   be_back: number;
   sold_month_to_date: number;
+  /** Leads per choice of the follow-up filter; absent until the backend sends them. */
+  follow_up?: Readonly<Record<FollowUp, number>>;
   /** People who can own a lead, for the owner filter. */
   owners: UserSummary[];
 }
-
-export interface LeadFilters {
-  status_code?: LeadStatus;
-  owner?: string;
-  source_id?: LeadSource;
-  purchase_type?: PurchaseType;
-  journey?: JourneyStage;
-  follow_up?: FollowUp;
-  /** Leads that want this vehicle, from the Leads count of the inventory. */
-  inventory_vehicle_id?: string;
-}
-
-export interface LeadListArgs extends LeadFilters, PageArgs {
-  tab: LeadTab;
-  sort?: LeadSort;
-}
-
-export type LeadList = PaginatedList<LeadListItem>;
 
 interface VehicleInterestDto {
   /** A vehicle from GET /inventory (the DMS or imported); there is no vehicle outside the inventory. */
@@ -200,6 +192,9 @@ export interface CreateLeadDto {
   subsource_id: string | null;
   campaign_id: string | null;
   lead_type: LeadType | null;
+  /** Null uses the pipeline of the purchase type, and its first stage. */
+  pipeline_id: string | null;
+  stage_id: string | null;
   /** The salesperson; null gives a new lead to the person who creates it. */
   owner_id: string | null;
   bdc_ids: string[];
@@ -216,6 +211,8 @@ export interface CreateLeadDto {
   store_visit_date: string | null;
   trade_in: TradeInDto | null;
   note: string;
+  /** By the key of the custom column, as text; an empty text clears it. Left out when nothing changed. */
+  custom_values?: Record<string, string>;
 }
 
 /** Fields of a lead that PATCH /leads/:id can change; the customer is changed on its own profile. */
@@ -255,6 +252,9 @@ export interface UpdateLeadDto extends Partial<LeadFieldsDto> {
   status_reason?: string;
   is_flagged?: boolean;
   conversation_state?: ConversationState;
+  be_back_at?: string | null;
+  /** Up to 128 characters. */
+  social_lead_id?: string | null;
   /** Ticks a step the dealership added; the work ticks the other steps (409). */
   journey_step?: { code: JourneyStage; is_done: boolean };
   /** Null removes the next action. */
@@ -286,15 +286,3 @@ export interface LeadChangeResult extends LeadDetail {
 export interface CreatedLead extends LeadListItem {
   is_existing_customer: boolean;
 }
-
-export interface LeadsState {
-  tab: LeadTab;
-  filters: LeadFilters;
-  view: LeadsView;
-  sort?: LeadSort;
-  page: number;
-  /** Rows per page. */
-  limit: number;
-}
-
-export type LeadsPreset = Pick<LeadsState, 'tab' | 'filters'>;

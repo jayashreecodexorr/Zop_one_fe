@@ -1,5 +1,4 @@
 import { CarFront, CircleCheck, Clock, Hourglass, PackageCheck, Truck } from 'lucide-react';
-import type { TableHeader } from '@/shared/components/ui/ui.types';
 import type { SelectOption, Tone } from '@/shared/types/common.types';
 import type {
   SummaryKey,
@@ -44,19 +43,15 @@ export const SUMMARY_LOOKS: Readonly<Record<SummaryKey, SummaryLook>> = {
   over90: { icon: Hourglass, tone: 'danger' },
 };
 
-export const VEHICLE_COLUMNS: readonly TableHeader<VehicleSortKey>[] = [
-  { label: 'Photo' },
-  { label: 'Year make model trim · VIN · Stock #', sortKey: 'year' },
-  { label: 'Progress' },
-  { label: 'Status' },
-  { label: 'DIS', sortKey: 'days_in_stock' },
-  { label: 'Odometer', sortKey: 'odometer_km' },
-  { label: 'Price', sortKey: 'advertised_price' },
-  { label: 'Leads' },
-  { label: 'Web' },
-  { label: 'Created at', sortKey: 'created_at' },
-  { label: 'Updated at', sortKey: 'updated_at', className: 'pr-3' },
-];
+/** What the API sorts by for the sortable columns. */
+export const VEHICLE_SORT_KEYS: Readonly<Record<string, VehicleSortKey>> = {
+  vehicle: 'year',
+  days_in_stock: 'days_in_stock',
+  odometer_km: 'odometer_km',
+  advertised_price: 'advertised_price',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+};
 
 export const TIMELINE_TONES: Readonly<Record<TimelineKind, Tone>> = {
   synced: 'primary',

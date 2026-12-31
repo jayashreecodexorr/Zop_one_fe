@@ -125,6 +125,7 @@ export const baseApi = createApi({
   baseQuery,
   tagTypes: [
     'Lead',
+    'ContactPreference',
     'Credit',
     'Lender',
     'Appraisal',
@@ -157,6 +158,10 @@ export const baseApi = createApi({
     'Report',
     'Quote',
     'TaxProfile',
+    'ListColumns',
+    'CustomValue',
+    'Pipeline',
+    'SavedFilter',
   ],
   endpoints: () => ({}),
 });

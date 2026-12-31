@@ -1,15 +1,10 @@
-import type { TableHeader } from '@/shared/components/ui/ui.types';
-import type { SelectOption } from '@/shared/types/common.types';
-import type { CustomerFilter, CustomerSort } from './customers.types';
-
-export const CUSTOMER_COLUMNS: readonly TableHeader<never>[] = [
-  { label: 'Customer' },
-  { label: 'Phone' },
-  { label: 'Email' },
-  { label: 'Leads' },
-  { label: 'Last activity' },
-  { label: 'Customer since', className: 'pr-3' },
-];
+import type { LabelledTone, SelectOption } from '@/shared/types/common.types';
+import type {
+  ContactChannel,
+  ContactChoice,
+  CustomerFilter,
+  CustomerSort,
+} from './customers.types';
 
 export const CUSTOMER_FILTERS: readonly SelectOption<CustomerFilter>[] = [
   { value: 'all', label: 'All' },
@@ -23,6 +18,34 @@ export const CUSTOMER_SORTS: readonly SelectOption<CustomerSort>[] = [
   { value: 'name', label: 'Name' },
   { value: 'since', label: 'Customer since' },
 ];
+
+export const CONTACT_CHANNELS: readonly SelectOption<ContactChannel>[] = [
+  { value: 'email', label: 'Email' },
+  { value: 'sms', label: 'SMS' },
+  { value: 'phone', label: 'Phone' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+];
+
+export const CONTACT_CHOICES: Readonly<Record<ContactChoice, LabelledTone>> = {
+  unknown: { label: 'Unknown', tone: 'neutral' },
+  opted_in: { label: 'Opted in', tone: 'success' },
+  opted_out: { label: 'Opted out', tone: 'danger' },
+};
+
+export const EVIDENCE_MAX = 255;
+
+export const PREFERENCE_TEXT = {
+  TITLE: 'Contact preferences',
+  ADD: 'Record a change',
+  CHANNEL: 'Channel',
+  PREFERENCE: 'Preference',
+  EFFECTIVE_AT: 'Effective time',
+  EVIDENCE: 'Source or evidence',
+  EVIDENCE_HINT: 'For example the form, message or import',
+  HISTORY: 'History',
+  SAVE: 'Save',
+  SAVED: 'Contact preference saved',
+} as const;
 
 export const CUSTOMERS_TEXT = {
   TITLE: 'Customers',

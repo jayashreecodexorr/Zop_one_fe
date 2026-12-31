@@ -50,9 +50,9 @@ export function Sidebar({ panel, user, onNavigate, isSmall = false, onToggleSize
       <nav aria-label={LAYOUT_TEXT.NAVIGATION} className="flex flex-1 flex-col gap-0.5">
         {items.map((item) => (
           <SidebarItem
-            key={item.href}
+            key={item.key}
             item={item}
-            current={current}
+            isActive={item.key === current?.key}
             isSmall={isSmall}
             onNavigate={onNavigate}
           />
@@ -61,7 +61,7 @@ export function Sidebar({ panel, user, onNavigate, isSmall = false, onToggleSize
       {hasPermission(user, footerItem.permission) && (
         <SidebarItem
           item={footerItem}
-          current={current}
+          isActive={current === footerItem}
           isSmall={isSmall}
           onNavigate={onNavigate}
         />

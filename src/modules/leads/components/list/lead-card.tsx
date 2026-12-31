@@ -4,16 +4,16 @@ import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { formatDateTime } from '@/shared/utils/format-date';
-import { useLeadOptions } from '../../hooks/use-lead-options';
 import { LEADS_TEXT } from '../../leads.constants';
-import { JourneyLine } from '../journey-line';
 import { LeadStatusBadge } from '../lead-status-badge';
+import { SourceIcon } from '../source-icon';
+import { AssigneesCell } from './assignees-cell';
 import { ContactIcons } from './contact-icons';
 import type { LeadItemProps } from './lead-list.types';
 import { NextActionCell } from './next-action-cell';
+import { PipelineStageCell } from './pipeline-stage-cell';
 
 export const LeadCard = memo(function LeadCard({ lead }: LeadItemProps) {
-  const { labelOf } = useLeadOptions();
   const { appointment, vehicles } = lead;
 
   return (
@@ -28,13 +28,15 @@ export const LeadCard = memo(function LeadCard({ lead }: LeadItemProps) {
           >
             {lead.name}
           </Link>
-          <p className="text-muted truncate text-xs">
-            {labelOf('lead_source', lead.source_id)} · {lead.owner?.name ?? LEADS_TEXT.UNASSIGNED}
-          </p>
+          <p className="text-muted truncate text-xs">{lead.phone || lead.email}</p>
         </div>
         <LeadStatusBadge status={lead.status_code} />
       </header>
-      <JourneyLine journey={lead.journey} variant="compact" />
+      <div className="flex items-start justify-between gap-3">
+        <PipelineStageCell lead={lead} />
+        <SourceIcon source={lead.source_id} />
+      </div>
+      <AssigneesCell lead={lead} />
       <p className="truncate">
         {vehicles[0] ?? LEADS_TEXT.NONE}
         {vehicles.length > 1 && (

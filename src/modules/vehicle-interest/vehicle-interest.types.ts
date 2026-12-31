@@ -133,6 +133,8 @@ export interface UpdateInterestDto {
 export interface TestDriveDto {
   /** ISO date-time with its time zone. */
   scheduled_at: string;
+  /** An appointment of this lead; null is a visit without one. */
+  appointment_id?: string | null;
   /** Who goes along; the current user when it is not sent. */
   employee_id?: string;
 }
@@ -150,6 +152,7 @@ export interface TestDriveArgs {
 /** Body of PATCH /test-drives/:id; the appointment booked with the drive follows it. */
 export interface UpdateTestDriveDto {
   scheduled_at?: string;
+  appointment_id?: string | null;
   employee_id?: string;
   status?: TestDriveStatus;
   /** Both are required to complete it. */

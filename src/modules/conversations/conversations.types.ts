@@ -46,6 +46,15 @@ interface SystemEvent extends TimelineBase {
   description: string;
 }
 
+/** A vehicle of the inventory as the customer sees it in a message. */
+export interface MessageVehicle {
+  id: string;
+  name: string;
+  price: number;
+  /** Null without a photo. */
+  image_url: string | null;
+}
+
 export interface MessageEvent extends TimelineBase {
   type: 'message';
   direction: MessageDirection;
@@ -54,6 +63,10 @@ export interface MessageEvent extends TimelineBase {
   /** Empty when only files were sent. */
   text: string;
   attachments: MessageAttachment[];
+  /** Of an email only. */
+  subject?: string | null;
+  /** The vehicles the message is about, with the price of that day. */
+  vehicles?: MessageVehicle[];
   /** Of an outgoing message: sent, delivered or read from the provider (sending and failed only in the browser). */
   status: MessageStatus;
 }
@@ -104,10 +117,13 @@ export type SendAs = 'me' | 'dealership';
 /** The box above the composer: emojis or message templates. */
 export type ComposerPopover = 'emoji' | 'template';
 
-/** Multipart body of POST /conversations/:id/messages. */
+/** Multipart body of POST /conversations/:id/messages; the vehicles go as one `vehicle_ids` for each. */
 interface SendMessageDto {
   channel: MessageChannel;
+  /** Sent with an email only. */
+  subject: string;
   text: string;
+  vehicles: MessageVehicle[];
   files: File[];
   send_as: SendAs;
 }

@@ -1,5 +1,6 @@
 import { http } from 'msw';
 import {
+  CONSENT_AT,
   DECIDED,
   type ApplicantDto,
   type CreditApplicant,
@@ -20,6 +21,7 @@ import {
   SECRETS,
   withTotals,
 } from '../data/credit.data';
+import { LEAD_OPTIONS } from '../data/lead-options.data';
 import { can, leadsInView } from '../data/scope.data';
 import { crmUserOf } from '../data/users.data';
 import { apiUrl, created, failure, notFound, success } from '../mock-utils';
@@ -68,26 +70,50 @@ const found = (request: Request, leadId: string, needsUpdate = true) => {
 /** The applicant with the change: the lists get ids, the licence number and SIN are kept apart and masked. */
 const changed = (applicant: CreditApplicant, dto: ApplicantDto): CreditApplicant => {
   const { sin, licence_number: licence, addresses, employment, ...fields } = dto;
+  /** One place for each job, in the same order; an employer may have none. */
+  const places = (employment ?? []).map(({ employer_address: place, duration_months: months }) =>
+    place
+      ? {
+          id: crypto.randomUUID(),
+          address_type: 'employer' as const,
+          duration_months: months ?? 0,
+          ...place,
+        }
+      : undefined,
+  );
   const secrets = {
     ...SECRETS.get(applicant.id),
     ...(sin && { sin }),
     ...(licence && { licence_number: licence }),
   };
   SECRETS.set(applicant.id, secrets);
+  const consent = fields.consent_status;
+  const isNewConsent = consent !== undefined && consent !== applicant.consent_status;
   return {
     ...applicant,
     ...fields,
+    // The time of the answer itself; a later edit keeps it
+    ...(isNewConsent && {
+      consent_at: CONSENT_AT.includes(consent) ? localDateTime(new Date()) : null,
+    }),
     sin: maskOf(secrets.sin, '•••', 3),
     licence_number: maskOf(secrets.licence_number, '••••', 4),
     ...(addresses && {
-      addresses: addresses.map(({ place, ...home }) => ({
-        id: crypto.randomUUID(),
-        ...home,
-        ...place,
-      })),
+      addresses: [
+        ...addresses.map(({ place, ...home }) => ({ id: crypto.randomUUID(), ...home, ...place })),
+        ...applicant.addresses.filter(({ address_type: type }) => type === 'employer'),
+      ],
     }),
     ...(employment && {
-      employment: employment.map((job) => ({ id: crypto.randomUUID(), ...job })),
+      employment: employment.map((job, index) => ({
+        id: crypto.randomUUID(),
+        ...job,
+        address_id: places[index]?.id ?? null,
+      })),
+      addresses: [
+        ...applicant.addresses.filter(({ address_type: type }) => type !== 'employer'),
+        ...places.flatMap((place) => place ?? []),
+      ],
     }),
   };
 };
@@ -177,10 +203,22 @@ export const creditHandlers = [
   http.post<IdParams>(`${CREDIT_URL}/documents`, async ({ params, request }) => {
     const application = found(request, params.id);
     if (application instanceof Response) return application;
-    const file = (await request.formData()).get('file');
+    const form = await request.formData();
+    const file = form.get('file');
     if (!(file instanceof File)) return failure('VALIDATION_FAILED', 'Choose a file');
+    const category = LEAD_OPTIONS.credit_file_category.find(
+      ({ code }) => code === form.get('category'),
+    )?.code;
+    const applicant = application.applicants.find(({ id }) => id === form.get('applicant_id'));
+    if (!category || !applicant) {
+      return failure('VALIDATION_FAILED', 'Choose the document type and the applicant');
+    }
     const document = {
       id: crypto.randomUUID(),
+      previous_file_id:
+        application.documents.find(({ id }) => id === form.get('previous_file_id'))?.id ?? null,
+      applicant_id: applicant.id,
+      category,
       name: file.name,
       size: file.size,
       uploaded_by: crmUserOf(request).name,

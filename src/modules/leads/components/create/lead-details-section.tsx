@@ -1,29 +1,23 @@
-import { SearchSelect } from '@/shared/components/ui/search-select';
 import { useAddOption, useLeadOptions } from '../../hooks/use-lead-options';
-import { useLeadStatuses } from '../../hooks/use-lead-statuses';
-import { LeadPeopleFields } from '../lead-people-fields';
-import { ChipGroup } from './chip-group';
-import { FormField, FormSelect } from './form-field';
+import { FormSearch, FormSelect } from './form-field';
+import { FormSection } from './form-section';
 import { CREATE_LEAD_TEXT } from './lead-create.constants';
 import type { LeadDetailsSectionProps } from './lead-create.types';
-import { SectionCard } from './section-card';
+import { LeadPeopleRows } from './lead-people-rows';
 
-const BOX = 'h-9 rounded-lg';
-const CHIPS = 'sm:flex-row sm:items-center sm:gap-4 [&>span]:sm:w-24';
-
+/** Where the lead came from, who works on it and where it stands in its pipeline. */
 export function LeadDetailsSection({
   values,
+  field,
   onChange,
-  lead,
-  people,
-  onPeopleChange,
+  pipelines,
+  pipeline,
+  ...people
 }: LeadDetailsSectionProps) {
   const { optionsOf } = useLeadOptions();
-  const addSource = useAddOption('lead_source');
   const { source_id: source } = values;
-  const addSubsource = useAddOption('lead_subsource', source);
+  const addSource = useAddOption('lead_source');
   const addCampaign = useAddOption('campaign', source);
-  const { openOptionsOf } = useLeadStatuses();
 
   /** A subsource or campaign of the old source goes away; one of every source stays. */
   const changeSource = (next: string) => {
@@ -37,66 +31,49 @@ export function LeadDetailsSection({
   };
 
   return (
-    <SectionCard number={2} title={CREATE_LEAD_TEXT.DETAILS}>
-      <div className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
-        <FormField label={CREATE_LEAD_TEXT.SOURCE} isRequired>
-          <SearchSelect
-            label={CREATE_LEAD_TEXT.SOURCE}
-            options={optionsOf('lead_source', source)}
-            value={source}
-            onChange={changeSource}
-            onAdd={addSource}
-            className={BOX}
-          />
-        </FormField>
-        <FormField label={CREATE_LEAD_TEXT.SUBSOURCE}>
-          <SearchSelect
-            label={CREATE_LEAD_TEXT.SUBSOURCE}
-            placeholder={CREATE_LEAD_TEXT.OPTIONAL}
-            options={optionsOf('lead_subsource', values.subsource_id, source)}
-            value={values.subsource_id}
-            onChange={(subsource) => onChange({ subsource_id: subsource })}
-            onAdd={addSubsource}
-            className={BOX}
-          />
-        </FormField>
-        <FormField label={CREATE_LEAD_TEXT.CAMPAIGN}>
-          <SearchSelect
-            label={CREATE_LEAD_TEXT.CAMPAIGN}
-            placeholder={CREATE_LEAD_TEXT.OPTIONAL}
-            options={optionsOf('campaign', values.campaign_id, source)}
-            value={values.campaign_id}
-            onChange={(campaign) => onChange({ campaign_id: campaign })}
-            onAdd={addCampaign}
-            className={BOX}
-          />
-        </FormField>
-        {!lead && (
-          <FormSelect
-            label={CREATE_LEAD_TEXT.STATUS}
-            options={openOptionsOf(values.status_code)}
-            value={values.status_code}
-            onChange={(status) => status && onChange({ status_code: status })}
-          />
-        )}
-        <LeadPeopleFields value={people} onChange={onPeopleChange} lead={lead} />
-      </div>
-      <FormField label={CREATE_LEAD_TEXT.TYPE} className={CHIPS}>
-        <ChipGroup
-          label={CREATE_LEAD_TEXT.TYPE}
-          options={optionsOf('lead_type', values.lead_type)}
-          value={values.lead_type}
-          onChange={(type) => type && onChange({ lead_type: type })}
-        />
-      </FormField>
-      <FormField label={CREATE_LEAD_TEXT.PURCHASE} className={CHIPS}>
-        <ChipGroup
-          label={CREATE_LEAD_TEXT.PURCHASE}
-          options={optionsOf('purchase_type', values.purchase_type)}
-          value={values.purchase_type}
-          onChange={(type) => type && onChange({ purchase_type: type })}
-        />
-      </FormField>
-    </SectionCard>
+    <FormSection title={CREATE_LEAD_TEXT.DETAILS}>
+      <FormSearch
+        label={CREATE_LEAD_TEXT.SOURCE}
+        isRequired
+        options={optionsOf('lead_source', source)}
+        value={source}
+        onChange={changeSource}
+        onAdd={addSource}
+      />
+      <FormSearch
+        label={CREATE_LEAD_TEXT.CAMPAIGN}
+        placeholder={CREATE_LEAD_TEXT.NOT_KNOWN}
+        options={optionsOf('campaign', values.campaign_id, source)}
+        value={values.campaign_id}
+        onChange={(campaign) => onChange({ campaign_id: campaign })}
+        onAdd={addCampaign}
+      />
+      <LeadPeopleRows values={values} field={field} onChange={onChange} {...people} />
+      <FormSelect
+        label={CREATE_LEAD_TEXT.TYPE}
+        placeholder={CREATE_LEAD_TEXT.NOT_KNOWN}
+        options={optionsOf('lead_type', values.lead_type)}
+        value={values.lead_type}
+        onChange={(type) => onChange({ lead_type: type })}
+      />
+      <FormSelect
+        label={CREATE_LEAD_TEXT.PIPELINE}
+        isRequired
+        options={pipelines.map(({ id, name }) => ({ value: id, label: name }))}
+        value={values.pipeline_id}
+        // The starting stage of the new pipeline
+        onChange={(id) => onChange({ pipeline_id: id, stage_id: '' })}
+      />
+      <FormSelect
+        label={CREATE_LEAD_TEXT.STAGE}
+        isRequired
+        // A sale is made with "Mark as sold", not here
+        options={(pipeline?.stages ?? [])
+          .filter(({ id, type }) => type !== 'won' || id === values.stage_id)
+          .map(({ id, name }) => ({ value: id, label: name }))}
+        value={values.stage_id}
+        onChange={(id) => onChange({ stage_id: id })}
+      />
+    </FormSection>
   );
 }

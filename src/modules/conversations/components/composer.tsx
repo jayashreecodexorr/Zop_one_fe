@@ -9,15 +9,18 @@ import { Select } from '@/shared/components/ui/select';
 import { MESSAGE_CHANNEL_OPTIONS } from '@/shared/constants/channels.constants';
 import type { MessageChannel, SelectOption } from '@/shared/types/common.types';
 import { notify } from '@/shared/utils/notify';
+import { ChannelIcon } from '@/shared/components/ui/channel-icon';
+import { Tabs } from '@/shared/components/ui/tabs';
 import { DOCUMENT_TYPES, IMAGE_TYPES } from '../attachments.constants';
-import { CONVERSATION_TEXT } from '../conversations.constants';
+import { CONVERSATION_TEXT, SUBJECT_MAX } from '../conversations.constants';
 import { attachmentError, firstNameOf } from '../conversations.utils';
 import { AttachmentDrafts } from '@/shared/components/ui/attachment-drafts';
 import { useAttachments } from '@/shared/hooks/use-attachments';
 import { previewsOf } from '@/shared/utils/attachment';
-import type { ComposerPopover, SendAs } from '../conversations.types';
+import type { ComposerPopover, MessageVehicle, SendAs } from '../conversations.types';
 import type { ComposerProps } from './conversations-props.types';
 import { TemplatePicker } from './template-picker';
+import { VehicleStrip } from './vehicle-strip';
 
 const EmojiPicker = dynamic(() =>
   import('@/shared/components/ui/emoji-picker').then((file) => file.EmojiPicker),
@@ -28,9 +31,18 @@ const FILE_BUTTONS = [
   { icon: ImageIcon, label: CONVERSATION_TEXT.IMAGE, types: IMAGE_TYPES },
 ] as const;
 
-export function Composer({ conversationId, customerName, onSend }: ComposerProps) {
+const CHANNEL_TABS = MESSAGE_CHANNEL_OPTIONS.map(({ value, label }) => ({
+  value,
+  label,
+  icon: <ChannelIcon channel={value} size={14} />,
+}));
+
+/** The channel to send on, the vehicles that go with the message, and the message itself. */
+export function Composer({ conversationId, customerName, leadId, filters, onSend }: ComposerProps) {
   const [channel, setChannel] = useState<MessageChannel>('sms');
+  const [subject, setSubject] = useState('');
   const [text, setText] = useState('');
+  const [vehicles, setVehicles] = useState<MessageVehicle[]>([]);
   const [popover, setPopover] = useState<ComposerPopover>();
   const [sendAs, setSendAs] = useState<SendAs>('me');
   const { drafts, add, remove, clear } = useAttachments((files) => attachmentError(files, channel));
@@ -44,6 +56,13 @@ export function Composer({ conversationId, customerName, onSend }: ComposerProps
     { value: 'me', label: me?.name ?? '' },
     { value: 'dealership', label: me?.tenant?.name ?? '' },
   ];
+  const isEmpty = !trimmed && drafts.length === 0 && vehicles.length === 0;
+  const toggleVehicle = (vehicle: MessageVehicle) =>
+    setVehicles((list) =>
+      list.some(({ id }) => id === vehicle.id)
+        ? list.filter(({ id }) => id !== vehicle.id)
+        : [...list, vehicle],
+    );
   const toggle = (next: ComposerPopover) => setPopover(popover === next ? undefined : next);
 
   const handleSend = () => {
@@ -55,10 +74,20 @@ export function Composer({ conversationId, customerName, onSend }: ComposerProps
       return;
     }
     onSend(
-      { conversation_id: conversationId, channel, text: trimmed, files, send_as: sendAs },
+      {
+        conversation_id: conversationId,
+        channel,
+        subject: subject.trim(),
+        text: trimmed,
+        vehicles,
+        files,
+        send_as: sendAs,
+      },
       previewsOf(drafts),
     );
+    setSubject('');
     setText('');
+    setVehicles([]);
     clear();
   };
 
@@ -108,35 +137,48 @@ export function Composer({ conversationId, customerName, onSend }: ComposerProps
           )}
         </div>
       )}
+      <div className="flex flex-wrap items-center gap-2 px-2 pt-1">
+        <div className="min-w-0 flex-1">
+          <Tabs
+            label={CONVERSATION_TEXT.CHANNEL}
+            items={CHANNEL_TABS}
+            value={channel}
+            onChange={setChannel}
+            variant="chips"
+          />
+        </div>
+        <span className="flex shrink-0 items-center gap-1 text-xs font-medium">
+          {CONVERSATION_TEXT.SEND_AS}
+          <Select
+            label={CONVERSATION_TEXT.SEND_AS}
+            options={senders}
+            value={sendAs}
+            onChange={setSendAs}
+            isPlain
+          />
+        </span>
+        {filters}
+      </div>
+      <VehicleStrip leadId={leadId} selected={vehicles} onToggle={toggleVehicle} />
       {drafts.length > 0 && <AttachmentDrafts drafts={drafts} onRemove={remove} />}
       <form
         className="flex flex-col gap-0.5 px-2 py-1"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!trimmed && drafts.length === 0) inputRef.current?.focus();
+          if (isEmpty) inputRef.current?.focus();
           else handleSend();
         }}
       >
-        <div className="flex items-center justify-between">
-          <Select
-            label={CONVERSATION_TEXT.CHANNEL}
-            options={MESSAGE_CHANNEL_OPTIONS}
-            value={channel}
-            onChange={setChannel}
-            isPlain
-            className="border-line rounded-md border"
+        {channel === 'email' && (
+          <input
+            aria-label={CONVERSATION_TEXT.SUBJECT}
+            placeholder={CONVERSATION_TEXT.SUBJECT}
+            value={subject}
+            maxLength={SUBJECT_MAX}
+            onChange={({ target }) => setSubject(target.value)}
+            className="placeholder:text-muted border-line h-7 w-full border-b bg-transparent px-1 outline-none"
           />
-          <span className="flex items-center gap-1 text-xs font-medium">
-            {CONVERSATION_TEXT.SEND_AS}
-            <Select
-              label={CONVERSATION_TEXT.SEND_AS}
-              options={senders}
-              value={sendAs}
-              onChange={setSendAs}
-              isPlain
-            />
-          </span>
-        </div>
+        )}
         <input
           ref={inputRef}
           aria-label={label}

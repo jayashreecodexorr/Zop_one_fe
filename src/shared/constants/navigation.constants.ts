@@ -28,9 +28,23 @@ import { ROUTES } from './routes.constants';
  * permission. The count of leads is live; the others are fixed until the backend sends them.
  */
 const MAIN_NAVIGATION: readonly NavItem[] = [
-  { label: 'Dashboard', href: ROUTES.DASHBOARD, icon: House, permission: 'dashboard.view' },
-  { label: 'Leads', href: ROUTES.LEADS, icon: Users, permission: 'leads.view', badge: 'leads' },
   {
+    key: 'dashboard',
+    label: 'Dashboard',
+    href: ROUTES.DASHBOARD,
+    icon: House,
+    permission: 'dashboard.view',
+  },
+  {
+    key: 'leads',
+    label: 'Leads',
+    href: ROUTES.LEADS,
+    icon: Users,
+    permission: 'leads.view',
+    badge: 'leads',
+  },
+  {
+    key: 'conversations',
     label: 'Conversations',
     href: ROUTES.CONVERSATIONS,
     icon: MessageSquare,
@@ -44,16 +58,36 @@ const MAIN_NAVIGATION: readonly NavItem[] = [
   //   icon: Handshake,
   //   permission: 'deals.view',
   // },
-  { label: 'Customers', href: ROUTES.CUSTOMERS, icon: UserRound, permission: 'customers.view' },
-  { label: 'Inventory', href: ROUTES.INVENTORY, icon: CarFront, permission: 'inventory.view' },
   {
+    key: 'customers',
+    label: 'Customers',
+    href: ROUTES.CUSTOMERS,
+    icon: UserRound,
+    permission: 'customers.view',
+  },
+  {
+    key: 'inventory',
+    label: 'Inventory',
+    href: ROUTES.INVENTORY,
+    icon: CarFront,
+    permission: 'inventory.view',
+  },
+  {
+    key: 'appointments',
     label: 'Appointments',
     href: ROUTES.APPOINTMENTS,
     icon: CalendarCheck,
     permission: 'appointments.view',
   },
-  { label: 'Calendar', href: ROUTES.CALENDAR, icon: CalendarDays, permission: 'appointments.view' },
   {
+    key: 'calendar',
+    label: 'Calendar',
+    href: ROUTES.CALENDAR,
+    icon: CalendarDays,
+    permission: 'appointments.view',
+  },
+  {
+    key: 'opportunities',
     label: 'Opportunities',
     href: ROUTES.OPPORTUNITIES,
     icon: Target,
@@ -77,20 +111,29 @@ const MAIN_NAVIGATION: readonly NavItem[] = [
   // Hidden from the menu for now; the Calls page still opens from its link
   // { label: 'Calls', href: ROUTES.CALLS, icon: PhoneCall, permission: 'conversations.view' },
   {
-    label: 'My team',
+    key: 'my_team',
+    label: 'Users',
     href: ROUTES.TEAM,
     icon: Users,
     permission: ['users.invite', 'roles.manage'],
   },
   {
+    key: 'team_chat',
     label: 'Team chat',
     href: ROUTES.TEAM_CHAT,
     icon: MessagesSquare,
     permission: 'teamChat.view',
     badge: 4,
   },
-  { label: 'Reports', href: ROUTES.REPORTS, icon: ChartColumn, permission: 'reports.view' },
   {
+    key: 'reports',
+    label: 'Reports',
+    href: ROUTES.REPORTS,
+    icon: ChartColumn,
+    permission: 'reports.view',
+  },
+  {
+    key: 'integrations',
     label: 'Integrations',
     href: ROUTES.INTEGRATIONS,
     icon: Blocks,
@@ -98,17 +141,18 @@ const MAIN_NAVIGATION: readonly NavItem[] = [
   },
 ];
 
+/** For everyone: the page shows only the cards the user may open. */
 const SETTINGS_NAVIGATION: NavItem = {
+  key: 'settings',
   label: 'Settings',
   href: ROUTES.SETTINGS,
   icon: Settings,
-  permission: 'dealership.manage',
 };
 
 const ADMIN_NAVIGATION: readonly NavItem[] = [
-  { label: 'Dealerships', href: ROUTES.TENANTS, icon: Building2 },
-  { label: 'Platform users', href: ROUTES.PLATFORM_USERS, icon: UserCog },
-  { label: 'Audit log', href: ROUTES.AUDIT_LOG, icon: ScrollText },
+  { key: 'dealerships', label: 'Dealerships', href: ROUTES.TENANTS, icon: Building2 },
+  { key: 'platform_users', label: 'Platform users', href: ROUTES.PLATFORM_USERS, icon: UserCog },
+  { key: 'audit_log', label: 'Audit log', href: ROUTES.AUDIT_LOG, icon: ScrollText },
 ];
 
 /** `home` is the page that opens after the login; CRM users go to CRM_HOMES instead. */
@@ -118,7 +162,12 @@ export const PANELS: Readonly<Record<PanelKey, PanelConfig>> = {
     home: ROUTES.TENANTS,
     label: 'Super admin',
     items: ADMIN_NAVIGATION,
-    footerItem: { label: 'Settings', href: ROUTES.PLATFORM_SETTINGS, icon: Settings },
+    footerItem: {
+      key: 'settings',
+      label: 'Settings',
+      href: ROUTES.PLATFORM_SETTINGS,
+      icon: Settings,
+    },
   },
 };
 

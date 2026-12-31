@@ -1,6 +1,5 @@
 import { MessageSquare, Pencil, type LucideIcon } from 'lucide-react';
 
-import type { TableHeader } from '@/shared/components/ui/ui.types';
 import type {
   DirectAction,
   MemberAction,
@@ -29,6 +28,7 @@ export const SETTINGS_TEXT = {
   TEAM: 'Team',
   INVITE_HINT: 'They get an email link to set a password and join this dealership.',
   ACTIONS: 'Member actions',
+  ACTIONS_HEADER: 'Actions',
   YOU: 'You',
   NEVER: 'Never',
   DISABLE_TITLE: 'Deactivate this member',
@@ -86,12 +86,13 @@ export const SETTINGS_TEXT = {
   ROLE_HINT: 'Pick what the role may do. You can change it later.',
   PERMISSION: 'Permission',
   SAVE: 'Save',
+  NO_ACCESS: 'You do not have permission to open this page.',
   PROFILE_TITLE: 'Dealership profile',
   PROFILE_NOTE: 'To change these details, write to Zop1 support.',
 } as const;
 
 export const TEAM_TABS: readonly TeamTabItem[] = [
-  { value: 'members', label: 'Members', permission: 'users.invite' },
+  { value: 'members', label: 'Users', permission: 'users.invite' },
   { value: 'teams', label: 'Teams', permission: 'users.invite' },
   { value: 'roles', label: 'Roles and permissions', permission: 'roles.manage' },
 ];
@@ -108,6 +109,7 @@ export const PERMISSION_ROWS: readonly PermissionRow[] = [
   },
   { group: 'Leads', label: 'Assign leads', needs: ['leads.assign'] },
   { group: 'Leads', label: 'Mark as Sold', needs: ['leads.markSold'] },
+  { group: 'Leads', label: 'Add and change pipelines', needs: ['pipelines.manage'] },
   { group: 'Leads', label: 'See full SIN and licence (credit)', needs: ['credit.viewSensitive'] },
   { group: 'Sales', label: 'Dashboard', needs: ['dashboard.view'] },
   { group: 'Sales', label: 'Opportunities', needs: ['opportunities.view'] },
@@ -155,16 +157,6 @@ export const DIALOG_OF: Readonly<Partial<Record<MemberAction, MemberDialogKind>>
   'Reassign open leads': 'reassign',
   'Cancel invite': 'cancel',
 };
-
-export const TEAM_HEADERS: readonly TableHeader<never>[] = [
-  { label: 'Member', className: 'pl-3' },
-  { label: 'Role' },
-  { label: 'Team(s)' },
-  { label: 'Status' },
-  { label: 'Open leads' },
-  { label: 'Last active' },
-  { label: 'Actions' },
-];
 
 export const PROFILE_FIELDS: readonly ProfileField[] = [
   { key: 'name', label: 'Dealership' },

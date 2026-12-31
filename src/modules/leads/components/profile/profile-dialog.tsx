@@ -10,13 +10,19 @@ import {
   DEFAULT_FREQUENCY,
   PROFILE_AMOUNTS,
   PROFILE_TEXT,
+  SOCIAL_ID_MAX,
 } from '../../lead-profile.constants';
+import { toLocal } from '../../lead-times.utils';
 import type { LeadFormDialogProps, LeadProfile, Timeframe } from '../../lead-profile.types';
 
 export function ProfileDialog({ lead, onClose }: LeadFormDialogProps) {
   const [profile, setProfile] = useState<LeadProfile>(lead.profile);
   const [updateLead, { isLoading, error }] = useUpdateLeadMutation();
   const [frequency, setFrequency] = useState(lead.fields?.payment_frequency ?? DEFAULT_FREQUENCY);
+  const [beBackAt, setBeBackAt] = useState(() =>
+    lead.fields?.be_back_at ? toLocal(lead.fields.be_back_at) : '',
+  );
+  const [socialId, setSocialId] = useState(lead.fields?.social_lead_id ?? '');
   const { labelOf, optionsOf } = useLeadOptions();
   const change = (patch: Partial<LeadProfile>) =>
     setProfile((current) => ({ ...current, ...patch }));
@@ -29,7 +35,12 @@ export function ProfileDialog({ lead, onClose }: LeadFormDialogProps) {
       isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
-        const body = { profile, payment_frequency: frequency };
+        const body = {
+          profile,
+          payment_frequency: frequency,
+          be_back_at: beBackAt || null,
+          social_lead_id: socialId.trim() || null,
+        };
         void updateLead({ id: lead.id, body }).then(({ data }) => {
           if (!data) return;
           notify.success(PROFILE_TEXT.SAVED);
@@ -63,6 +74,18 @@ export function ProfileDialog({ lead, onClose }: LeadFormDialogProps) {
             onChange={({ target }) => change({ [key]: amountOf(target.value) })}
           />
         ))}
+        <TextField
+          type="datetime-local"
+          label={PROFILE_TEXT.BE_BACK}
+          value={beBackAt}
+          onChange={({ target }) => setBeBackAt(target.value)}
+        />
+        <TextField
+          label={PROFILE_TEXT.SOCIAL_ID}
+          maxLength={SOCIAL_ID_MAX}
+          value={socialId}
+          onChange={({ target }) => setSocialId(target.value)}
+        />
       </div>
     </FormDialog>
   );

@@ -71,6 +71,7 @@ export function TestDriveBlock({ vehicle }: InterestSectionProps) {
               <p className="min-w-0 flex-1 truncate text-sm font-medium">
                 {driveAt && `${formatDay(driveAt)} · ${formatTime(driveAt)} · `}
                 {drive.employee_name}
+                {drive.appointment_id && ` · ${VEHICLE_INTEREST_TEXT.LINKED}`}
               </p>
               {(drive.status === 'booked' || drive.status === 'in_progress') && (
                 <ActionMenu

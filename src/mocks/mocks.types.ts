@@ -1,3 +1,5 @@
+import type { SavedFilterBase, SavedFilterList } from '@/modules/saved-filters';
+import type { CreateCustomColumnDto } from '@/modules/views';
 import type { CurrentUser, Permission } from '@/modules/auth';
 import type { ConversationSummary } from '@/modules/conversations';
 import type {
@@ -11,6 +13,7 @@ import type { QueueReason } from '@/modules/bdc-queue';
 import type { CallLog } from '@/modules/calls';
 import type { Deal } from '@/modules/deals';
 import type { ApiKey, ApiRequestLog } from '@/modules/integrations';
+import type { Pipeline } from '@/modules/pipelines';
 import type { Task } from '@/modules/tasks';
 import type { Channel } from '@/shared/types/common.types';
 import type { UserSummary } from '@/shared/types/user.types';
@@ -35,12 +38,20 @@ export type NewLeadDto = Pick<
 > & { is_in_showroom: boolean };
 
 /** A lead with the facts the backend would look up in the database. */
-export interface MockLead extends Omit<LeadListItem, 'journey'> {
+/** A column the dealership added to a list. */
+export interface MockCustomColumn extends CreateCustomColumnDto {
+  key: string;
+}
+
+export interface MockLead extends Omit<LeadListItem, 'journey' | 'follow_up'> {
   is_untouched: boolean;
   /** Visited the showroom and left without buying. */
   is_be_back: boolean;
   is_in_showroom: boolean;
+  /** Missing on a lead that was seeded in the showroom. */
+  checked_in_at?: string | null;
   store_id: string;
+  /** Seeds what is due; the list works it out with the next action. */
   follow_up: FollowUp | null;
   /** The activity: the seeded history, then every change made in the demo. */
   log: LeadLogEntry[];
@@ -57,9 +68,22 @@ export interface MockLead extends Omit<LeadListItem, 'journey'> {
   last_visit: LastVisit | null;
   /** When a lead was made in the demo; the seeded ones use their last activity. */
   created_at?: string;
+  /** Chosen on the form; without them they follow the purchase type and the work. */
+  pipeline_id?: string | null;
+  stage_id?: string | null;
+  /** The stages ticked by hand. */
+  ticked_stages?: string[];
   /** Set when the BDC agents were changed; undefined keeps the seeded one. */
   bdc?: UserSummary[];
 }
+
+/** A pipeline as stored; the number of its leads is counted on each answer. */
+export type SavedPipeline = Omit<Pipeline, 'leads_count'>;
+
+/** The part of the lead form that says who works on the lead and where it is. */
+export type AssignLeadFields = Partial<
+  Pick<CreateLeadDto, 'owner_id' | 'pipeline_id' | 'stage_id'>
+>;
 
 interface LastVisit {
   starts_at: string;
@@ -109,6 +133,10 @@ export interface ConversationSeed {
 
 export interface IdParams {
   id: string;
+}
+
+export interface KeyParams {
+  key: string;
 }
 
 /** Year, make, model, trim, image, stock number, kilometres and price. */
@@ -232,4 +260,9 @@ export interface MockNote extends Omit<LeadNote, 'is_mine'> {
 
 export interface NoteParams extends IdParams {
   note_id: string;
+}
+
+/** A saved filter as the demo keeps it, with the filters and the sort of its list. */
+export interface MockSavedFilter extends SavedFilterBase {
+  list?: SavedFilterList;
 }

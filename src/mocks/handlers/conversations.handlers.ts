@@ -1,4 +1,5 @@
 import { http } from 'msw';
+import { vehicleName } from '@/modules/inventory';
 import { CHANNEL_LABELS } from '@/shared/constants/channels.constants';
 import { logLead, previewOf } from '../data/lead-activity.data';
 import type {
@@ -16,6 +17,7 @@ import {
   leadIdOf,
 } from '../data/conversations.data';
 import { NOTES } from '../data/lead-notes.data';
+import { INVENTORY } from '../data/vehicles.data';
 import { crmUserOf } from '../data/users.data';
 import { apiUrl, failure, notFound, paginate, success } from '../mock-utils';
 import type { IdParams, MockConversation } from '../mocks.types';
@@ -107,8 +109,16 @@ export const conversationsHandlers = [
     const channel = MESSAGE_CHANNEL_OPTIONS.find(
       ({ value }) => value === form.get('channel'),
     )?.value;
+    const vehicleIds = form.getAll('vehicle_ids');
+    const vehicles = INVENTORY.filter(({ id }) => vehicleIds.includes(id)).map((vehicle) => ({
+      id: vehicle.id,
+      name: vehicleName(vehicle),
+      price: vehicle.advertised_price,
+      image_url: vehicle.image_url || null,
+    }));
+    const subject = form.get('subject');
     if (!channel) return failure('VALIDATION_FAILED', 'Unknown channel');
-    if (!text && files.length === 0) {
+    if (!text && files.length === 0 && vehicles.length === 0) {
       return failure('VALIDATION_FAILED', 'The message is empty');
     }
     const user = crmUserOf(request);
@@ -120,7 +130,9 @@ export const conversationsHandlers = [
       at: new Date().toISOString(),
       status: 'sent',
       channel,
+      subject: typeof subject === 'string' && subject.trim() ? subject.trim() : null,
       text,
+      vehicles,
       attachments: files.map((file) => ({
         id: crypto.randomUUID(),
         name: file.name,
@@ -130,7 +142,7 @@ export const conversationsHandlers = [
       })),
     };
     getTimeline(params.id).push(message);
-    const preview = text || files.map(({ name }) => name).join(', ');
+    const preview = text || [...vehicles, ...files].map(({ name }) => name).join(', ');
     logLead(
       leadIdOf(params.id),
       request,
@@ -140,7 +152,7 @@ export const conversationsHandlers = [
     const conversation = CONVERSATIONS.find(({ id }) => id === params.id);
     if (conversation) {
       Object.assign(conversation, {
-        last_message: text || files[0]?.name,
+        last_message: preview,
         last_message_at: message.at,
         channel,
         unread_count: 0,

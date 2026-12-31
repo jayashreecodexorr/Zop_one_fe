@@ -10,6 +10,8 @@ import {
   SOLD_ERROR,
   workError,
 } from '../data/lead-flow.data';
+import { isCustomValue, saveLeadValues } from '../data/custom-columns.data';
+import { assignLead } from '../data/lead-assign.data';
 import { changeFields } from '../data/lead-extras.data';
 import { dealInfoOf, setTypedDealInfo } from '../data/lead-profile.data';
 import { buildLeadDetail } from '../data/leads.data';
@@ -50,23 +52,25 @@ const bodyError = (dto: UpdateLeadDto, fields: string[]): string | undefined => 
     return 'Send appointment or appointmentStatus, not both';
   }
   if ((dto.status_reason?.length ?? 0) > 500) return 'The reason is longer than 500 characters';
+  if (!Object.values(dto.custom_values ?? {}).every(isCustomValue)) return 'A value is too long';
   return dealError(dto.profile, dto.trade_in);
 };
 
 /** The edit fields of the body: what the Edit Lead form saves. */
 const editLead = (lead: MockLead, dto: UpdateLeadDto, request: Request): void => {
-  const { owner_id: ownerId, bdc_ids: bdcIds, vehicles, purchase_type: type } = dto;
+  const { bdc_ids: bdcIds, vehicles, purchase_type: type } = dto;
   if (dto.store_id && locationIdsInView(request).includes(dto.store_id)) {
     lead.store_id = dto.store_id;
   }
   setTypedDealInfo(lead, dto.profile, dto.trade_in, false);
   if (dto.source_id) lead.source_id = dto.source_id;
   if (type !== undefined) lead.purchase_type = type;
-  if (ownerId) lead.owner = ownerOf(ownerId);
+  assignLead(lead, dto);
   if (bdcIds) lead.bdc = bdcIds.flatMap((id) => ownerOf(id) ?? []);
   if (vehicles) lead.vehicles = vehicleNamesOf(vehicles);
   if (dto.campaign_id !== undefined) lead.campaign_id = dto.campaign_id;
   changeFields(lead, dto);
+  if (dto.custom_values) saveLeadValues(lead.id, dto.custom_values);
 };
 
 export const leadUpdateHandlers = [

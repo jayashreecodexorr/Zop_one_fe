@@ -78,7 +78,13 @@ export function AppointmentCard({ lead }: LeadSectionProps) {
       <div className="min-w-0 flex-1">
         <h2 className="flex items-center gap-2 text-subheading font-bold">
           {APPOINTMENT_TEXT.TITLE}
-          {isInShowroom && <Badge tone="info">{VISIT_TEXT.IN_SHOWROOM}</Badge>}
+          {isInShowroom && (
+            <Badge tone="info">
+              {lead.checked_in_at
+                ? `${VISIT_TEXT.CHECKED_IN_AT} ${formatTime(lead.checked_in_at)}`
+                : VISIT_TEXT.IN_SHOWROOM}
+            </Badge>
+          )}
         </h2>
         {appointment ? (
           <p className="flex flex-wrap items-center gap-x-2">

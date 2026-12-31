@@ -1,14 +1,16 @@
 import { Plus } from 'lucide-react';
+import Link from 'next/link';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { TextField } from '@/shared/components/ui/text-field';
+import { leadTabPath } from '@/shared/constants/routes.constants';
 import { MAX_OPTIONS, NEW_OPTION, QUOTE_TEXT as TEXT } from '../quote.constants';
-import type { QuoteSectionProps } from '../quote.types';
+import type { FinanceSectionProps } from '../quote.types';
 import { withoutOption } from '../quote.utils';
 import { OptionRow } from './option-row';
 
 /** The down payment and the ways to pay the rest; one of them is the chosen one. */
-export function FinanceSection({ form, onChange }: QuoteSectionProps) {
+export function FinanceSection({ leadId, form, version, isDirty, onChange }: FinanceSectionProps) {
   const { options, selected_option: selected } = form;
 
   return (
@@ -38,6 +40,19 @@ export function FinanceSection({ form, onChange }: QuoteSectionProps) {
           value={form.down_payment}
           onChange={({ target }) => onChange({ down_payment: target.value })}
         />
+        <div className="text-xs">
+          <p className="font-medium">{TEXT.CREDIT}</p>
+          {version.credit_application_id ? (
+            <Link
+              href={leadTabPath(leadId, 'credit')}
+              className="text-primary mt-2 inline-block text-sm font-medium hover:underline"
+            >
+              {TEXT.OPEN_CREDIT}
+            </Link>
+          ) : (
+            <p className="text-muted mt-2">{TEXT.NO_CREDIT}</p>
+          )}
+        </div>
       </div>
       {options.length === 0 ? (
         <p className="text-muted mt-3 text-xs">{TEXT.NO_OPTIONS}</p>
@@ -47,6 +62,7 @@ export function FinanceSection({ form, onChange }: QuoteSectionProps) {
             <OptionRow
               key={index}
               option={option}
+              saved={isDirty ? undefined : version.options[index]}
               isSelected={selected === index}
               onSelect={() => onChange({ selected_option: index })}
               onChange={(patch) =>

@@ -1,5 +1,6 @@
 import { House, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { Button } from '@/shared/components/ui/button';
 import { InfoBlock } from '@/shared/components/ui/info-block';
 import { notify } from '@/shared/utils/notify';
@@ -17,6 +18,7 @@ export function AddressSection({ lead_id: leadId, applicant }: RowSectionProps) 
   const [dialog, setDialog] = useState<RowDialogState<AddressForm>>();
   const [save, { isLoading, error, reset }] = useSaveApplicantMutation();
   const rows = homesOf(applicant);
+  const { labelOf } = useLeadOptions();
 
   const open = (type: RowDialogState<AddressForm>['type'], row: AddressForm) => {
     // An error of the dialog before must not show in this one
@@ -64,6 +66,9 @@ export function AddressSection({ lead_id: leadId, applicant }: RowSectionProps) 
                   <p>{[address.unit_number, address.street_address].filter(Boolean).join('-')}</p>
                   <p>
                     {address.city}, {address.province} {address.postal_code}
+                    {address.country_code &&
+                      address.country_code !== 'CA' &&
+                      `, ${labelOf('country', address.country_code)}`}
                   </p>
                   <p>{formatMonths(address.duration_months)}</p>
                 </div>

@@ -6,8 +6,15 @@ export type {
   ApplicantRole,
   CreditApplicant,
   CreditApplication,
+  CreditDocument,
   CreditCondition,
+  ConsentStatus,
+  CreditFileCategory,
   CreditStatus,
+  IncomeVerification,
+  PayFrequency,
+  PaystubsAvailable,
+  ResidencyStatus,
   DownPaymentStatus,
   EmploymentPeriod,
   EmploymentType,
@@ -21,7 +28,7 @@ export type {
   SensitiveField,
   UpdateCreditDto,
 } from './credit.types';
-export { DECIDED } from './credit.constants';
+export { CONSENT_AT, DECIDED } from './credit.constants';
 export type {
   AddReceiptArgs,
   Receipt,

@@ -23,8 +23,22 @@ export interface DetailGridProps {
   columns?: 2 | 3 | 4 | 5 | 6;
 }
 
+export interface FileFieldProps {
+  label: string;
+  file: File | null;
+  error?: string | undefined;
+  isRequired?: boolean;
+  onChange: (file: File | null) => void;
+}
+
 export interface FileRowProps {
   file: StoredFile;
+  /** Before the size, for example the type of the file. */
+  note?: string;
+  /** A newer version took its place; it stays as history. */
+  isReplaced?: boolean;
+  /** Uploads a newer version of this file. */
+  onReplace: (file: File) => void;
   onDelete: () => void;
 }
 

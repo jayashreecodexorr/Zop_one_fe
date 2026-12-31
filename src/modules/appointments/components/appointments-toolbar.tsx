@@ -1,5 +1,6 @@
 import { CalendarPlus, ChevronLeft, ChevronRight, UserPlus } from 'lucide-react';
 import { useCan } from '@/modules/auth';
+import { TableMenu } from '@/modules/views';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { FilterSelect } from '@/shared/components/ui/select';
@@ -51,7 +52,7 @@ export function AppointmentsToolbar({
         value={filters.type}
         onChange={(type) => onFiltersChange({ ...filters, type })}
       />
-      <div className="ml-auto flex gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {canAddWalkIn && (
           <Button variant="outline" onClick={onWalkIn}>
             <UserPlus size={16} />
@@ -64,6 +65,7 @@ export function AppointmentsToolbar({
             {APPOINTMENTS_TEXT.BOOK}
           </Button>
         )}
+        <TableMenu list="appointments" />
       </div>
     </div>
   );

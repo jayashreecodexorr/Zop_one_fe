@@ -15,6 +15,7 @@ import type {
   DurationForm,
   FormRow,
   JobForm,
+  PlaceForm,
 } from './components/applicant-form.types';
 
 const MONTHS_IN_YEAR = 12;
@@ -22,7 +23,7 @@ const PHONE_DIGITS = 10;
 const POSTAL_CODE_PATTERN = /^[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i;
 const CANADA = 'CA';
 
-const durationOf = (months: number | null): DurationForm =>
+export const durationOf = (months: number | null): DurationForm =>
   months === null
     ? { years: '', months: '' }
     : {
@@ -31,18 +32,22 @@ const durationOf = (months: number | null): DurationForm =>
       };
 
 /** Years and months as total months; null while both are empty. */
-const monthsOf = ({ years, months }: DurationForm): number | null =>
+export const monthsOf = ({ years, months }: DurationForm): number | null =>
   years || months ? Number(years) * MONTHS_IN_YEAR + Number(months) : null;
 
-export const newAddress = (type: AddressForm['address_type']): AddressForm => ({
-  key: crypto.randomUUID(),
-  address_type: type,
+const NEW_PLACE: PlaceForm = {
   country_code: CANADA,
   street_address: '',
   unit_number: '',
   city: '',
   province: '',
   postal_code: '',
+};
+
+export const newAddress = (type: AddressForm['address_type']): AddressForm => ({
+  key: crypto.randomUUID(),
+  address_type: type,
+  ...NEW_PLACE,
   housing_status: '',
   landlord_name: '',
   monthly_housing_payment: '',
@@ -56,18 +61,43 @@ export const newJob = (period: JobForm['period']): JobForm => ({
   employer_name: '',
   occupation: '',
   employer_phone: '',
-  employer_address: null,
+  ...NEW_PLACE,
   ...durationOf(null),
 });
 
-const placeOf = (address: ApplicantAddress): PlaceDto => ({
+const placeOf = (address: ApplicantAddress): PlaceForm => ({
   country_code: address.country_code ?? CANADA,
   street_address: address.street_address,
-  unit_number: address.unit_number,
+  unit_number: address.unit_number ?? '',
   city: address.city,
-  province: address.province,
-  postal_code: address.postal_code,
+  province: address.province ?? '',
+  postal_code: address.postal_code ?? '',
 });
+
+/** "l6p1a2" as "L6P 1A2". */
+const canadianCode = (text: string): string | null => {
+  const code = text.replace(/\s/g, '').toUpperCase();
+  return code ? `${code.slice(0, 3)} ${code.slice(3)}` : null;
+};
+
+/** Canada keeps its postal codes in capitals; other countries keep what was typed. */
+const placeBodyOf = (form: PlaceForm): PlaceDto => ({
+  country_code: form.country_code,
+  street_address: form.street_address.trim(),
+  unit_number: form.unit_number.trim() || null,
+  city: form.city.trim(),
+  province: form.province.trim() || null,
+  postal_code:
+    form.country_code === CANADA ? canadianCode(form.postal_code) : form.postal_code.trim() || null,
+});
+
+export const isCanada = ({ country_code: code }: Pick<PlaceForm, 'country_code'>): boolean =>
+  code === CANADA;
+
+const hasPlace = (form: PlaceForm): boolean =>
+  [form.street_address, form.unit_number, form.city, form.province, form.postal_code].some(
+    (text) => text.trim() !== '',
+  );
 
 const addressFormOf = (address: ApplicantAddress): AddressForm[] =>
   // The address of an employer belongs to its job
@@ -77,12 +107,7 @@ const addressFormOf = (address: ApplicantAddress): AddressForm[] =>
         {
           key: address.id,
           address_type: address.address_type,
-          country_code: address.country_code ?? CANADA,
-          street_address: address.street_address,
-          unit_number: address.unit_number ?? '',
-          city: address.city,
-          province: address.province ?? '',
-          postal_code: address.postal_code ?? '',
+          ...placeOf(address),
           housing_status: address.housing_status ?? '',
           landlord_name: address.landlord_name ?? '',
           monthly_housing_payment: textOf(address.monthly_housing_payment ?? null),
@@ -99,7 +124,7 @@ const jobFormOf = (job: Employment, addresses: ApplicantAddress[]): JobForm => {
     employer_name: job.employer_name ?? '',
     occupation: job.occupation ?? '',
     employer_phone: job.employer_phone ?? '',
-    employer_address: address ? placeOf(address) : null,
+    ...(address ? placeOf(address) : NEW_PLACE),
     ...durationOf(job.duration_months),
   };
 };
@@ -124,27 +149,33 @@ export const needed = (value: string) => (value.trim() ? undefined : VALIDATION_
 export const onlyErrors = (errors: ApplicantErrors): ApplicantErrors =>
   Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
 
-const durationError = ({ months }: DurationForm) =>
+export const durationError = ({ months }: DurationForm) =>
   Number(months) >= MONTHS_IN_YEAR ? CREDIT_ERRORS.MONTHS : undefined;
 
-export const addressErrors = (row: AddressForm): ApplicantErrors => {
-  const isCanada = row.country_code === CANADA;
-  const isPostalCode = POSTAL_CODE_PATTERN.test(row.postal_code.trim());
-  return onlyErrors({
-    street_address: needed(row.street_address),
-    city: needed(row.city),
-    province: isCanada ? needed(row.province) : undefined,
-    postal_code: isCanada && !isPostalCode ? CREDIT_ERRORS.POSTAL_CODE : undefined,
+const placeErrors = (form: PlaceForm): ApplicantErrors => ({
+  street_address: needed(form.street_address),
+  city: needed(form.city),
+  province: isCanada(form) ? needed(form.province) : undefined,
+  postal_code:
+    isCanada(form) && !POSTAL_CODE_PATTERN.test(form.postal_code.trim())
+      ? CREDIT_ERRORS.POSTAL_CODE
+      : undefined,
+});
+
+export const addressErrors = (row: AddressForm): ApplicantErrors =>
+  onlyErrors({
+    ...placeErrors(row),
     years: monthsOf(row) === null ? VALIDATION_TEXT.REQUIRED : undefined,
     months: durationError(row),
     housing_status: row.address_type === 'current_home' ? needed(row.housing_status) : undefined,
   });
-};
 
 export const jobErrors = (row: JobForm): ApplicantErrors => {
   const needsEmployer = !row.employment_type || !NO_EMPLOYER.includes(row.employment_type);
   const isPhone = !row.employer_phone || digitsOf(row.employer_phone).length >= PHONE_DIGITS;
   return onlyErrors({
+    // The address of an employer may stay empty; once started it must be whole
+    ...(hasPlace(row) && placeErrors(row)),
     employment_type: needed(row.employment_type),
     employer_name: needsEmployer ? needed(row.employer_name) : undefined,
     employer_phone: isPhone ? undefined : VALIDATION_TEXT.PHONE,
@@ -160,14 +191,7 @@ export const homesBodyOf = (rows: AddressForm[]): HomeDto[] =>
     housing_status: row.housing_status || null,
     landlord_name: row.landlord_name.trim() || null,
     monthly_housing_payment: numberOf(row.monthly_housing_payment),
-    place: {
-      country_code: row.country_code,
-      street_address: row.street_address.trim(),
-      unit_number: row.unit_number.trim() || null,
-      city: row.city.trim(),
-      province: row.province || null,
-      postal_code: row.postal_code.trim().toUpperCase() || null,
-    },
+    place: placeBodyOf(row),
   }));
 
 /** Every job, ready to save: the backend replaces the whole list. */
@@ -181,7 +205,7 @@ export const jobsBodyOf = (rows: JobForm[]): JobDto[] =>
             employer_name: row.employer_name.trim() || null,
             occupation: row.occupation.trim() || null,
             employer_phone: row.employer_phone.trim() || null,
-            employer_address: row.employer_address,
+            employer_address: hasPlace(row) ? placeBodyOf(row) : null,
             duration_months: monthsOf(row),
           },
         ]

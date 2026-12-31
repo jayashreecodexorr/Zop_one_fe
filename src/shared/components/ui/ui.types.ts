@@ -186,13 +186,20 @@ export interface ModalProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>
 
 export interface DialogProps {
   title: string;
+  /** One line under the title. */
+  subtitle?: string;
   /** The dialog cannot be closed, for example while the API runs. */
   isLocked?: boolean;
   /** Shown before the title, for example a logo. */
   leading?: ReactNode;
   onClose: () => void;
-  /** `lg` for a form with fields in two columns, `drawer` slides in from the right. */
-  size?: 'md' | 'lg' | 'drawer';
+  /** Shows an arrow before the title, for a dialog opened from another one. */
+  onBack?: (() => void) | undefined;
+  /**
+   * `lg` for a form with fields in two columns, `xl` and `2xl` for a settings editor with two panes,
+   * `drawer` slides in from the right.
+   */
+  size?: 'md' | 'lg' | 'xl' | '2xl' | 'drawer';
   children: ReactNode;
 }
 

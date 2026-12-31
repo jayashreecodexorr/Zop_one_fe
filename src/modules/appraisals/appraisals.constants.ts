@@ -1,4 +1,4 @@
-import type { LabelledTone, Tone } from '@/shared/types/common.types';
+import type { LabelledTone, SelectOption, Tone } from '@/shared/types/common.types';
 import type { LienVerification, OfferResponse, OwnershipStatus } from './appraisals.types';
 
 /** Colours of page 19: grey, yellow, green and red; the names come from GET /leads/options. */
@@ -21,6 +21,14 @@ export const OFFER_RESPONSE_TONES: Readonly<Record<OfferResponse, Tone>> = {
 export const PAYOFF_STATEMENT = 'lien_payoff_statement';
 /** These need the name of the lender. */
 export const NEEDS_LENDER: readonly OwnershipStatus[] = ['financed', 'leased'];
+
+export const APPRAISAL_FILE_OPTIONS: readonly SelectOption<string>[] = [
+  { value: 'vehicle_ownership', label: 'Ownership / vehicle permit' },
+  { value: 'carfax_report', label: 'CARFAX report' },
+  { value: 'inspection_report', label: 'Inspection report' },
+  { value: PAYOFF_STATEMENT, label: 'Payoff statement' },
+  { value: 'other', label: 'Other document' },
+];
 
 export const APPRAISAL_TEXT = {
   TITLE: 'Appraisal',
@@ -107,6 +115,13 @@ export const APPRAISAL_TEXT = {
   RESPONSE: 'Customer response',
   DOCUMENTS: 'Documents',
   UPLOAD: 'Upload',
+  UPLOAD_TITLE: 'Upload document',
+  FILE_TYPE: 'Document type',
+  FILE: 'File',
+  APPROVED_VALUE: 'Approved value',
+  APPROVED_AMOUNT: 'Approved value ($)',
+  APPRAISER: 'Appraised by',
+  APPRAISER_ME: 'You',
   UPLOADED: 'Document uploaded',
   DELETED: 'Document removed',
   NO_DOCUMENTS: 'No documents yet.',

@@ -61,8 +61,17 @@ const creditApi = baseApi.injectEndpoints({
       }),
     }),
     uploadCreditDocument: build.mutation<CreditApplication, UploadCreditArgs>({
-      query: ({ lead_id: leadId, file }) => {
+      query: ({
+        lead_id: leadId,
+        applicant_id: applicantId,
+        category,
+        file,
+        previous_file_id: previousId,
+      }) => {
         const body = new FormData();
+        body.append('applicant_id', applicantId);
+        body.append('category', category);
+        if (previousId) body.append('previous_file_id', previousId);
         body.append('file', file);
         return { url: `${creditUrl(leadId)}/documents`, method: 'POST', body };
       },
