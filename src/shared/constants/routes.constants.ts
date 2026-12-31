@@ -44,6 +44,13 @@ export const customerPath = (id: string): string => `${ROUTES.CUSTOMERS}/${encod
 export const newLeadPath = (fromLeadId: string): string =>
   `${ROUTES.NEW_LEAD}?from=${encodeURIComponent(fromLeadId)}`;
 
-export const quotePath = (id: string): string => `${leadPath(id)}/quote`;
+/** The worksheet of a vehicle of the lead: the primary one and its newest version by default. */
+export const quotePath = (id: string, vehicleId?: string, versionId?: string): string => {
+  const query = new URLSearchParams({
+    ...(vehicleId && { vehicle: vehicleId }),
+    ...(versionId && { version: versionId }),
+  }).toString();
+  return `${leadPath(id)}/quote${query && `?${query}`}`;
+};
 
 export const editLeadPath = (id: string): string => `${leadPath(id)}/edit`;

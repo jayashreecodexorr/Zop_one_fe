@@ -11,7 +11,7 @@ export function VehiclePageSkeleton() {
           <Bone className="h-3 w-48" />
           <Bone className="h-3 w-40" />
         </span>
-        <Bone className="h-20 w-96 max-w-full rounded-xl!" />
+        <Bone className="h-8 w-96 max-w-full rounded-lg!" />
       </div>
       <div className="border-line flex gap-6 overflow-hidden border-b pb-3">
         {Array.from({ length: 6 }, (_, index) => (

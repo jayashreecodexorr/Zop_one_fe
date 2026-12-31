@@ -1,11 +1,7 @@
 import { http } from 'msw';
 import { hasPermission } from '@/modules/auth';
-import {
-  STAGE_ORDER,
-  type LostOpportunity,
-  type OpportunityCard,
-  type OpportunityView,
-} from '@/modules/opportunities';
+import type { LostOpportunity, OpportunityCard, OpportunityView } from '@/modules/opportunities';
+import { demoColumnsOf } from '../data/journey.data';
 import { dealInfoOf } from '../data/lead-profile.data';
 import { boardStageOf } from '../data/pipeline.data';
 import { leadsInView } from '../data/scope.data';
@@ -23,7 +19,7 @@ const cardOf = (lead: MockLead): OpportunityCard[] => {
       name: lead.name,
       vehicle,
       more_vehicles: more.length,
-      source: lead.source,
+      source_id: lead.source_id,
       stage,
       owner: lead.owner,
       days_in_stage: lead.stage_days,
@@ -61,7 +57,7 @@ const matches = (card: OpportunityCard, params: URLSearchParams): boolean => {
   const minDays = Number(params.get('min_days') ?? 0);
   return (
     (!owner || card.owner?.id === owner) &&
-    (!source || card.source === source) &&
+    (!source || card.source_id === source) &&
     (!vehicle || card.vehicle.toLowerCase().includes(vehicle)) &&
     card.days_in_stage >= minDays
   );
@@ -82,22 +78,21 @@ export const opportunitiesHandlers = [
       .filter((card) => matches(card, params))
       .sort(byUrgency);
     return success({
-      stages: STAGE_ORDER.map((stage) => ({
-        stage,
-        count: items.filter((card) => card.stage === stage).length,
-      })),
+      stages: demoColumnsOf((stage) => items.filter((card) => card.stage === stage).length),
       items,
       tabs: {
         mine: mine.length,
         all: canViewAll ? all.length : null,
-        lost: leads.filter(({ status_code: status }) => status === 'lost' || status === 'junk')
-          .length,
+        lost: leads.filter(
+          ({ status_code: status }) => status === 'bought_elsewhere' || status === 'junk_lead',
+        ).length,
       },
     });
   }),
   http.get(apiUrl('/opportunities/lost'), ({ request }) => {
     const rows: LostOpportunity[] = leadsInView(request).flatMap((lead) =>
-      (lead.status_code === 'lost' || lead.status_code === 'junk') && lead.closed_at
+      (lead.status_code === 'bought_elsewhere' || lead.status_code === 'junk_lead') &&
+      lead.closed_at
         ? [
             {
               lead_id: lead.id,

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { cn } from '../../utils/cn';
 import type { SidebarItemProps } from './layout.types';
+import { LeadsBadge } from './leads-badge';
 import { NavBadge, ROW } from './nav-badge';
 
 /** One menu item. */
@@ -25,7 +26,8 @@ export function SidebarItem({ item, current, isSmall = false, onNavigate }: Side
     >
       <Icon size={19} strokeWidth={1.75} className="shrink-0" />
       {!isSmall && <span className="flex-1">{label}</span>}
-      {!isSmall && badge !== undefined && <NavBadge count={badge} isActive={isActive} />}
+      {!isSmall && badge === 'leads' && <LeadsBadge isActive={isActive} />}
+      {!isSmall && typeof badge === 'number' && <NavBadge count={badge} isActive={isActive} />}
     </Link>
   );
 }

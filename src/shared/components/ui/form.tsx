@@ -1,5 +1,6 @@
 import type { FormErrorProps } from '../../types/form.types';
 import { COMMON_TEXT } from '../../constants/text.constants';
+import { busyTextOf } from '../../utils/busy-text';
 import { cn } from '../../utils/cn';
 import { Button } from './button';
 import { Dialog } from './dialog';
@@ -19,17 +20,17 @@ export function FormError({ message }: FormErrorProps) {
  */
 export function Form({
   submitLabel,
-  busyLabel,
+  isBusy,
   error,
-  isDisabled,
+  isDisabled = false,
   onSubmit,
   onCancel,
   extraAction,
   children,
 }: FormProps) {
   const submitButton = (
-    <Button type="submit" disabled={isDisabled || Boolean(busyLabel)}>
-      {busyLabel ?? submitLabel}
+    <Button type="submit" disabled={isDisabled || isBusy}>
+      {isBusy ? busyTextOf(submitLabel) : submitLabel}
     </Button>
   );
 
@@ -48,15 +49,11 @@ export function Form({
       <FormError message={error?.message} />
       {onCancel ? (
         <footer className="flex shrink-0 justify-end gap-2">
-          <Button variant="outline" disabled={Boolean(busyLabel)} onClick={onCancel}>
+          <Button variant="outline" disabled={isBusy} onClick={onCancel}>
             {COMMON_TEXT.CANCEL}
           </Button>
           {extraAction && (
-            <Button
-              variant="outline"
-              disabled={isDisabled || Boolean(busyLabel)}
-              onClick={extraAction.onClick}
-            >
+            <Button variant="outline" disabled={isDisabled || isBusy} onClick={extraAction.onClick}>
               {extraAction.label}
             </Button>
           )}
@@ -71,13 +68,7 @@ export function Form({
 
 export function FormDialog({ title, leading, onClose, size, ...props }: FormDialogProps) {
   return (
-    <Dialog
-      title={title}
-      leading={leading}
-      onClose={onClose}
-      size={size}
-      isLocked={Boolean(props.busyLabel)}
-    >
+    <Dialog title={title} leading={leading} onClose={onClose} size={size} isLocked={props.isBusy}>
       <Form onCancel={onClose} {...props} />
     </Dialog>
   );

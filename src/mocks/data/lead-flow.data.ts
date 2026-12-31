@@ -1,26 +1,20 @@
-import {
-  JOURNEY_STEPS,
-  REQUESTED_ITEMS,
-  type JourneyStage,
-  type LeadProfile,
-  type LeadStatus,
-  type TradeInDto,
-  type UpdateLeadDto,
-} from '@/modules/leads';
+import type { LeadProfile, LeadStatus, TradeInDto, UpdateLeadDto } from '@/modules/leads';
 import { vehicleName } from '@/modules/inventory';
 import { localDateTime } from '@/shared/utils/format-date';
 import { apiUrl, failure, notFound, success } from '../mock-utils';
 import type { LeadChange, LeadChanges, LeadLogDraft } from '../lead-flow.types';
 import type { MockLead } from '../mocks.types';
 import { createDealFor } from './deals.data';
+import { stepIndex } from './journey.data';
 import { changeDealInfo, dealInfoOf } from './lead-profile.data';
+import { documentName } from './lead-labels.data';
 import { buildLeadDetail, LEADS } from './leads.data';
 import { can } from './scope.data';
 import { crmUserOf } from './users.data';
 import { INVENTORY } from './vehicles.data';
 
 export const LEAD_URL = apiUrl('/leads/:id');
-export const CLOSED: readonly LeadStatus[] = ['sold', 'lost', 'junk'];
+export const CLOSED: readonly LeadStatus[] = ['sold', 'bought_elsewhere', 'junk_lead'];
 const CONTACT_TYPES: readonly string[] = ['call', 'message', 'email'];
 const DAY_MS = 86_400_000;
 const CONFIRM_CALL = 'Call to confirm appointment';
@@ -32,9 +26,6 @@ const finishConfirmCall = (lead: MockLead, changes: LeadChanges): void => {
   changes.next(null);
 };
 
-const stageIndex = (stage: JourneyStage): number =>
-  JOURNEY_STEPS.findIndex(({ value }) => value === stage);
-
 export const changesOf = (lead: MockLead, author: string): LeadChanges => {
   const record = (draft: LeadLogDraft) => {
     const at = localDateTime(new Date());
@@ -44,13 +35,7 @@ export const changesOf = (lead: MockLead, author: string): LeadChanges => {
   return {
     event: (event, detail = null) => record({ type: 'event', event, detail }),
     advance: (stage) => {
-      if (stageIndex(stage) <= stageIndex(lead.journey_stage)) return;
-      lead.journey_stage = stage;
-      lead.stage_days = 0;
-      record({ type: 'journey', stage });
-    },
-    move: (stage) => {
-      if (stage === lead.journey_stage) return;
+      if (stepIndex(stage) <= stepIndex(lead.journey_stage)) return;
       lead.journey_stage = stage;
       lead.stage_days = 0;
       record({ type: 'journey', stage });
@@ -116,10 +101,7 @@ export const dealError = (
 /** Why the work in the body cannot be done on this lead (409), checked before anything changes. */
 export const workError = (lead: MockLead, dto: UpdateLeadDto): string | undefined => {
   if (dto.appointment_status && !lead.appointment) return 'No appointment is booked';
-  // Appt. Set is reached by booking: booked before or in the same body
-  if (dto.journey_stage === 'appointment' && !lead.appointment && !dto.appointment) {
-    return 'No appointment is booked';
-  }
+  if (dto.journey_step) return 'This step is ticked by the work itself';
   if (dto.showroom?.action === 'check_in' && lead.is_in_showroom) {
     return 'The customer is already checked in';
   }
@@ -139,7 +121,7 @@ const doNextAction = (lead: MockLead, dto: UpdateLeadDto, changes: LeadChanges):
     // A call, message or email reached the customer
     if (CONTACT_TYPES.includes(done.type)) {
       lead.is_untouched = false;
-      if (lead.status_code === 'open') changes.status('working');
+      if (lead.status_code === 'not_contacted') changes.status('working');
       changes.advance('contacted');
     }
   }
@@ -154,7 +136,7 @@ const doNextAction = (lead: MockLead, dto: UpdateLeadDto, changes: LeadChanges):
 
 const doAppointment = (lead: MockLead, dto: UpdateLeadDto, changes: LeadChanges): void => {
   if (dto.appointment) {
-    const { starts_at: startsAt, purpose } = dto.appointment;
+    const { starts_at: startsAt, purpose = dto.appointment.appointment_type } = dto.appointment;
     changes.event(lead.appointment ? 'appointment_moved' : 'appointment_booked', purpose);
     lead.appointment = { starts_at: startsAt, purpose, is_confirmed: false };
     lead.is_untouched = false;
@@ -243,21 +225,22 @@ export const doSold = (lead: MockLead, changes: LeadChanges): void => {
 const doItems = (lead: MockLead, dto: UpdateLeadDto, changes: LeadChanges): boolean => {
   const asked = dto.requested_items ?? [];
   changeDealInfo(lead, {
-    requested_items: dealInfoOf(lead).requested_items.map(
-      (item) => asked.find(({ document_type: key }) => key === item.document_type) ?? item,
-    ),
+    requested_items: dealInfoOf(lead).requested_items.map((item) => ({
+      ...item,
+      ...asked.find(({ document_type: key }) => key === item.document_type),
+    })),
   });
   const emailed = asked.filter(({ status }) => status === 'requested');
   if (emailed.length > 0) {
     changes.event(
       'items_requested',
-      emailed.map(({ document_type: key }) => REQUESTED_ITEMS[key]).join(', '),
+      emailed.map(({ document_type: key }) => documentName(key)).join(', '),
     );
   }
   asked
     .filter(({ status }) => status !== 'requested')
     .forEach(({ document_type: key, status }) =>
-      changes.event('item_status', `${REQUESTED_ITEMS[key]}: ${status}`),
+      changes.event('item_status', `${documentName(key)}: ${status}`),
     );
   return emailed.length > 0;
 };

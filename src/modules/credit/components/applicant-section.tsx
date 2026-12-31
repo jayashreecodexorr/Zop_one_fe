@@ -1,21 +1,15 @@
-import { Briefcase, House, PencilLine, Plus, UserRound, Wallet } from 'lucide-react';
+import { PencilLine, Plus, UserRound, Wallet } from 'lucide-react';
+import { useLeadOptions } from '@/modules/leads';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
-import {
-  ADDRESS_TYPES,
-  CREDIT_TEXT,
-  EMPLOYMENT_TYPES,
-  HOUSING_OPTIONS,
-  MARITAL_OPTIONS,
-  RELATIONSHIP_OPTIONS,
-  ROLES,
-} from '../credit.constants';
+import { CREDIT_TEXT } from '../credit.constants';
 import type { ApplicantSectionProps } from './credit-props.types';
-import { dayOrDash, labelOf, moneyOrDash, textOrDash } from '@/shared/utils/display-value';
-import { formatMonths } from '../credit.utils';
+import { dayOrDash, moneyOrDash, textOrDash } from '@/shared/utils/display-value';
 import { InfoBlock } from '@/shared/components/ui/info-block';
 import { DetailGrid } from '@/shared/components/ui/detail-grid';
+import { AddressSection } from './address-section';
+import { JobSection } from './job-section';
 import { MaskedValue } from './masked-value';
 
 /** One applicant: personal details, homes, jobs and income, as four sections. */
@@ -25,8 +19,10 @@ export function ApplicantSection({
   onAddCoApplicant,
   onEdit,
 }: ApplicantSectionProps) {
+  const { labelOf } = useLeadOptions();
   const isPrimary = applicant.role === 'primary';
   const masked = { leadId: application.lead_id, applicantId: applicant.id } as const;
+  const home = applicant.addresses.find(({ address_type: type }) => type === 'current_home');
   const name = `${applicant.first_name} ${applicant.last_name}`.trim();
 
   return (
@@ -34,7 +30,9 @@ export function ApplicantSection({
       <InfoBlock
         icon={UserRound}
         title={isPrimary ? CREDIT_TEXT.APPLICANT : name}
-        badge={!isPrimary && <Badge tone="primary">{ROLES[applicant.role]}</Badge>}
+        badge={
+          !isPrimary && <Badge tone="primary">{labelOf('co_applicant_role', applicant.role)}</Badge>
+        }
         action={
           isPrimary ? (
             <Button
@@ -61,7 +59,7 @@ export function ApplicantSection({
               : [
                   {
                     label: CREDIT_TEXT.RELATIONSHIP,
-                    value: labelOf(RELATIONSHIP_OPTIONS, applicant.relationship),
+                    value: labelOf('relationship', applicant.relationship),
                   },
                 ]),
             { label: CREDIT_TEXT.DATE_OF_BIRTH, value: dayOrDash(applicant.date_of_birth) },
@@ -78,71 +76,24 @@ export function ApplicantSection({
             },
             {
               label: CREDIT_TEXT.MARITAL,
-              value: labelOf(MARITAL_OPTIONS, applicant.marital_status),
+              value: labelOf('marital_status', applicant.marital_status),
             },
             {
               label: CREDIT_TEXT.RESIDENCE,
-              value: labelOf(HOUSING_OPTIONS, applicant.housing_status),
+              value: labelOf('housing_status', home?.housing_status),
             },
             {
               label:
-                applicant.housing_status === 'rent'
+                home?.housing_status === 'rent'
                   ? CREDIT_TEXT.MONTHLY_RENT
                   : CREDIT_TEXT.MONTHLY_HOUSING,
-              value: moneyOrDash(applicant.monthly_housing_payment),
+              value: moneyOrDash(home?.monthly_housing_payment ?? null),
             },
           ]}
         />
       </InfoBlock>
-      <InfoBlock icon={House} title={CREDIT_TEXT.ADDRESSES}>
-        {applicant.addresses.length === 0 ? (
-          <p className="text-muted text-xs">{CREDIT_TEXT.NO_ADDRESS}</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            {applicant.addresses.map((address) => (
-              <div key={address.id} className="min-w-0">
-                <p className="text-muted text-xs">{ADDRESS_TYPES[address.address_type]}</p>
-                <p>{[address.unit_number, address.street_address].filter(Boolean).join('-')}</p>
-                <p>
-                  {address.city}, {address.province} {address.postal_code}
-                </p>
-                <p>{formatMonths(address.duration_months)}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </InfoBlock>
-      <InfoBlock icon={Briefcase} title={CREDIT_TEXT.EMPLOYMENT}>
-        {applicant.employment.length === 0 ? (
-          <p className="text-muted text-xs">{CREDIT_TEXT.NO_EMPLOYMENT}</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            {applicant.employment.map((job) => (
-              <div key={job.id} className="min-w-0">
-                <p className="text-muted text-xs">
-                  {job.period === 'current'
-                    ? CREDIT_TEXT.CURRENT_EMPLOYER
-                    : CREDIT_TEXT.PREVIOUS_EMPLOYER}
-                </p>
-                <p>{textOrDash(job.employer_name)}</p>
-                <p>
-                  {[job.occupation, EMPLOYMENT_TYPES[job.employment_type]]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                <p>
-                  {[
-                    job.duration_months !== null && formatMonths(job.duration_months),
-                    job.employer_phone,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </InfoBlock>
+      <AddressSection lead_id={application.lead_id} applicant={applicant} />
+      <JobSection lead_id={application.lead_id} applicant={applicant} />
       <InfoBlock icon={Wallet} title={CREDIT_TEXT.INCOME}>
         <DetailGrid
           columns={4}

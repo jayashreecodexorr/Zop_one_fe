@@ -4,7 +4,9 @@ import type {
   DownPaymentStatus,
   Lender,
 } from '@/modules/credit';
-import type { MockLead, MockSecrets } from '../mocks.types';
+import type { MockLead } from '../mocks.types';
+import type { MockSecrets } from '../static.types';
+import { downPaymentOf } from './receipts.data';
 import { USERS } from './users.data';
 
 export const LENDERS: Lender[] = [
@@ -15,7 +17,7 @@ export const LENDERS: Lender[] = [
 ];
 
 /** The last four characters, the rest hidden. */
-const maskOf = (value: string | undefined, group: string, shown: number): string | null =>
+export const maskOf = (value: string | undefined, group: string, shown: number): string | null =>
   value ? `${group} ${group} ${value.replace(/\D/g, '').slice(-shown)}` : null;
 
 /** Page 13 of the dictionary: the first rule that matches wins. */
@@ -27,24 +29,27 @@ const downPaymentStatusOf = (required: number | null, received: number): DownPay
 };
 
 /** Works out the totals and the down payment, as the backend does on every save. */
-export const withTotals = (application: CreditApplication): CreditApplication => ({
-  ...application,
-  applicants: application.applicants.map((applicant) => ({
-    ...applicant,
-    total_monthly_income:
-      applicant.gross_monthly_income === null
+export const withTotals = (saved: CreditApplication): CreditApplication => {
+  const application = { ...saved, down_payment_received: downPaymentOf(saved.lead_id) };
+  return {
+    ...application,
+    applicants: application.applicants.map((applicant) => ({
+      ...applicant,
+      total_monthly_income:
+        applicant.gross_monthly_income === null
+          ? null
+          : applicant.gross_monthly_income + (applicant.other_monthly_income ?? 0),
+    })),
+    down_payment_status: downPaymentStatusOf(
+      application.down_payment_required,
+      application.down_payment_received,
+    ),
+    down_payment_outstanding:
+      application.down_payment_required === null
         ? null
-        : applicant.gross_monthly_income + (applicant.other_monthly_income ?? 0),
-  })),
-  down_payment_status: downPaymentStatusOf(
-    application.down_payment_required,
-    application.down_payment_received,
-  ),
-  down_payment_outstanding:
-    application.down_payment_required === null
-      ? null
-      : Math.max(0, application.down_payment_required - application.down_payment_received),
-});
+        : Math.max(0, application.down_payment_required - application.down_payment_received),
+  };
+};
 
 /** Full values by applicant id; the application only carries masks. */
 export const SECRETS = new Map<string, MockSecrets>([
@@ -65,8 +70,6 @@ const MICHAEL: CreditApplicant = {
   licence_province: 'ON',
   licence_expiry: '2030-04-15',
   sin: maskOf(SECRETS.get('applicant-michael')?.sin, '•••', 3),
-  housing_status: 'rent',
-  monthly_housing_payment: 2250,
   addresses: [
     {
       id: 'address-1',
@@ -77,6 +80,9 @@ const MICHAEL: CreditApplicant = {
       province: 'ON',
       postal_code: 'L6P 1A2',
       duration_months: 40,
+      housing_status: 'rent',
+      landlord_name: null,
+      monthly_housing_payment: 2250,
     },
     {
       id: 'address-2',
@@ -184,8 +190,6 @@ export const blankApplicant = (firstName: string, lastName: string): CreditAppli
   licence_province: null,
   licence_expiry: null,
   sin: null,
-  housing_status: null,
-  monthly_housing_payment: null,
   addresses: [],
   employment: [],
   gross_monthly_income: null,

@@ -1,12 +1,16 @@
 import type { SelectOption } from '@/shared/types/common.types';
 import type { LeadEvent, LeadStatus, NextActionType } from '../../leads.types';
-import type { AppointmentAction, NextActionMenuAction, NextChoice } from './lead-detail.types';
+import type {
+  AppointmentAction,
+  NextActionMenuAction,
+  NextChoice,
+  WonLeadConfig,
+  WonStatus,
+} from './lead-detail.types';
 
 const CLOSED_STATUSES: readonly LeadStatus[] = [
   'sold',
   'acquired',
-  'lost',
-  'junk',
   'junk_lead',
   'bought_elsewhere',
 ];
@@ -32,13 +36,6 @@ export const NEXT_CHOICES: readonly SelectOption<NextChoice>[] = [
 ];
 
 export const NEXT_ACTION_ACTIONS: readonly NextActionMenuAction[] = ['Edit', 'Delete'];
-
-export const APPOINTMENT_PURPOSES: readonly SelectOption<string>[] = [
-  'Test Drive',
-  'Showroom Visit',
-  'Finance Meeting',
-  'Delivery',
-].map((value) => ({ value, label: value }));
 
 export const LEAD_EVENTS: Readonly<Record<LeadEvent, string>> = {
   action_done: 'Done',
@@ -94,15 +91,28 @@ export const APPOINTMENT_TEXT = {
   TITLE: 'Appointment',
   MENU: 'Appointment options',
   NONE: 'No appointment booked.',
+  LAST: 'Last appointment',
   BOOK: 'Book Appointment',
   RESCHEDULE: 'Reschedule appointment',
-  PURPOSE: 'Purpose',
+  TYPE: 'Type',
   STARTS_AT: 'Date and time',
+  ENDS_AT: 'End time (optional)',
+  END_FIRST: 'The end must be after the start.',
+  HOST: 'Host',
+  HOST_AUTO: 'Chosen automatically',
+  WITH: 'with',
   CONFIRMED: 'Confirmed',
   NOT_CONFIRMED: 'Not confirmed',
   BOOKED: 'Appointment booked. A call to confirm it is the next action.',
   CONFIRM_HINT: 'A call to confirm it becomes the next action, a day before.',
   MISSED: 'Time passed',
+} as const;
+
+/** How the last appointment ended. */
+export const LAST_APPOINTMENT = {
+  completed: 'completed',
+  no_show: 'no show',
+  cancelled: 'cancelled',
 } as const;
 
 export const APPOINTMENT_ACTIONS: readonly AppointmentAction[] = [
@@ -133,11 +143,18 @@ export const VISIT_TEXT = {
   CHECKED_OUT: 'Lead moved to Be Back.',
 } as const;
 
-export const SOLD_TEXT = {
-  TITLE: 'Mark as Sold',
-  HINT: 'The lead is closed as sold with its primary vehicle, and the DMS makes the deal. It cannot change after this.',
-  DONE: 'Lead marked as sold.',
-} as const;
+export const WON_LEAD: Readonly<Record<WonStatus, WonLeadConfig>> = {
+  sold: {
+    title: 'Mark as Sold',
+    text: 'The lead is closed as sold with its primary vehicle, and the DMS makes the deal. It cannot change after this.',
+    done: 'Lead marked as sold.',
+  },
+  acquired: {
+    title: 'Mark as Acquired',
+    text: 'The dealership bought the vehicle of this customer. The lead is closed.',
+    done: 'Lead marked as acquired.',
+  },
+};
 
 export const ASSIGN_TEXT = {
   TITLE: 'Assign lead',

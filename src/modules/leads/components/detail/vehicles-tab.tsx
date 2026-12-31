@@ -6,7 +6,8 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { editLeadPath, ROUTES } from '@/shared/constants/routes.constants';
 import { cn } from '@/shared/utils/cn';
-import { formatCurrency, formatNumber } from '@/shared/utils/format-currency';
+import { kmOrDash } from '@/shared/utils/display-value';
+import { formatCurrency } from '@/shared/utils/format-currency';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateLeadMutation } from '../../leads.api';
 import type { LeadVehicle } from '../../leads.types';
@@ -79,8 +80,8 @@ export function VehiclesTab({ lead }: LeadSectionProps) {
                   <>
                     <p className="text-muted">
                       {DETAIL_TEXT.STOCK}
-                      {inventory.stock_number} • {formatNumber(inventory.odometer_km)}{' '}
-                      {DETAIL_TEXT.KILOMETRES} • {inventory.exterior_colour}
+                      {inventory.stock_number} • {kmOrDash(inventory.odometer_km)} •{' '}
+                      {inventory.exterior_colour}
                     </p>
                     <p className="text-sm font-semibold">
                       {formatCurrency(inventory.advertised_price)}

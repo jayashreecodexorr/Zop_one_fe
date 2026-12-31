@@ -1,47 +1,21 @@
-import type { LabelledTone, SelectOption } from '@/shared/types/common.types';
+import type { LabelledTone, SelectOption, Tone } from '@/shared/types/common.types';
 import type {
-  CustomerKind,
+  ConversationState,
   ProfileAmountField,
   Engagement,
   PaymentFrequency,
-  RequestedItemKey,
   RequestedItemStatus,
-  Timeframe,
+  RequestedStatus,
 } from './lead-profile.types';
 
 export const ENGAGEMENTS: Readonly<Record<Engagement, LabelledTone>> = {
   engaged: { label: 'Engaged', tone: 'success' },
-  cooling: { label: 'Cooling', tone: 'warning' },
-  cold: { label: 'Cold', tone: 'neutral' },
-  no_response: { label: 'No response', tone: 'danger' },
+  attempted: { label: 'Attempted', tone: 'warning' },
+  no_contact: { label: 'No contact', tone: 'neutral' },
 };
-
-export const CUSTOMER_KINDS: Readonly<Record<CustomerKind, string>> = {
-  retail: 'Retail',
-};
-
-export const TIMEFRAMES: Readonly<Record<Timeframe, string>> = {
-  today: 'Today',
-  this_week: 'This week',
-  this_month: 'This month',
-  three_months: 'Within 3 months',
-  later: 'Later',
-  undecided: 'Undecided',
-  browsing: 'Just browsing',
-};
-
-export const TIMEFRAME_OPTIONS: readonly SelectOption<Timeframe>[] = (
-  ['today', 'this_week', 'this_month', 'three_months', 'later', 'undecided', 'browsing'] as const
-).map((value) => ({ value, label: TIMEFRAMES[value] }));
 
 /** New leads ask for the payment goal per month; a lead from a partner may have another period. */
 export const DEFAULT_FREQUENCY: PaymentFrequency = 'monthly';
-
-export const PAYMENT_PERIODS: Readonly<Record<PaymentFrequency, string>> = {
-  weekly: 'per week',
-  bi_weekly: 'every 2 weeks',
-  monthly: 'per month',
-};
 
 /** The amount fields of the lead details, in the order of the forms. */
 export const PROFILE_AMOUNTS: readonly ProfileAmountField[] = [
@@ -57,17 +31,25 @@ export const amountOf = (text: string): number | null => {
   return text.trim() === '' || Number.isNaN(value) ? null : value;
 };
 
-export const REQUESTED_ITEMS: Readonly<Record<RequestedItemKey, string>> = {
-  drivers_license: "Driver's license",
-  insurance: 'Proof of insurance',
-  proof_of_income: 'Proof of income (pay stub)',
-  trade_payoff: 'Trade payoff',
-};
+export const CONVERSATION_STATES: readonly SelectOption<ConversationState>[] = [
+  { value: 'open', label: 'Open' },
+  { value: 'closed', label: 'Closed' },
+];
 
-export const REQUESTED_STATUSES: Readonly<Record<RequestedItemStatus, string>> = {
-  received: 'Received',
-  requested: 'Requested',
-  missing: 'Request',
+/** The customer has done their part. */
+export const FULFILLED_ITEMS: readonly RequestedItemStatus[] = ['received', 'verified'];
+
+/** Statuses that need a reason. */
+export const ITEMS_WITH_REASON: readonly RequestedItemStatus[] = ['rejected', 'waived'];
+
+export const ITEM_REASON_MAX = 500;
+
+export const ITEM_TONES: Readonly<Record<RequestedStatus, Tone>> = {
+  requested: 'warning',
+  received: 'success',
+  verified: 'success',
+  rejected: 'danger',
+  waived: 'neutral',
 };
 
 export const PROFILE_TEXT = {
@@ -76,12 +58,26 @@ export const PROFILE_TEXT = {
   EDIT_TITLE: 'Edit lead details',
   SAVE: 'Save',
   SAVED: 'Lead details saved.',
-  TYPE: 'Type',
-  INTEREST: 'Interest',
+  TYPE: 'Lead type',
+  PURCHASE: 'Purchase type',
   BUDGET: 'Budget',
   PAYMENT_GOAL: 'Payment goal',
   DOWN_PAYMENT: 'Down payment',
   TIMEFRAME: 'Timeframe',
+  BIWEEKLY: 'Max bi-weekly',
+  COSIGNER: 'Co-signer',
+  STORE_VISIT: 'Store visit',
+  PREFERRED: 'Contact by',
+  LANGUAGE: 'Language',
+  OPT_OUT: 'Marketing',
+  NO_EMAIL: 'no emails',
+  NO_SMS: 'no SMS',
+  LAST_CONTACT: 'Last contact',
+  BE_BACK: 'Be back',
+  CONVERSATION: 'Conversation',
+  CONVERSATION_SAVED: 'Conversation saved.',
+  MESSAGE: 'Original message',
+  FREQUENCY: 'Payment frequency',
   NOT_SET: '—',
   SCORE: 'Score',
   SOFT_PULL: 'Soft Pull',
@@ -103,10 +99,17 @@ export const PROFILE_TEXT = {
   REQUEST_SENT: 'Sent to the customer by email.',
   REQUEST_NOT_EMAILED:
     'Marked as requested; the email could not be sent, so ask the customer yourself.',
+  ITEM_TITLE: 'Change document',
+  ITEM_STATUS: 'Status',
+  ITEM_CHANGE: 'Change status, due date or reason',
+  ITEM_DUE: 'Due date',
+  ITEM_REASON: 'Reason',
+  ITEM_SAVED: 'Document saved.',
+  DUE: 'Due',
   MARK_RECEIVED: 'Mark as received',
   RECEIVED: 'Received',
   MARKED_RECEIVED: 'Marked as received.',
-  NOTHING_TO_REQUEST: 'Every item is received or already requested.',
+  NOTHING_TO_REQUEST: 'Every item of the list is received or already requested.',
   FLAG: 'Flag this lead',
   UNFLAG: 'Remove flag',
   FLAGGED: 'Lead flagged.',
@@ -117,9 +120,9 @@ export const PROFILE_TEXT = {
   ADD_TASK: 'Add Task',
   CREATE_QUOTE: 'Create Quote',
   REQUEST_ITEMS: 'Request Items',
-  SALES_REP: 'Sales Rep',
-  BDC: 'BDC',
-  NONE: 'None',
+  ITEM_ON_LEAD: 'This document is already received or requested.',
+  ADD_ITEM: 'Add another document',
+  CHOOSE_ITEM: 'Search or type a new one',
 } as const;
 
 /** Several cards in one box: the box has the border, a line splits the cards inside it. */

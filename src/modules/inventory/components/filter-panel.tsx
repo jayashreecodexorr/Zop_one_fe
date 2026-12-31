@@ -1,12 +1,8 @@
 import { useState } from 'react';
+import { useLeadOptions } from '@/modules/leads';
 import { Button } from '@/shared/components/ui/button';
 import { SelectField } from '@/shared/components/ui/select';
-import {
-  CONDITION_OPTIONS,
-  DAY_RANGES,
-  FILTER_TEXT,
-  STATUS_OPTIONS,
-} from '../inventory-filters.constants';
+import { CONDITION_OPTIONS, DAY_RANGES, FILTER_TEXT } from '../inventory-filters.constants';
 import type { FilterDraft, FilterPanelProps, RangeFieldsProps } from '../inventory-filters.types';
 import { appliedOf, clearedOf, draftOf, rangeErrorOf } from '../inventory-filters.utils';
 
@@ -50,6 +46,7 @@ function RangeFields({ label, unit, min, max, error, onMin, onMax }: RangeFields
 
 /** The filters while the popover is open; nothing changes before Apply. */
 export function FilterPanel({ filters, onApply, onClose }: FilterPanelProps) {
+  const { optionsOf } = useLeadOptions();
   const [draft, setDraft] = useState(() => draftOf(filters));
   const set = (patch: Partial<FilterDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const priceError = rangeErrorOf(draft.min_price, draft.max_price);
@@ -72,7 +69,7 @@ export function FilterPanel({ filters, onApply, onClose }: FilterPanelProps) {
       <SelectField
         label={FILTER_TEXT.STATUS}
         placeholder={FILTER_TEXT.ANY}
-        options={STATUS_OPTIONS}
+        options={optionsOf('availability', draft.status)}
         value={draft.status}
         onChange={(status) => set({ status })}
       />

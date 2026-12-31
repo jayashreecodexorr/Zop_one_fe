@@ -10,7 +10,7 @@ const hoursAgo = (hours: number): string => new Date(Date.now() - hours * HOUR_M
 
 /** As the backend: an invite lasts 72 hours, and a resend starts them again. */
 const INVITE_HOURS = 72;
-const OPEN = new Set(['open', 'working', 'nurture']);
+const OPEN = new Set(['not_contacted', 'working', 'returning_later']);
 
 export const TEAMS: Team[] = [
   { id: 'team-management', name: 'Management', lead_user_id: USERS.harpreet.id },

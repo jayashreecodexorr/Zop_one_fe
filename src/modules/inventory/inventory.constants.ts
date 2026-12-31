@@ -1,6 +1,6 @@
 import { CarFront, CircleCheck, Clock, Hourglass, PackageCheck, Truck } from 'lucide-react';
 import type { TableHeader } from '@/shared/components/ui/ui.types';
-import type { LabelledTone, SelectOption, Tone } from '@/shared/types/common.types';
+import type { SelectOption, Tone } from '@/shared/types/common.types';
 import type {
   SummaryKey,
   SummaryLook,
@@ -17,23 +17,13 @@ export const AGING_DAYS = 60;
 export const OLD_DAYS = 90;
 export const READY_FULL = 100;
 
-export const VEHICLE_STATUSES: Readonly<Record<VehicleStatus, LabelledTone>> = {
-  in_stock: { label: 'In stock', tone: 'success' },
-  in_transit: { label: 'In transit', tone: 'warning' },
-  reserved: { label: 'Reserved', tone: 'primary' },
-  sold: { label: 'Sold', tone: 'info' },
-  unavailable: { label: 'Unavailable', tone: 'neutral' },
-};
-
-/** Journey stages of the leads tab; the leads module depends on this one, so they are named here. */
-export const LEAD_STAGES: Readonly<Record<string, string>> = {
-  created: 'Created',
-  contacted: 'Contacted',
-  appointment: 'Appt.',
-  visit: 'Visit',
-  test_drive: 'Test Drive',
-  numbers: 'Numbers',
-  sold: 'Sold',
+/** Only the colour of each status; the names come from GET /leads/options. */
+export const VEHICLE_STATUS_TONES: Readonly<Record<VehicleStatus, Tone>> = {
+  in_stock: 'success',
+  in_transit: 'warning',
+  reserved: 'primary',
+  sold: 'info',
+  unavailable: 'neutral',
 };
 
 /** Dot colours of the status column. */
@@ -97,7 +87,6 @@ export const INVENTORY_TEXT = {
   NOT_ON_WEBSITE: 'Not on the website',
   OPEN_WEBSITE: 'Open on the website',
   NO_LEADS: '—',
-  LEADS: 'Leads',
   OPEN_LEADS: 'Open the leads of this vehicle',
   READY: 'ready',
   PREVIOUS: 'Previous vehicle',
@@ -106,7 +95,6 @@ export const INVENTORY_TEXT = {
   VIN: 'VIN',
   COPIED: 'Copied',
   PRICE: 'Price',
-  TIMELINE: 'Timeline',
   READINESS: 'Readiness',
   HAS_PHOTOS: 'Photos',
   INSPECTED: 'Inspection done',
@@ -145,8 +133,10 @@ export const INVENTORY_TEXT = {
   FRONT_LINE: 'Front line',
   CARFAX: 'Carfax',
   NO_CARFAX: 'No report',
+  VIEW_CARFAX: 'View',
   INSPECTION: 'Inspection',
   PENDING: 'Pending',
+  DONE: 'Done',
   WEBSITE: 'Website',
   UPDATED: 'Updated:',
   COLOR: 'Colour',

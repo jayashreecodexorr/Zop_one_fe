@@ -58,7 +58,8 @@ export function NotesBlock({
           title={addLabel}
           submitLabel={COMMON_TEXT.SAVE}
           error={error}
-          isDisabled={isSaving || !text.trim()}
+          isBusy={isSaving}
+          isDisabled={!text.trim()}
           onSubmit={(event) => {
             event.preventDefault();
             void onAdd(text.trim()).then((isSaved) => isSaved && close());

@@ -1,8 +1,9 @@
 import { TONE_CLASSES } from '../../constants/colors.constants';
 import { cn } from '../../utils/cn';
+import { StatusDot } from './status-dot';
 import type { BadgeProps } from './ui.types';
 
-export function Badge({ tone, icon: Icon, children }: BadgeProps) {
+export function Badge({ tone, dot, icon: Icon, children }: BadgeProps) {
   return (
     <span
       className={cn(
@@ -12,6 +13,7 @@ export function Badge({ tone, icon: Icon, children }: BadgeProps) {
         TONE_CLASSES[tone],
       )}
     >
+      {dot && <StatusDot dot={dot} />}
       {Icon && <Icon size={14} />}
       {children}
     </span>

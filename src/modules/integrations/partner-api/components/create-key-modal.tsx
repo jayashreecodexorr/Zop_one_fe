@@ -47,7 +47,7 @@ export function CreateKeyModal({ onCreated, onClose }: CreateKeyModalProps) {
       title={PARTNER_TEXT.CREATE}
       submitLabel={PARTNER_TEXT.CREATE_KEY}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onClose={onClose}
       onSubmit={(event) => {
         setIsTried(true);

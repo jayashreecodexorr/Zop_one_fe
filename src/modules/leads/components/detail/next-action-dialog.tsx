@@ -1,4 +1,5 @@
 import { CircleCheck } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { FormDialog } from '@/shared/components/ui/form';
 import { Tabs } from '@/shared/components/ui/tabs';
@@ -6,11 +7,16 @@ import { dayAt } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateLeadMutation } from '../../leads.api';
 import { toLocal } from '../../lead-times.utils';
-import type { BookAppointmentDto, UpdateLeadDto } from '../../leads.types';
+import type { UpdateLeadDto } from '../../leads.types';
+import { bookingOf, isEndWrong, newAppointment } from './appointment.utils';
 import { AppointmentFields } from './appointment-fields';
 import type { NextActionDialogProps, NextActionValues, NextChoice } from './lead-detail.types';
 import { APPOINTMENT_TEXT, NEXT_ACTION_TEXT, NEXT_CHOICES } from './lead-flow.constants';
 import { NextStepFields } from './next-step-fields';
+
+const DriveQuestion = dynamic(() =>
+  import('@/modules/vehicle-interest').then((file) => file.DriveQuestion),
+);
 
 const TITLES = {
   done: NEXT_ACTION_TEXT.DONE_TITLE,
@@ -36,10 +42,8 @@ export function NextActionDialog({ lead, mode, onClose }: NextActionDialogProps)
   const isDone = mode === 'done';
   const [values, setValues] = useState<NextActionValues>(() => startValues({ lead, mode }));
   const [choice, setChoice] = useState<NextChoice>(values.type);
-  const [booking, setBooking] = useState<BookAppointmentDto>({
-    purpose: 'Test Drive',
-    starts_at: dayAt(1, 11),
-  });
+  const [booking, setBooking] = useState(newAppointment);
+  const [isAsking, setIsAsking] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const [updateLead, { isLoading, error }] = useUpdateLeadMutation();
   const change = (patch: Partial<NextActionValues>) => setValues({ ...values, ...patch });
@@ -53,18 +57,22 @@ export function NextActionDialog({ lead, mode, onClose }: NextActionDialogProps)
   const bodyOf = (): UpdateLeadDto | undefined => {
     if (choice === 'nothing') return { next_action_done: true, next_action: null };
     if (choice === 'appointment') {
-      return booking.starts_at ? { next_action_done: true, appointment: booking } : undefined;
+      if (!booking.starts_at || isEndWrong(booking)) return undefined;
+      return { next_action_done: true, appointment: bookingOf(booking, lead) };
     }
     if (!values.title.trim() || !values.due_at) return undefined;
     return { next_action_done: isDone, next_action: { ...values, title: values.title.trim() } };
   };
 
+  if (isAsking) {
+    return <DriveQuestion leadId={lead.id} startsAt={booking.starts_at} onClose={onClose} />;
+  }
   return (
     <FormDialog
       title={TITLES[mode]}
       submitLabel={NEXT_ACTION_TEXT.SAVE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);
@@ -75,7 +83,9 @@ export function NextActionDialog({ lead, mode, onClose }: NextActionDialogProps)
           notify.success(
             choice === 'appointment' ? APPOINTMENT_TEXT.BOOKED : NEXT_ACTION_TEXT.SAVED,
           );
-          onClose();
+          if (choice === 'appointment' && booking.appointment_type === 'test_drive')
+            setIsAsking(true);
+          else onClose();
         });
       }}
       onClose={onClose}

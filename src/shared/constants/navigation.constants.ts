@@ -25,11 +25,11 @@ import { ROUTES } from './routes.constants';
 
 /**
  * Menu of the CRM, Phase 1 of the delivery plan. An item shows only when the user has its
- * permission. The counts are fixed until the backend sends them.
+ * permission. The count of leads is live; the others are fixed until the backend sends them.
  */
 const MAIN_NAVIGATION: readonly NavItem[] = [
   { label: 'Dashboard', href: ROUTES.DASHBOARD, icon: House, permission: 'dashboard.view' },
-  { label: 'Leads', href: ROUTES.LEADS, icon: Users, permission: 'leads.view', badge: 12 },
+  { label: 'Leads', href: ROUTES.LEADS, icon: Users, permission: 'leads.view', badge: 'leads' },
   {
     label: 'Conversations',
     href: ROUTES.CONVERSATIONS,

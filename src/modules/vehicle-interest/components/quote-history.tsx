@@ -3,7 +3,12 @@ import Link from 'next/link';
 import { Badge } from '@/shared/components/ui/badge';
 import { quotePath } from '@/shared/constants/routes.constants';
 import { dayOrDash } from '@/shared/utils/display-value';
-import { REVISED, VEHICLE_INTEREST_TEXT, WORKSHEET_STATUSES } from '../vehicle-interest.constants';
+import {
+  ANSWERED,
+  REVISED,
+  VEHICLE_INTEREST_TEXT,
+  WORKSHEET_STATUSES,
+} from '../vehicle-interest.constants';
 import { paymentOf } from '../vehicle-interest.utils';
 import { PanelSection } from './panel-section';
 import type { InterestSectionProps } from './vehicle-interest-props.types';
@@ -20,7 +25,7 @@ export function QuoteHistory({ vehicle }: InterestSectionProps) {
     >
       <ul className="divide-line flex flex-col divide-y text-sm">
         {vehicle.worksheets.map((worksheet, index) => {
-          const isReplaced = index > 0 && worksheet.status !== 'accepted';
+          const isReplaced = index > 0 && !ANSWERED.includes(worksheet.status);
           const { label, tone } = isReplaced ? REVISED : WORKSHEET_STATUSES[worksheet.status];
           return (
             <li key={worksheet.id}>
@@ -39,7 +44,7 @@ export function QuoteHistory({ vehicle }: InterestSectionProps) {
                     {VEHICLE_INTEREST_TEXT.BY} {worksheet.created_by}
                   </span>
                   <Link
-                    href={quotePath(vehicle.lead_id)}
+                    href={quotePath(vehicle.lead_id, vehicle.id, worksheet.id)}
                     aria-label={VEHICLE_INTEREST_TEXT.OPEN_WORKSHEET}
                     title={VEHICLE_INTEREST_TEXT.OPEN_WORKSHEET}
                     className="shrink-0"

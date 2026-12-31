@@ -10,6 +10,7 @@ import { useGetVehicleInterestsQuery } from '../vehicle-interest.api';
 import { VEHICLE_INTEREST_TEXT } from '../vehicle-interest.constants';
 import { InterestDetails } from './interest-details';
 import { InterestVehicle } from './interest-vehicle';
+import { PreferredVehicles } from './preferred-vehicles';
 import { VehiclePicker } from './vehicle-picker';
 import type { VehiclesTabProps } from './vehicle-interest-props.types';
 import { WorksheetPanel } from './worksheet-panel';
@@ -27,7 +28,7 @@ export function VehiclesTab({ leadId }: VehiclesTabProps) {
     return <SplitSkeleton hasPhoto className="lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]" />;
   if (!vehicle) {
     return (
-      <div className={`${PANEL} flex flex-1 items-center justify-center`}>
+      <div className={`${PANEL} flex flex-1 flex-col items-center justify-center gap-6 px-3 py-3`}>
         <EmptyState
           icon={Car}
           title={VEHICLE_INTEREST_TEXT.EMPTY}
@@ -36,6 +37,9 @@ export function VehiclesTab({ leadId }: VehiclesTabProps) {
             <ButtonLink href={editLeadPath(leadId)}>{VEHICLE_INTEREST_TEXT.ADD_VEHICLE}</ButtonLink>
           }
         />
+        <div className="w-full max-w-md">
+          <PreferredVehicles leadId={leadId} />
+        </div>
       </div>
     );
   }

@@ -1,43 +1,11 @@
-import type { LabelledTone, SelectOption } from '@/shared/types/common.types';
+import type { LabelledTone } from '@/shared/types/common.types';
 import type {
-  InterestLevel,
+  InstallmentFrequency,
   InterestStatus,
-  PaymentFrequency,
   TestDriveStatus,
   WorksheetStatus,
 } from './vehicle-interest.types';
-
-export const INTEREST_STATUSES: Readonly<Record<InterestStatus, LabelledTone>> = {
-  interested: { label: 'Interested', tone: 'neutral' },
-  shortlisted: { label: 'Shortlisted', tone: 'info' },
-  test_drive_booked: { label: 'Test drive booked', tone: 'info' },
-  test_driven: { label: 'Test driven', tone: 'primary' },
-  quoted: { label: 'Quoted', tone: 'primary' },
-  not_interested: { label: 'Not interested', tone: 'danger' },
-  vehicle_unavailable: { label: 'Vehicle unavailable', tone: 'warning' },
-  purchased: { label: 'Purchased', tone: 'success' },
-};
-
-const STATUS_CODES: readonly InterestStatus[] = [
-  'interested',
-  'shortlisted',
-  'test_drive_booked',
-  'test_driven',
-  'quoted',
-  'not_interested',
-  'vehicle_unavailable',
-  'purchased',
-];
-
-export const STATUS_OPTIONS: readonly SelectOption<InterestStatus>[] = STATUS_CODES.map(
-  (value) => ({ value, label: INTEREST_STATUSES[value].label }),
-);
-
-export const LEVEL_OPTIONS: readonly SelectOption<InterestLevel>[] = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-];
+import type { DriveAction, PreferenceAction } from './components/vehicle-interest-props.types';
 
 export const TEST_DRIVE_STATUSES: Readonly<Record<TestDriveStatus, LabelledTone>> = {
   booked: { label: 'Booked', tone: 'info' },
@@ -46,6 +14,19 @@ export const TEST_DRIVE_STATUSES: Readonly<Record<TestDriveStatus, LabelledTone>
   cancelled: { label: 'Cancelled', tone: 'neutral' },
   no_show: { label: 'No show', tone: 'danger' },
 };
+
+/** Vehicles of the lead that nobody will drive. */
+export const NOT_FOR_DRIVE: readonly InterestStatus[] = [
+  'not_interested',
+  'vehicle_unavailable',
+  'purchased',
+];
+
+export const DRIVE_ACTIONS: readonly DriveAction[] = [
+  'Complete',
+  'Reschedule',
+  'Cancel test drive',
+];
 
 export const WORKSHEET_STATUSES: Readonly<Record<WorksheetStatus, LabelledTone>> = {
   draft: { label: 'Draft', tone: 'neutral' },
@@ -60,10 +41,13 @@ export const WORKSHEET_STATUSES: Readonly<Record<WorksheetStatus, LabelledTone>>
   converted: { label: 'Converted', tone: 'success' },
 };
 
+/** What the customer said about an earlier version stays visible. */
+export const ANSWERED: readonly WorksheetStatus[] = ['accepted', 'declined', 'expired'];
+
 /** An earlier version that a newer one replaced. */
 export const REVISED: LabelledTone = { label: 'Revised', tone: 'success' };
 
-export const FREQUENCY_SHORT: Readonly<Record<PaymentFrequency, string>> = {
+export const FREQUENCY_SHORT: Readonly<Record<InstallmentFrequency, string>> = {
   monthly: 'month',
   semi_monthly: 'half month',
   bi_weekly: '2 weeks',
@@ -90,6 +74,9 @@ export const VEHICLE_INTEREST_TEXT = {
   INTERIOR: 'Interior',
   TRANSMISSION: 'Transmission',
   DRIVETRAIN: 'Drivetrain',
+  BODY: 'Body style',
+  SEATS: 'Seats',
+  FUEL: 'Fuel type',
   COPY_VIN: 'Copy VIN',
   VIN_COPIED: 'VIN copied',
   NOT_IN_STOCK: 'Not in stock',
@@ -111,8 +98,36 @@ export const VEHICLE_INTEREST_TEXT = {
   TEST_DRIVE: 'Test drive',
   SCHEDULE: 'Schedule',
   SCHEDULE_TITLE: 'Schedule test drive',
+  SCHEDULE_HINT: 'If the customer has no appointment that day, one is booked with it.',
   SCHEDULED: 'Test drive booked',
+  DRIVE_MENU: 'Test drive options',
+  RESCHEDULE: 'Reschedule',
+  RESCHEDULE_TITLE: 'Reschedule test drive',
+  RESCHEDULE_HINT: 'The appointment booked with it moves too.',
+  RESCHEDULED: 'Test drive moved',
+  CANCEL_DRIVE: 'Cancel test drive',
+  CANCEL_HINT:
+    'The appointment booked with it is cancelled too. An appointment you booked yourself stays.',
+  DRIVE_CANCELLED: 'Test drive cancelled',
+  VEHICLE: 'Vehicle',
+  ASK_TITLE: 'Book the vehicle too?',
+  ASK_HINT: 'The appointment is booked. You can also book the vehicle for the test drive now.',
+  ASK_NO_VEHICLE:
+    'The appointment is booked. To book a test drive, first add a vehicle to the lead.',
+  ASK_YES: 'Yes, book the vehicle',
+  ASK_NO: 'No, only the appointment',
   WHEN: 'Date and time',
+  EMPLOYEE: 'Employee',
+  EMPLOYEE_ME: 'Me',
+  COMPLETE_TITLE: 'Complete test drive',
+  COMPLETE: 'Complete',
+  COMPLETED: 'Test drive completed',
+  STARTED_AT: 'Started',
+  ENDED_AT: 'Ended',
+  END_FIRST: 'The end cannot be before the start.',
+  FEEDBACK_HINT: 'What did the customer say after the drive?',
+  INQUIRY: 'Came from inquiry',
+  NO_INQUIRY: 'Added by hand',
   NO_TEST_DRIVE: 'No test drive yet.',
   FEEDBACK: 'Customer feedback',
   END_REASON: 'Why not interested',
@@ -141,4 +156,21 @@ export const VEHICLE_INTEREST_TEXT = {
   HISTORY: 'Quote history',
   BY: 'by',
   TRADE_TITLE: 'Linked trade-in',
+  PREFERRED: 'Preferred vehicle',
+  PREFERRED_NONE: 'What the customer looks for, when no stock unit is chosen yet.',
+  PREFERRED_ADD: 'Add',
+  PREFERRED_ADD_TITLE: 'Add preferred vehicle',
+  PREFERRED_EDIT_TITLE: 'Edit preferred vehicle',
+  PREFERRED_MENU: 'Preferred vehicle options',
+  PREFERRED_SAVED: 'Preferred vehicle saved',
+  PREFERRED_REMOVED: 'Preferred vehicle removed',
+  YEAR: 'Year',
+  YEAR_WRONG: 'Enter a year from 1900 to 2100.',
+  MAKE: 'Make',
+  MODEL: 'Model',
+  ANY: 'Any',
 } as const;
+
+export const FEEDBACK_MAX = 1000;
+export const YEAR_RANGE = { MIN: 1900, MAX: 2100 } as const;
+export const PREFERENCE_ACTIONS: readonly PreferenceAction[] = ['Edit', 'Remove'];

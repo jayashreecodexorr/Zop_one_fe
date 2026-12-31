@@ -32,7 +32,8 @@ function ChooseStep({ provider, onClose }: Omit<SignInDialogProps, 'step'>) {
       leading={<ProviderIcon provider={provider} />}
       submitLabel={INTEGRATIONS_TEXT.CONNECT}
       error={error ?? loadError}
-      isDisabled={isLoading || !optionId}
+      isBusy={isLoading}
+      isDisabled={!optionId}
       onSubmit={(event) => {
         event.preventDefault();
         void connect({ key: provider, option_id: optionId }).then(({ data }) => {

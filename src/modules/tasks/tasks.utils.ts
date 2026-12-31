@@ -1,10 +1,20 @@
 import { toUtc } from '../leads/lead-times.utils';
-import type { NextActionDto, NextActionType } from '../leads/leads.types';
-import type { Task, TaskItem, TaskList, TaskListItems, TaskStepDto, TaskType } from './tasks.types';
+import { dayAt } from '../../shared/utils/format-date';
+import type { NextActionType } from '../leads/leads.types';
+import type {
+  Task,
+  TaskItem,
+  TaskList,
+  TaskListItems,
+  TaskStepDto,
+  TaskType,
+  TaskValues,
+} from './tasks.types';
 
+const NEXT_DAY_HOUR = 10;
 const UNASSIGNED = 'Unassigned';
 
-/** The type a next step is saved as. */
+/** The type a next action of a lead is saved as. */
 export const TASK_TYPE_OF: Readonly<Record<NextActionType, TaskType>> = {
   call: 'call',
   message: 'sms',
@@ -12,7 +22,7 @@ export const TASK_TYPE_OF: Readonly<Record<NextActionType, TaskType>> = {
   task: 'follow_up',
 };
 
-/** Every type of the backend that is not a call, message or email shows as a task. */
+/** Every type that is not a call, message or email has the icon of a task. */
 export const actionOf = (type: TaskType): NextActionType => {
   if (type === 'sms') return 'message';
   return type === 'call' || type === 'email' ? type : 'task';
@@ -23,6 +33,7 @@ export const toTask = (item: TaskItem): Task => ({
   lead_id: item.lead_id,
   customer: item.customer,
   type: actionOf(item.task_type),
+  task_type: item.task_type,
   title: item.title,
   due_at: item.due_at,
   owner: { id: item.assigned_to ?? '', name: item.assigned_to_name ?? UNASSIGNED, title: '' },
@@ -40,8 +51,20 @@ export const toTaskList = ({ groups, ...rest }: TaskListItems): TaskList => ({
 });
 
 /** A next step of the form as the backend takes it, its time with a time zone. */
-export const toTaskStep = ({ type, title, due_at: dueAt }: NextActionDto): TaskStepDto => ({
-  task_type: TASK_TYPE_OF[type],
+export const toTaskStep = ({
+  task_type: type,
   title,
+  due_at: dueAt,
+}: TaskStepDto): TaskStepDto => ({
+  task_type: type,
+  title: title.trim(),
   due_at: toUtc(dueAt),
+});
+
+/** A new task starts as a call the next day at 10 AM. */
+export const newTask = (): TaskValues => ({
+  task_type: 'call',
+  title: '',
+  due_at: dayAt(1, NEXT_DAY_HOUR),
+  assigned_to: '',
 });

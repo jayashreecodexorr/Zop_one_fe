@@ -7,6 +7,7 @@ import {
 } from '@/modules/inventory';
 import type { MockLead } from '../mocks.types';
 import { activityAt } from '../mock-utils';
+import { DEMO_STEPS, stepIndex } from './journey.data';
 import { LEADS } from './leads.data';
 import { LOCATIONS } from './locations.data';
 import { INVENTORY, isInspected } from './vehicles.data';
@@ -37,6 +38,7 @@ const toLead = (lead: MockLead): VehicleLead => ({
   id: lead.id,
   name: lead.name,
   journey_stage: lead.journey_stage,
+  journey_label: DEMO_STEPS[stepIndex(lead.journey_stage)]?.label ?? '',
   owner: lead.owner,
   last_activity_at: lead.last_activity?.at ?? null,
 });
@@ -93,16 +95,16 @@ export const vehicleDetailOf = (vehicle: Vehicle): VehicleDetail => {
     },
     spec: {
       vehicle_type: vehicle.condition === 'new' ? 'New' : index % 4 === 0 ? 'Certified' : 'Used',
-      body,
+      body_style: body,
       doors: body === 'Pickup truck' ? 4 : index % 5 === 0 ? 2 : 4,
       displacement: isFord ? 3.5 : 2.5,
       cylinders: isFord ? 6 : 4,
-      passengers: body === 'SUV' && index % 3 === 0 ? 7 : 5,
-      fuel: index % 11 === 6 ? 'Hybrid' : 'Gasoline',
+      seats: body === 'SUV' && index % 3 === 0 ? 7 : 5,
+      fuel_type: index % 11 === 6 ? 'Hybrid' : 'Gasoline',
       engine: isFord ? '3.5L V6' : '2.5L 4-cylinder',
       transmission: 'Automatic',
       drivetrain: body === 'Sedan' ? 'FWD' : 'AWD',
-      interior: index % 2 === 0 ? 'Black cloth' : 'Grey leather',
+      interior_colour: index % 2 === 0 ? 'Black cloth' : 'Grey leather',
       location: index % 3 === 0 ? LOCATIONS.mississauga.name : LOCATIONS.brampton.name,
     },
     pricing: {

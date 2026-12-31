@@ -1,104 +1,7 @@
-import type { LabelledTone, SelectOption } from '@/shared/types/common.types';
-import type {
-  AccidentHistory,
-  AppraisalStatus,
-  AppraisalType,
-  Condition,
-  Drivetrain,
-  FuelType,
-  LienVerification,
-  OfferResponse,
-  OfferStage,
-  OwnershipStatus,
-  Transmission,
-} from './appraisals.types';
+import type { LabelledTone, Tone } from '@/shared/types/common.types';
+import type { LienVerification, OfferResponse, OwnershipStatus } from './appraisals.types';
 
-/** Colours of page 19: grey, yellow, green and red. */
-export const APPRAISAL_STATUSES: Readonly<Record<AppraisalStatus, LabelledTone>> = {
-  new_request: { label: 'New Request', tone: 'neutral' },
-  contacted: { label: 'Contacted', tone: 'warning' },
-  appraised: { label: 'Appraised', tone: 'warning' },
-  offer_given: { label: 'Offer Given', tone: 'warning' },
-  negotiating: { label: 'Negotiating', tone: 'warning' },
-  accepted: { label: 'Accepted', tone: 'success' },
-  lost_price_low: { label: 'Lost (Price Low)', tone: 'danger' },
-  lost_sold_elsewhere: { label: 'Lost (Sold elsewhere)', tone: 'danger' },
-  no_response: { label: 'No Response', tone: 'danger' },
-};
-
-const STATUS_CODES: readonly AppraisalStatus[] = [
-  'new_request',
-  'contacted',
-  'appraised',
-  'offer_given',
-  'negotiating',
-  'accepted',
-  'lost_price_low',
-  'lost_sold_elsewhere',
-  'no_response',
-];
-
-export const STATUS_OPTIONS: readonly SelectOption<AppraisalStatus>[] = STATUS_CODES.map(
-  (value) => ({ value, label: APPRAISAL_STATUSES[value].label }),
-);
-
-export const TYPE_OPTIONS: readonly SelectOption<AppraisalType>[] = [
-  { value: 'trade', label: 'Trade-in' },
-  { value: 'only_sell', label: 'Only Sell' },
-];
-
-export const TRANSMISSION_OPTIONS: readonly SelectOption<Transmission>[] = [
-  { value: 'automatic', label: 'Automatic' },
-  { value: 'manual', label: 'Manual' },
-  { value: 'cvt', label: 'CVT' },
-  { value: 'dual_clutch', label: 'Dual-clutch' },
-  { value: 'single_speed', label: 'Single-speed' },
-  { value: 'other', label: 'Other' },
-  { value: 'unknown', label: 'Unknown' },
-];
-
-export const DRIVETRAIN_OPTIONS: readonly SelectOption<Drivetrain>[] = [
-  { value: 'fwd', label: 'FWD' },
-  { value: 'rwd', label: 'RWD' },
-  { value: 'awd', label: 'AWD' },
-  { value: '4wd', label: '4WD' },
-  { value: 'other', label: 'Other' },
-  { value: 'unknown', label: 'Unknown' },
-];
-
-export const FUEL_OPTIONS: readonly SelectOption<FuelType>[] = [
-  { value: 'gasoline', label: 'Gasoline' },
-  { value: 'diesel', label: 'Diesel' },
-  { value: 'hybrid', label: 'Hybrid' },
-  { value: 'plug_in_hybrid', label: 'Plug-in hybrid' },
-  { value: 'electric', label: 'Electric' },
-  { value: 'other', label: 'Other' },
-  { value: 'unknown', label: 'Unknown' },
-];
-
-export const CONDITION_OPTIONS: readonly SelectOption<Condition>[] = [
-  { value: 'excellent', label: 'Excellent' },
-  { value: 'good', label: 'Good' },
-  { value: 'fair', label: 'Fair' },
-  { value: 'poor', label: 'Poor' },
-  { value: 'uninspected', label: 'Uninspected' },
-];
-
-export const ACCIDENT_OPTIONS: readonly SelectOption<AccidentHistory>[] = [
-  { value: 'unknown', label: 'Unknown' },
-  { value: 'none_reported', label: 'None reported' },
-  { value: 'reported', label: 'Accident reported' },
-  { value: 'multiple_reported', label: 'Multiple accidents reported' },
-];
-
-export const OWNERSHIP: Readonly<Record<OwnershipStatus, string>> = {
-  owned_outright: 'Owned outright',
-  financed: 'Financed',
-  leased: 'Leased',
-  other: 'Other',
-  unknown: 'Unknown',
-};
-
+/** Colours of page 19: grey, yellow, green and red; the names come from GET /leads/options. */
 export const LIEN_VERIFICATIONS: Readonly<Record<LienVerification, LabelledTone>> = {
   pending: { label: 'Lien pending', tone: 'warning' },
   verified: { label: 'Lien verified', tone: 'success' },
@@ -106,33 +9,18 @@ export const LIEN_VERIFICATIONS: Readonly<Record<LienVerification, LabelledTone>
   no_lien: { label: 'No lien', tone: 'success' },
 };
 
-export const OFFER_STAGES: Readonly<Record<OfferStage, string>> = {
-  initial: 'Initial offer',
-  revised: 'Revised offer',
-  final: 'Final offer',
+export const OFFER_RESPONSE_TONES: Readonly<Record<OfferResponse, Tone>> = {
+  pending: 'neutral',
+  countered: 'warning',
+  accepted: 'success',
+  declined: 'danger',
+  no_response: 'neutral',
 };
 
-export const OFFER_STAGE_OPTIONS: readonly SelectOption<OfferStage>[] = [
-  { value: 'initial', label: OFFER_STAGES.initial },
-  { value: 'revised', label: OFFER_STAGES.revised },
-  { value: 'final', label: OFFER_STAGES.final },
-];
-
-export const OFFER_RESPONSES: Readonly<Record<OfferResponse, LabelledTone>> = {
-  pending: { label: 'Pending', tone: 'neutral' },
-  countered: { label: 'Countered', tone: 'warning' },
-  accepted: { label: 'Accepted', tone: 'success' },
-  declined: { label: 'Declined', tone: 'danger' },
-  no_response: { label: 'No response', tone: 'neutral' },
-};
-
-export const OFFER_RESPONSE_OPTIONS: readonly SelectOption<OfferResponse>[] = [
-  { value: 'pending', label: OFFER_RESPONSES.pending.label },
-  { value: 'countered', label: OFFER_RESPONSES.countered.label },
-  { value: 'accepted', label: OFFER_RESPONSES.accepted.label },
-  { value: 'declined', label: OFFER_RESPONSES.declined.label },
-  { value: 'no_response', label: OFFER_RESPONSES.no_response.label },
-];
+/** The category of the lender's payoff statement among the documents. */
+export const PAYOFF_STATEMENT = 'lien_payoff_statement';
+/** These need the name of the lender. */
+export const NEEDS_LENDER: readonly OwnershipStatus[] = ['financed', 'leased'];
 
 export const APPRAISAL_TEXT = {
   TITLE: 'Appraisal',
@@ -155,16 +43,41 @@ export const APPRAISAL_TEXT = {
   INTERIOR: 'Interior',
   FUEL: 'Fuel',
   KEYS: 'Keys',
+  SEATS: 'Seats',
   ADD_PHOTOS: 'Add photos',
   PHOTO_ADDED: 'Photo added',
+  PHOTOS_TITLE: 'Vehicle photos',
+  PHOTO_VIEW: 'Photo of',
+  PHOTO_FILES: 'Photos',
+  PHOTO_REMOVED: 'Photo removed',
+  REMOVE_PHOTO: 'Remove photo',
+  NO_PHOTOS: 'No photos yet.',
   PHOTO_OF: 'Photo of the vehicle',
   OWNERSHIP_TITLE: 'Ownership & lien',
   OWNERSHIP: 'Ownership',
   LENDER: 'Lender',
   PAYOFF: 'Payoff',
   VALID_UNTIL: 'Valid until',
+  EXPIRED: 'expired',
+  EDIT_LIENS: 'Edit ownership & lien',
+  ADD_LIEN: 'Add another lien',
+  REMOVE_LIEN: 'Remove',
+  REGISTERED_OWNER: 'Registered owner',
+  LOAN_BALANCE: 'Loan balance ($)',
+  PAYOFF_AMOUNT: 'Payoff amount ($)',
+  VERIFICATION: 'Verification',
+  STATEMENT: 'Payoff statement',
+  NO_STATEMENT: 'No statement',
+  ADD_STATEMENT: 'Upload statement',
+  LIEN_HINT:
+    'Verified needs the payoff amount, its valid-until date and the payoff statement of the lender.',
   CONDITION_TITLE: 'Vehicle condition',
+  EDIT_CONDITION: 'Edit condition',
   MECHANICAL: 'Mechanical',
+  BRAKES: 'Brakes',
+  WARNING_LIGHTS: 'Warning lights',
+  PAINTED: 'Painted or repaired',
+  RECON_ITEMS: 'Reconditioning items',
   TIRES: 'Tires',
   ACCIDENTS: 'Accident history',
   RECON: 'Est. recon',
@@ -212,4 +125,8 @@ export const APPRAISAL_TEXT = {
   RECON_AMOUNT: 'Est. recon ($)',
   WHOLESALE_AMOUNT: 'Wholesale value ($)',
   RETAIL_AMOUNT: 'Retail potential ($)',
+  SOURCE: 'Source',
+  FEATURES: 'Features',
+  CARFAX_LINK: 'CARFAX link',
+  NOT_GIVEN: 'Not given',
 } as const;

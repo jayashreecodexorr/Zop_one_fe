@@ -9,9 +9,9 @@ export const EXAMPLES: OpportunitySeed[] = [
   {
     name: 'James Brown',
     owner: USERS.devin,
-    stage: 'new',
+    stage: 'created',
     vehicle: '2024 Mazda CX-5 GS',
-    source: 'walk_in',
+    source_id: 'walk_in',
     is_hot: true,
     stage_days: 0,
     next_action: {
@@ -25,17 +25,17 @@ export const EXAMPLES: OpportunitySeed[] = [
   {
     name: 'Anthony Russo',
     owner: null,
-    stage: 'new',
+    stage: 'created',
     vehicle: '2024 Hyundai Tucson',
-    source: 'website',
+    source_id: 'website',
     stage_days: 1,
   },
   {
     name: 'Priya Sharma',
     owner: null,
-    stage: 'new',
+    stage: 'created',
     vehicle: '2024 Honda Civic EX',
-    source: 'walk_in',
+    source_id: 'walk_in',
     stage_days: 0,
     is_in_showroom: true,
   },
@@ -44,7 +44,7 @@ export const EXAMPLES: OpportunitySeed[] = [
     owner: USERS.laura,
     stage: 'contacted',
     vehicle: '2023 Toyota RAV4 XLE',
-    source: 'website',
+    source_id: 'website',
     stage_days: 2,
     appointment: null,
     next_action: {
@@ -108,9 +108,9 @@ export const EXAMPLES: OpportunitySeed[] = [
   {
     name: 'Omar Haddad',
     owner: USERS.sam,
-    stage: 'new',
+    stage: 'created',
     vehicle: '2024 Toyota Corolla LE',
-    source: 'meta_ads',
+    source_id: 'meta_ads',
     stage_days: 0,
     next_action: {
       type: 'call',
@@ -125,7 +125,7 @@ export const EXAMPLES: OpportunitySeed[] = [
     owner: USERS.sam,
     stage: 'contacted',
     vehicle: '2023 Toyota RAV4 XLE',
-    source: 'website',
+    source_id: 'website',
     stage_days: 1,
     next_action: {
       type: 'call',

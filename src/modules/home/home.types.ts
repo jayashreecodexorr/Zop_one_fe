@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { DealStage } from '@/modules/deals';
 import type { LeadSource } from '@/modules/leads';
-import type { OpportunityStage, StageCount } from '@/modules/opportunities';
+import type { PipelineStage, StageCount } from '@/modules/opportunities';
 import type { Tone } from '@/shared/types/common.types';
 
 /** The deal board of Deals, and the deals handed over today. */
@@ -60,7 +60,7 @@ export interface SalesHomeData {
   action_plan: ActionPlan;
   schedule: ScheduleItem[];
   priorities: PriorityOpportunity[];
-  opportunity_pipeline: StageCount<OpportunityStage>[];
+  opportunity_pipeline: PipelineStage[];
   deal_pipeline: StageCount<HomeDealStage>[];
 }
 
@@ -88,7 +88,7 @@ interface LeaderboardRow {
 export interface UnassignedLead {
   id: string;
   name: string;
-  source: LeadSource;
+  source_id: LeadSource;
   vehicle: string;
   created_at: string;
 }
@@ -101,7 +101,7 @@ export interface TeamHomeData {
   leaderboard: LeaderboardRow[];
   unassigned: UnassignedLead[];
   attention: Record<AttentionKey, number>;
-  opportunity_pipeline: StageCount<OpportunityStage>[];
+  opportunity_pipeline: PipelineStage[];
   deal_pipeline: StageCount<HomeDealStage>[];
 }
 

@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
 import { useState } from 'react';
 import { useCan } from '@/modules/auth';
-import { useGetLeadStatsQuery } from '@/modules/leads';
+import { useGetLeadStatsQuery, useLeadOptions } from '@/modules/leads';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { ErrorState } from '@/shared/components/ui/empty-state';
@@ -14,7 +14,6 @@ import { FilterSelect } from '@/shared/components/ui/select';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { Tabs } from '@/shared/components/ui/tabs';
 import { ROUTES } from '@/shared/constants/routes.constants';
-import { NEXT_ACTION_TYPES } from '@/modules/leads';
 import { useGetTasksQuery } from '../tasks.api';
 import { DUE_OPTIONS, GROUP_ORDER, TASK_TABS, TASKS_TEXT } from '../tasks.constants';
 import type { Task, TaskFilters, TasksPageProps } from '../tasks.types';
@@ -36,6 +35,7 @@ export function TasksPage({ view: chosen }: TasksPageProps) {
   const [done, setDone] = useState<Task>();
   const [isAdding, setIsAdding] = useState(false);
   const { data, currentData, error, refetch } = useGetTasksQuery({ view, ...filters });
+  const { optionsOf } = useLeadOptions();
   const { data: stats } = useGetLeadStatsQuery(undefined, { skip: view !== 'team' });
 
   return (
@@ -68,7 +68,7 @@ export function TasksPage({ view: chosen }: TasksPageProps) {
       <div className="flex flex-wrap items-center gap-2">
         <FilterSelect
           label={TASKS_TEXT.TYPE}
-          options={NEXT_ACTION_TYPES}
+          options={optionsOf('task_type')}
           value={filters.type}
           onChange={(type) => setFilters({ ...filters, type })}
         />

@@ -19,7 +19,7 @@ export function NoteDialog({ leadId, note, onClose }: NoteDialogProps) {
       title={note ? NOTES_TEXT.EDIT : NOTES_TEXT.ADD}
       submitLabel={NOTES_TEXT.SAVE}
       error={adding.error ?? updating.error}
-      isDisabled={adding.isLoading || updating.isLoading}
+      isBusy={adding.isLoading || updating.isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

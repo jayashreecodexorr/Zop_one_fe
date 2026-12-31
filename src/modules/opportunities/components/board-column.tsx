@@ -1,15 +1,15 @@
 import { useDroppable } from '@dnd-kit/core';
 import { TileSkeleton } from '@/shared/components/ui/skeletons';
 import { cn } from '@/shared/utils/cn';
-import { OPPORTUNITY_TEXT, STAGES } from '../opportunities.constants';
+import { dotOf, OPPORTUNITY_TEXT } from '../opportunities.constants';
 import type { BoardColumnProps } from '../opportunities.types';
 import { DraggableCard } from './opportunity-card';
 
 const LOADING_CARDS = 3;
 
-export function BoardColumn({ stage, count, items, isLoading, onOpenDialog }: BoardColumnProps) {
+export function BoardColumn({ column, items, isLoading, onOpenDialog }: BoardColumnProps) {
+  const { stage, label, count } = column;
   const { setNodeRef, isOver } = useDroppable({ id: stage });
-  const { label, dot } = STAGES[stage];
 
   return (
     <section
@@ -21,7 +21,7 @@ export function BoardColumn({ stage, count, items, isLoading, onOpenDialog }: Bo
       )}
     >
       <header className="flex items-center gap-2 px-3 py-2.5 text-xs font-semibold">
-        <span className={cn('size-2 rounded-full', dot)} />
+        <span className={cn('size-2 rounded-full', dotOf(stage))} />
         {label}
         <span className="text-muted ml-auto rounded-full bg-white px-2 py-0.5 text-caption">
           {count}

@@ -2,16 +2,18 @@ import Link from 'next/link';
 import { memo } from 'react';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
-import { Stepper } from '@/shared/components/ui/stepper';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { formatDateTime } from '@/shared/utils/format-date';
-import { LEAD_SOURCES, LEADS_TEXT, LIST_JOURNEY_STEPS } from '../../leads.constants';
+import { useLeadOptions } from '../../hooks/use-lead-options';
+import { LEADS_TEXT } from '../../leads.constants';
+import { JourneyLine } from '../journey-line';
 import { LeadStatusBadge } from '../lead-status-badge';
 import { ContactIcons } from './contact-icons';
 import type { LeadItemProps } from './lead-list.types';
 import { NextActionCell } from './next-action-cell';
 
 export const LeadCard = memo(function LeadCard({ lead }: LeadItemProps) {
+  const { labelOf } = useLeadOptions();
   const { appointment, vehicles } = lead;
 
   return (
@@ -27,12 +29,12 @@ export const LeadCard = memo(function LeadCard({ lead }: LeadItemProps) {
             {lead.name}
           </Link>
           <p className="text-muted truncate text-xs">
-            {LEAD_SOURCES[lead.source]} · {lead.owner?.name ?? LEADS_TEXT.UNASSIGNED}
+            {labelOf('lead_source', lead.source_id)} · {lead.owner?.name ?? LEADS_TEXT.UNASSIGNED}
           </p>
         </div>
         <LeadStatusBadge status={lead.status_code} />
       </header>
-      <Stepper steps={LIST_JOURNEY_STEPS} current={lead.journey_stage} variant="compact" />
+      <JourneyLine journey={lead.journey} variant="compact" />
       <p className="truncate">
         {vehicles[0] ?? LEADS_TEXT.NONE}
         {vehicles.length > 1 && (

@@ -156,6 +156,7 @@ export const baseApi = createApi({
     'Call',
     'Report',
     'Quote',
+    'TaxProfile',
   ],
   endpoints: () => ({}),
 });

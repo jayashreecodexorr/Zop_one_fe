@@ -1,6 +1,7 @@
 import { Car, Globe } from 'lucide-react';
 import Image from 'next/image';
-import { formatCurrency, formatNumber } from '@/shared/utils/format-currency';
+import { kmOrDash } from '@/shared/utils/display-value';
+import { formatCurrency } from '@/shared/utils/format-currency';
 import { formatDay, formatTime } from '@/shared/utils/format-date';
 import { cn } from '@/shared/utils/cn';
 import { INVENTORY_TEXT } from '../inventory.constants';
@@ -59,8 +60,7 @@ export function InventoryRow({ vehicle, onOpen }: InventoryRowProps) {
           {stockNumber}
         </span>
         <span className="text-muted block text-caption">
-          {color && `${color} · `}
-          {formatNumber(kilometres)} {INVENTORY_TEXT.KM}
+          {[color, kilometres !== null && kmOrDash(kilometres)].filter(Boolean).join(' · ')}
         </span>
       </td>
       <td className={CELL}>
@@ -73,9 +73,7 @@ export function InventoryRow({ vehicle, onOpen }: InventoryRowProps) {
         <DaysInStockBadge days={vehicle.days_in_stock} />
         <span className="text-muted block text-caption">{formatDay(vehicle.stocked_at)}</span>
       </td>
-      <td className={CELL}>
-        {formatNumber(kilometres)} {INVENTORY_TEXT.KM}
-      </td>
+      <td className={CELL}>{kmOrDash(kilometres)}</td>
       <td className={`${CELL} font-bold`}>{formatCurrency(vehicle.advertised_price)}</td>
       <td className={CELL}>
         <LeadCount vehicle={vehicle} />

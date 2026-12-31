@@ -5,7 +5,7 @@ import { ActionMenu } from '@/shared/components/ui/action-menu';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
-import { formatLongDateTime } from '@/shared/utils/format-date';
+import { formatLongDateTime, formatTime } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateLeadMutation } from '../../leads.api';
 import type { UpdateLeadDto } from '../../leads.types';
@@ -21,6 +21,7 @@ import {
   APPOINTMENT_TEXT,
   isMissedTime,
   isOpenLead,
+  LAST_APPOINTMENT,
   VISIT_TEXT,
 } from './lead-flow.constants';
 
@@ -40,7 +41,12 @@ const STATUS_OF: Readonly<Record<Exclude<AppointmentAction, 'Reschedule'>, Updat
  * without a check in, the badge says so; the menu has No show and Reschedule.
  */
 export function AppointmentCard({ lead }: LeadSectionProps) {
-  const { appointment, is_in_showroom: isInShowroom } = lead;
+  const {
+    appointment,
+    next_appointment: next,
+    last_appointment: last,
+    is_in_showroom: isInShowroom,
+  } = lead;
   const isOpen = isOpenLead(lead.status_code);
   const [dialog, setDialog] = useState<AppointmentDialogKind>();
   const [updateLead, { isLoading: isSaving }] = useUpdateLeadMutation();
@@ -88,10 +94,16 @@ export function AppointmentCard({ lead }: LeadSectionProps) {
             )}
             <span className="text-muted block w-full text-xs">
               {formatLongDateTime(appointment.starts_at)}
+              {next?.ends_at && ` – ${formatTime(next.ends_at)}`}
+              {next?.host && ` ${APPOINTMENT_TEXT.WITH} ${next.host.name}`}
             </span>
           </p>
         ) : (
-          <p className="text-muted">{APPOINTMENT_TEXT.NONE}</p>
+          <p className="text-muted">
+            {last
+              ? `${APPOINTMENT_TEXT.LAST}: ${formatLongDateTime(last.starts_at)}, ${LAST_APPOINTMENT[last.status]}`
+              : APPOINTMENT_TEXT.NONE}
+          </p>
         )}
       </div>
       {isOpen && appointment && (

@@ -10,9 +10,9 @@ import {
 import { Card } from '@/shared/components/ui/card';
 import { cn } from '@/shared/utils/cn';
 import { formatDateTime } from '@/shared/utils/format-date';
+import { useLeadOptions } from '../../hooks/use-lead-options';
 import { useLeadStatuses } from '../../hooks/use-lead-statuses';
-import { JOURNEY_STEPS } from '../../leads.constants';
-import type { LeadLogEntry, LeadStatus } from '../../leads.types';
+import type { JourneyStage, LeadLogEntry, LeadStatus } from '../../leads.types';
 import { DETAIL_TEXT } from './lead-detail.constants';
 import { LEAD_EVENTS } from './lead-flow.constants';
 import type { LogCardProps } from './lead-detail.types';
@@ -31,7 +31,11 @@ const LOG_ICONS = {
   event: { icon: CalendarCheck, className: 'bg-tint text-primary' },
 } as const;
 
-const logText = (entry: LeadLogEntry, statusLabel: (status: LeadStatus) => string): string => {
+const logText = (
+  entry: LeadLogEntry,
+  statusLabel: (status: LeadStatus) => string,
+  stepLabel: (step: JourneyStage) => string,
+): string => {
   switch (entry.type) {
     case 'status': {
       const from = entry.from ? statusLabel(entry.from) : DETAIL_TEXT.NEW;
@@ -42,7 +46,7 @@ const logText = (entry: LeadLogEntry, statusLabel: (status: LeadStatus) => strin
     case 'note_pinned':
       return DETAIL_TEXT.NOTE_PINNED;
     case 'journey':
-      return `${DETAIL_TEXT.JOURNEY} ${JOURNEY_STEPS.find(({ value }) => value === entry.stage)?.label ?? entry.stage}`;
+      return `${DETAIL_TEXT.JOURNEY} ${stepLabel(entry.stage)}`;
     case 'activity':
       return entry.summary;
     case 'event':
@@ -52,6 +56,7 @@ const logText = (entry: LeadLogEntry, statusLabel: (status: LeadStatus) => strin
 
 export function LogCard({ log, onOpenTab }: LogCardProps) {
   const { labelOf } = useLeadStatuses();
+  const { labelOf: nameOf } = useLeadOptions();
   return (
     <Card
       title={DETAIL_TEXT.LOG}
@@ -74,7 +79,7 @@ export function LogCard({ log, onOpenTab }: LogCardProps) {
       <ul className="flex flex-1 flex-col gap-1 text-caption">
         {(onOpenTab ? log.slice(-LOG_SIZE) : log).map((entry) => {
           const { icon: Icon, className } = LOG_ICONS[entry.type];
-          const text = logText(entry, labelOf);
+          const text = logText(entry, labelOf, (step) => nameOf('journey_stage', step));
           return (
             <li key={entry.id} className="flex max-h-7 flex-1 items-center gap-2">
               <span

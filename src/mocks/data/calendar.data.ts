@@ -87,7 +87,11 @@ const PLANS: readonly (readonly CalendarSeed[])[] = [
   ],
 ];
 
-const CLOSED_STATUSES: readonly MockLead['status_code'][] = ['sold', 'lost', 'junk'];
+const CLOSED_STATUSES: readonly MockLead['status_code'][] = [
+  'sold',
+  'bought_elsewhere',
+  'junk_lead',
+];
 const LEADS_OF = SALES.map(({ id }) =>
   LEADS.filter(
     ({ owner, status_code: status, vehicles }) =>
@@ -111,7 +115,7 @@ const minutesOf = (time: string): number => {
 
 /** What the server knows about the customer of a lead. */
 export const customerOf = (lead: MockLead) => {
-  const bdc = buildLeadDetail(lead, '').bdc_agent;
+  const bdc = buildLeadDetail(lead, '').bdc[0];
   return {
     leadId: lead.id,
     customerName: lead.name,

@@ -4,6 +4,7 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Table } from '@/shared/components/ui/table';
 import { customerPath } from '@/shared/constants/routes.constants';
 import { useAppRouter } from '@/shared/hooks/use-app-router';
+import { textOrDash } from '@/shared/utils/display-value';
 import { formatDay, formatShort } from '@/shared/utils/format-date';
 import { CUSTOMER_COLUMNS, CUSTOMERS_TEXT } from '../customers.constants';
 import type { CustomerTableProps } from '../customers.types';
@@ -30,8 +31,8 @@ export function CustomerTable({ customers }: CustomerTableProps) {
               </Link>
             </span>
           </td>
-          <td className={CELL}>{customer.phone}</td>
-          <td className={CELL}>{customer.email}</td>
+          <td className={CELL}>{textOrDash(customer.phone || customer.mobile)}</td>
+          <td className={CELL}>{textOrDash(customer.email)}</td>
           <td className={CELL}>
             <span className="flex items-center gap-1.5">
               {customer.open_leads_count > 0 && (

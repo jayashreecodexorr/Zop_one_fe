@@ -69,10 +69,10 @@ export const bdcQueueHandlers = [
     if (lead && (outcome === 'reached' || outcome === 'booked')) {
       lead.is_untouched = false;
       changes?.advance('contacted');
-      if (lead.status_code === 'open') changes?.status('working');
+      if (lead.status_code === 'not_contacted') changes?.status('working');
     }
-    if (outcome === 'wrong_number') changes?.status('junk');
-    if (outcome === 'not_interested') changes?.status('lost');
+    if (outcome === 'wrong_number') changes?.status('junk_lead');
+    if (outcome === 'not_interested') changes?.status('bought_elsewhere');
     return success(null, 'Outcome saved');
   }),
   http.post<IdParams, ReassignDto>(

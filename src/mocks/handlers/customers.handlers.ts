@@ -1,5 +1,6 @@
 import { http } from 'msw';
 import type { Customer, CustomerDetail, CustomerFilter } from '@/modules/customers';
+import { contactOf } from '../data/lead-extras.data';
 import { leadsInView } from '../data/scope.data';
 import {
   activityAt,
@@ -12,7 +13,7 @@ import {
 } from '../mock-utils';
 import type { IdParams, MockLead } from '../mocks.types';
 
-const CLOSED = new Set(['sold', 'lost', 'junk']);
+const CLOSED = new Set(['sold', 'bought_elsewhere', 'junk_lead']);
 /** Seeded spread of "customer since": most customers came months before their latest lead. */
 const SINCE_SPREAD_MONTHS = 9;
 
@@ -23,6 +24,16 @@ const sinceOf = (lead: MockLead): string => {
 };
 
 /** The backend stores customers; the mock builds them from the leads, one per email. */
+const contactFieldsOf = (lead: MockLead) => {
+  const contact = contactOf(lead);
+  return {
+    ...contact,
+    phone: contact.phone ?? '',
+    mobile: contact.mobile ?? '',
+    email: contact.email ?? '',
+  };
+};
+
 const customersOf = (leads: MockLead[]): Customer[] => {
   const byEmail = new Map<string, Customer>();
   for (const lead of leads) {
@@ -39,8 +50,7 @@ const customersOf = (leads: MockLead[]): Customer[] => {
       byEmail.set(lead.email, {
         id: lead.id.replace('lead', 'customer'),
         name: lead.name,
-        phone: lead.phone,
-        email: lead.email,
+        ...contactFieldsOf(lead),
         leads_count: 1,
         open_leads_count: Number(isOpen),
         last_activity_at: at,
@@ -102,7 +112,7 @@ export const customersHandlers = [
           id: lead.id,
           status_code: lead.status_code,
           journey_stage: lead.journey_stage,
-          source: lead.source,
+          source_id: lead.source_id,
           vehicle: lead.vehicles[0] ?? null,
           owner: lead.owner,
           created_at: activityAt(lead),

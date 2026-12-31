@@ -21,7 +21,8 @@ export function CodeStep(props: CodeStepProps) {
       <Form
         submitLabel={submitLabel}
         error={error}
-        isDisabled={isBusy || isExpired}
+        isBusy={isBusy}
+        isDisabled={isExpired}
         onSubmit={(event) => {
           event.preventDefault();
           setIsChecked(true);

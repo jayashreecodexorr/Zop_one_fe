@@ -2,7 +2,6 @@ import { CalendarCheck, PackageCheck, Store, Target, Trophy, UserX } from 'lucid
 import { Page } from '@/shared/components/ui/page';
 import { ROUTES } from '@/shared/constants/routes.constants';
 import { useGetTeamHomeQuery } from '../home.api';
-import { STAGES } from '@/modules/opportunities';
 import { DEAL_STAGES, HOME_TEXT } from '../home.constants';
 import type { HomeViewProps, KpiTile, TeamKpis } from '../home.types';
 import { AttentionCard } from './attention-card';
@@ -76,8 +75,8 @@ export function TeamHome({ firstName }: HomeViewProps) {
           <PipelineCard
             title={HOME_TEXT.TEAM_OPPORTUNITIES}
             href={ROUTES.OPPORTUNITIES_ALL}
-            stages={data?.opportunity_pipeline.map(({ stage, count }) => ({
-              label: STAGES[stage].label,
+            stages={data?.opportunity_pipeline.map(({ label, count }) => ({
+              label,
               count,
             }))}
           />

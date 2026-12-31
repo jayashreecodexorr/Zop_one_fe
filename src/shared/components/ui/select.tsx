@@ -6,12 +6,13 @@ import { useDropdown } from '../../hooks/use-dropdown';
 import { cn } from '../../utils/cn';
 import { DropdownList } from './dropdown-list';
 import type { DropdownOption } from './dropdown.types';
+import { StatusDot } from './status-dot';
 import type { FilterSelectProps, SelectBoxProps, SelectFieldProps, SelectProps } from './ui.types';
 
 const TRIGGER = {
   icon: 'flex size-8 items-center justify-center rounded-md',
-  plain: 'flex h-6.5 items-center rounded-md bg-transparent pr-5 pl-1 text-xs',
-  box: 'border-line flex h-8.5 w-full items-center rounded-md border bg-white pr-7 text-button',
+  plain: 'flex h-6.5 items-center gap-2 rounded-md bg-transparent pr-5 pl-1 text-xs',
+  box: 'border-line flex h-8.5 w-full items-center gap-2 rounded-md border bg-white pr-7 text-button',
 } as const;
 
 /** The one dropdown of the app: a button that opens the shared option list. */
@@ -23,7 +24,6 @@ export function SelectBox({
   onClear,
   placeholder,
   className,
-  hasDot = false,
   isPlain = false,
   icon: Icon,
 }: SelectBoxProps) {
@@ -78,18 +78,18 @@ export function SelectBox({
           Icon && TRIGGER.icon,
           Icon && (value ? 'bg-tint text-primary' : 'text-slate-700 hover:bg-slate-100'),
           !Icon && (isPlain ? TRIGGER.plain : TRIGGER.box),
-          !Icon && !isPlain && (hasDot ? 'pl-7' : 'pl-3'),
+          !Icon && !isPlain && 'pl-3',
         )}
       >
         {Icon ? (
           <Icon size={17} />
         ) : (
-          <span className="truncate">{selected?.label ?? placeholder}</span>
+          <>
+            {selected?.dot && <StatusDot dot={selected.dot} />}
+            <span className="truncate">{selected?.label ?? placeholder}</span>
+          </>
         )}
       </button>
-      {hasDot && (
-        <span className="pointer-events-none absolute top-1/2 left-3 size-2 -translate-y-1/2 rounded-full bg-slate-400" />
-      )}
       {hasClear && (
         <button
           type="button"

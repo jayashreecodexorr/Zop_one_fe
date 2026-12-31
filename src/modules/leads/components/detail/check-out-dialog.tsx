@@ -5,6 +5,7 @@ import { VALIDATION_TEXT } from '@/shared/constants/validation.constants';
 import { dayAt } from '@/shared/utils/format-date';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateLeadMutation } from '../../leads.api';
+import { isStepDone } from './journey.utils';
 import type { CheckOutValues, LeadDialogProps } from './lead-detail.types';
 import { VISIT_TEXT } from './lead-flow.constants';
 
@@ -16,8 +17,9 @@ const VISIT_STEPS = [
 /** The customer left without buying: the journey keeps what happened and the lead is a be back. */
 export function CheckOutDialog({ lead, onClose }: LeadDialogProps) {
   const [values, setValues] = useState<CheckOutValues>({
-    had_test_drive: lead.journey_stage === 'test_drive' || lead.journey_stage === 'numbers',
-    got_numbers: lead.journey_stage === 'numbers',
+    // Of this visit only: ticking it marks the booked drive as done, an earlier drive stays done
+    had_test_drive: false,
+    got_numbers: isStepDone(lead, 'numbers'),
     call_back_at: dayAt(1, 10),
   });
   const [isChecked, setIsChecked] = useState(false);
@@ -28,7 +30,7 @@ export function CheckOutDialog({ lead, onClose }: LeadDialogProps) {
       title={VISIT_TEXT.CHECK_OUT_TITLE}
       submitLabel={VISIT_TEXT.CHECK_OUT}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

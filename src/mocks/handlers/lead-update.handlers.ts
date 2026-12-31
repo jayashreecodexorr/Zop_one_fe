@@ -10,6 +10,7 @@ import {
   SOLD_ERROR,
   workError,
 } from '../data/lead-flow.data';
+import { changeFields } from '../data/lead-extras.data';
 import { dealInfoOf, setTypedDealInfo } from '../data/lead-profile.data';
 import { buildLeadDetail } from '../data/leads.data';
 import { can, leadsInView, locationIdsInView } from '../data/scope.data';
@@ -23,19 +24,19 @@ const DESK_FIELDS: readonly string[] = ['appointment', 'appointment_status', 'sh
 /** Work on the lead; a lost or junk lead must be reopened in the same body first. */
 const WORK_FIELDS: readonly string[] = [
   ...DESK_FIELDS,
-  'journey_stage',
+  'journey_step',
   'next_action',
   'next_action_done',
   'requested_items',
 ];
 
-/** What the Edit form can change, as text, so the log can name what changed (stage, owner and BDC agent log their own entries). */
+/** What the Edit form can change, as text, so the log can name what changed (the team logs its own entry). */
 const editedFieldsOf = (lead: MockLead): Record<string, string> => {
   const { profile, trade_in: tradeIn } = dealInfoOf(lead);
   return {
-    source: lead.source,
-    campaign: lead.campaign ?? '',
-    type: lead.purchase_type,
+    source: lead.source_id,
+    campaign: lead.campaign_id ?? '',
+    type: lead.purchase_type ?? '',
     vehicles: lead.vehicles.join(),
     budget: JSON.stringify(profile),
     'trade-in': JSON.stringify(tradeIn),
@@ -54,17 +55,18 @@ const bodyError = (dto: UpdateLeadDto, fields: string[]): string | undefined => 
 
 /** The edit fields of the body: what the Edit Lead form saves. */
 const editLead = (lead: MockLead, dto: UpdateLeadDto, request: Request): void => {
-  const { owner_id: ownerId, vehicles, campaign, source, purchase_type: type } = dto;
-  if (dto.bdc_agent_id !== undefined) lead.bdc_agent = ownerOf(dto.bdc_agent_id);
+  const { owner_id: ownerId, bdc_ids: bdcIds, vehicles, purchase_type: type } = dto;
   if (dto.store_id && locationIdsInView(request).includes(dto.store_id)) {
     lead.store_id = dto.store_id;
   }
   setTypedDealInfo(lead, dto.profile, dto.trade_in, false);
-  if (source) lead.source = source;
-  if (type) lead.purchase_type = type;
-  if (ownerId !== undefined) lead.owner = ownerOf(ownerId);
+  if (dto.source_id) lead.source_id = dto.source_id;
+  if (type !== undefined) lead.purchase_type = type;
+  if (ownerId) lead.owner = ownerOf(ownerId);
+  if (bdcIds) lead.bdc = bdcIds.flatMap((id) => ownerOf(id) ?? []);
   if (vehicles) lead.vehicles = vehicleNamesOf(vehicles);
-  if (campaign !== undefined) lead.campaign = campaign.trim() || null;
+  if (dto.campaign_id !== undefined) lead.campaign_id = dto.campaign_id;
+  changeFields(lead, dto);
 };
 
 export const leadUpdateHandlers = [
@@ -89,7 +91,8 @@ export const leadUpdateHandlers = [
     if (isSelling && fields.some((name) => WORK_FIELDS.includes(name))) {
       return failure('INVALID_STATE', 'Mark as sold on its own, without other work');
     }
-    const isClosed = CLOSED.includes(lead.status_code) && dto.status_code !== 'open';
+    const isClosed =
+      CLOSED.includes(lead.status_code) && (!dto.status_code || CLOSED.includes(dto.status_code));
     if (isClosed && fields.some((name) => WORK_FIELDS.includes(name))) {
       return failure('INVALID_STATE', 'This lead is closed; reopen it first');
     }
@@ -103,15 +106,10 @@ export const leadUpdateHandlers = [
     }
     const before = editedFieldsOf(lead);
     const ownerBefore = lead.owner?.id;
-    const bdcBefore = lead.bdc_agent?.id;
     editLead(lead, dto, request);
-    if (dto.journey_stage) changes.move(dto.journey_stage);
     if (lead.owner?.id !== ownerBefore) {
       if (lead.owner) changes.assigned([lead.owner]);
       else changes.event('edited', 'Removed the owner');
-    }
-    if (lead.bdc_agent?.id !== bdcBefore) {
-      changes.event('edited', `BDC agent: ${lead.bdc_agent?.name ?? 'None'}`);
     }
     const after = editedFieldsOf(lead);
     const changed = Object.keys(after).filter((name) => after[name] !== before[name]);

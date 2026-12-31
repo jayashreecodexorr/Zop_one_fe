@@ -22,7 +22,7 @@ export function WalkInDialog({ salespeople, onClose }: WalkInDialogProps) {
       title={APPOINTMENTS_TEXT.WALK_IN_TITLE}
       submitLabel={APPOINTMENTS_TEXT.ADD_WALK_IN}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

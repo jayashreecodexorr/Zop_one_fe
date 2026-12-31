@@ -1,2 +1,11 @@
 export { QuotePage } from './components/quote-page';
-export type { Quote, QuoteInput, SendQuoteDto } from './quote.types';
+export type {
+  ProductCategory,
+  QuoteDto,
+  QuoteStatusArgs,
+  QuoteVersion,
+  TaxCode,
+  TaxProfile,
+  TaxProfileDto,
+  TermsSource,
+} from './quote.types';

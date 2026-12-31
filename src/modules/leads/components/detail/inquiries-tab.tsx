@@ -8,14 +8,15 @@ import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { CHANNEL_LABELS } from '@/shared/constants/channels.constants';
 import { formatDateTime } from '@/shared/utils/format-date';
 import { useGetLeadInquiriesQuery } from '../../lead-notes.api';
-import { LEAD_SOURCES } from '../../leads.constants';
+import { useLeadOptions } from '../../hooks/use-lead-options';
 import { InquiryDialog } from './inquiry-dialog';
-import { INQUIRY_TEXT, INQUIRY_TYPE_LABELS, NOTES_TEXT } from './lead-detail.constants';
+import { INQUIRY_TEXT, NOTES_TEXT } from './lead-detail.constants';
 import type { LeadSectionProps } from './lead-detail.types';
 
 /** Every time the customer asked, newest first: where from, the vehicle and what they wrote. */
 export function InquiriesTab({ lead }: LeadSectionProps) {
   const { data: inquiries, error, refetch } = useGetLeadInquiriesQuery(lead.id);
+  const { labelOf } = useLeadOptions();
   const canChange = useCan('leads.update');
   const [isAdding, setIsAdding] = useState(false);
 
@@ -25,7 +26,7 @@ export function InquiriesTab({ lead }: LeadSectionProps) {
     <div className="flex h-full flex-col gap-2 overflow-y-auto p-2">
       <header className="flex items-center justify-between gap-2">
         <h2 className="text-subheading font-bold">
-          {NOTES_TEXT.INQUIRIES} ({inquiries?.length ?? lead.inquiries_count})
+          {NOTES_TEXT.INQUIRIES} ({inquiries?.length ?? lead.tab_counts.inquiries})
         </h2>
         {canChange && (
           <Button size="sm" variant="outline" onClick={() => setIsAdding(true)}>
@@ -40,11 +41,12 @@ export function InquiriesTab({ lead }: LeadSectionProps) {
       )}
       <ul className="flex flex-col gap-2">
         {inquiries?.map((inquiry) => {
-          const { id, source, channel, vehicle, message, inquiry_type: type } = inquiry;
+          const { id, channel, vehicle, message, inquiry_type: type } = inquiry;
           const facts = [
-            LEAD_SOURCES[source],
+            labelOf('lead_source', inquiry.source_id),
+            inquiry.campaign_id && labelOf('campaign', inquiry.campaign_id),
             channel && CHANNEL_LABELS[channel],
-            type && INQUIRY_TYPE_LABELS[type],
+            type && labelOf('inquiry_type', type),
           ];
           return (
             <li key={id} className="border-line flex gap-2.5 rounded-md border bg-white px-3 py-2">

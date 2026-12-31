@@ -3,27 +3,22 @@ import type {
   LeadDealInfo,
   LeadProfile,
   RequestedItem,
-  RequestedItemKey,
+  RequestedItemStatus,
   Timeframe,
   TradeIn,
   TradeInDto,
 } from '@/modules/leads';
 import type { MockLead } from '../mocks.types';
+import { documentName, DOCUMENTS } from './lead-labels.data';
 import { vehicleByName } from './vehicles.data';
 
-const TIMEFRAMES: Timeframe[] = ['this_month', 'this_week', 'three_months', 'browsing'];
-const ENGAGEMENTS: Engagement[] = ['engaged', 'engaged', 'cooling', 'cold', 'engaged'];
+const TIMEFRAMES: Timeframe[] = ['this_month', 'this_week', 'one_to_three_months', 'undecided'];
+const ENGAGEMENTS: Engagement[] = ['engaged', 'engaged', 'attempted', 'engaged'];
 const TRADES = [
   '2018 Honda Civic LX',
   '2017 Ford Escape SE',
   '2019 Mazda 3 GS',
   '2016 Toyota RAV4 LE',
-];
-const ITEM_KEYS: RequestedItemKey[] = [
-  'drivers_license',
-  'insurance',
-  'proof_of_income',
-  'trade_payoff',
 ];
 const DEFAULT_PRICE = 30000;
 
@@ -36,6 +31,12 @@ export const noteCustomerReply = (leadId: string): void => {
 
 /** Changes made in the demo: flag, edited details and requested items. */
 const CHANGES = new Map<string, Partial<LeadDealInfo>>();
+
+const itemOf = (key: string, status: RequestedItemStatus): RequestedItem => ({
+  document_type: key,
+  label: documentName(key),
+  status,
+});
 
 const roundTo = (value: number, step: number): number => Math.round(value / step) * step;
 
@@ -58,16 +59,14 @@ const tradeOf = (index: number, price: number): TradeIn | null => {
 
 const itemsOf = (lead: MockLead, hasTrade: boolean): RequestedItem[] => {
   const received = isAdvanced(lead) ? 2 : 0;
-  return ITEM_KEYS.filter((key) => hasTrade || key !== 'trade_payoff').map((key, at) => ({
-    document_type: key,
-    status: at < received ? 'received' : 'missing',
-  }));
+  return Object.keys(DOCUMENTS)
+    .filter((key) => hasTrade || key !== 'trade_payoff')
+    .map((key, at) => itemOf(key, at < received ? 'received' : 'missing'));
 };
 
 /** The first lead matches the lead page of the brief. */
 const MICHAEL: Omit<LeadDealInfo, 'engagement' | 'last_contact_at' | 'is_flagged'> = {
   profile: {
-    customer_kind: 'retail',
     budget_min: 25000,
     budget_max: 30000,
     payment_goal: 450,
@@ -82,10 +81,10 @@ const MICHAEL: Omit<LeadDealInfo, 'engagement' | 'last_contact_at' | 'is_flagged
     is_agreed: true,
   },
   requested_items: [
-    { document_type: 'drivers_license', status: 'received' },
-    { document_type: 'insurance', status: 'received' },
-    { document_type: 'proof_of_income', status: 'missing' },
-    { document_type: 'trade_payoff', status: 'missing' },
+    itemOf('drivers_license', 'received'),
+    itemOf('insurance', 'received'),
+    itemOf('proof_of_income', 'missing'),
+    itemOf('trade_payoff', 'missing'),
   ],
 };
 
@@ -97,19 +96,18 @@ const seededInfo = (lead: MockLead): LeadDealInfo => {
   const engagement: Engagement = REPLIED.has(lead.id)
     ? 'engaged'
     : lead.is_untouched
-      ? 'no_response'
+      ? 'no_contact'
       : (ENGAGEMENTS[index % ENGAGEMENTS.length] ?? 'engaged');
   const tradeIn = tradeOf(index, price);
   const base = {
     engagement: lead.id === 'lead-1' ? 'engaged' : engagement,
-    last_contact_at: engagement === 'no_response' ? null : (lead.last_activity?.at ?? null),
+    last_contact_at: engagement === 'no_contact' ? null : (lead.last_activity?.at ?? null),
     is_flagged: lead.is_hot,
   } satisfies Pick<LeadDealInfo, 'engagement' | 'last_contact_at' | 'is_flagged'>;
   if (lead.id === 'lead-1') return { ...base, ...MICHAEL };
   return {
     ...base,
     profile: {
-      customer_kind: 'retail',
       budget_min: roundTo(price - 3000, 1000),
       budget_max: roundTo(price + 2000, 1000),
       payment_goal: lead.purchase_type === 'cash' ? null : roundTo(price / 62, 10),
@@ -151,7 +149,7 @@ export const setTypedDealInfo = (
     );
     patch.trade_in = tradeIn && { ...tradeIn, is_agreed: isAgreed };
     patch.requested_items = tradeIn
-      ? [...others, payoff ?? { document_type: 'trade_payoff', status: 'missing' }]
+      ? [...others, payoff ?? itemOf('trade_payoff', 'missing')]
       : others;
   }
   changeDealInfo(lead, patch);

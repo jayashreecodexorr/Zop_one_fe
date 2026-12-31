@@ -2,8 +2,10 @@ import { http } from 'msw';
 import {
   DECIDED,
   type ApplicantDto,
+  type CreditApplicant,
   type CreditApplication,
   type FinanceNoteDto,
+  type LenderDto,
   type RevealDto,
   type SensitiveField,
   type UpdateCreditDto,
@@ -14,13 +16,15 @@ import {
   CREDIT_APPLICATIONS,
   draftOf,
   LENDERS,
+  maskOf,
   SECRETS,
   withTotals,
 } from '../data/credit.data';
 import { can, leadsInView } from '../data/scope.data';
 import { crmUserOf } from '../data/users.data';
 import { apiUrl, created, failure, notFound, success } from '../mock-utils';
-import type { ApplicantParams, DocumentParams, IdParams } from '../mocks.types';
+import type { IdParams } from '../mocks.types';
+import type { ApplicantParams, DocumentParams } from '../static.types';
 
 const CREDIT_URL = apiUrl('/leads/:id/credit-application');
 const NOTE_MAX_LENGTH = 1000;
@@ -61,14 +65,54 @@ const found = (request: Request, leadId: string, needsUpdate = true) => {
   return CREDIT_APPLICATIONS.get(leadId) ?? notFound();
 };
 
+/** The applicant with the change: the lists get ids, the licence number and SIN are kept apart and masked. */
+const changed = (applicant: CreditApplicant, dto: ApplicantDto): CreditApplicant => {
+  const { sin, licence_number: licence, addresses, employment, ...fields } = dto;
+  const secrets = {
+    ...SECRETS.get(applicant.id),
+    ...(sin && { sin }),
+    ...(licence && { licence_number: licence }),
+  };
+  SECRETS.set(applicant.id, secrets);
+  return {
+    ...applicant,
+    ...fields,
+    sin: maskOf(secrets.sin, '•••', 3),
+    licence_number: maskOf(secrets.licence_number, '••••', 4),
+    ...(addresses && {
+      addresses: addresses.map(({ place, ...home }) => ({
+        id: crypto.randomUUID(),
+        ...home,
+        ...place,
+      })),
+    }),
+    ...(employment && {
+      employment: employment.map((job) => ({ id: crypto.randomUUID(), ...job })),
+    }),
+  };
+};
+
 const isSensitiveField = (value: unknown): value is SensitiveField =>
   value === 'sin' || value === 'licence_number';
 
 export const creditHandlers = [
   http.get(apiUrl('/lenders'), () => success(LENDERS)),
+  http.post<never, LenderDto>(apiUrl('/lenders'), async ({ request }) => {
+    if (!can(request, 'dealership.manage')) return failure('FORBIDDEN');
+    const name = (await request.json()).name.trim();
+    if (!name) return failure('VALIDATION_FAILED', 'Enter the name');
+    if (LENDERS.some((lender) => lender.name.toLowerCase() === name.toLowerCase())) {
+      return failure('ALREADY_EXISTS');
+    }
+    const lender = { id: `lender-${crypto.randomUUID()}`, name };
+    LENDERS.push(lender);
+    return created(lender, 'Lender added');
+  }),
   http.get<IdParams>(CREDIT_URL, ({ params, request }) => {
     if (!leadsInView(request).some(({ id }) => id === params.id)) return notFound();
-    return success(CREDIT_APPLICATIONS.get(params.id) ?? null);
+    const application = CREDIT_APPLICATIONS.get(params.id);
+    // The receipts can have changed since it was saved
+    return success(application ? withTotals(application) : null);
   }),
   http.post<IdParams>(CREDIT_URL, ({ params, request }) => {
     const lead = leadsInView(request).find(({ id }) => id === params.id);
@@ -101,7 +145,7 @@ export const creditHandlers = [
     if (application instanceof Response) return application;
     const { role = 'co_applicant', relationship, ...fields } = await request.json();
     if (!relationship) return failure('VALIDATION_FAILED', 'Choose the relationship');
-    const applicant = { ...blankApplicant('', ''), ...fields, role, relationship };
+    const applicant = { ...changed(blankApplicant('', ''), fields), role, relationship };
     const next = { ...application, applicants: [...application.applicants, applicant] };
     return save(request, next, 'Co-applicant added');
   }),
@@ -113,7 +157,7 @@ export const creditHandlers = [
       const body = await request.json();
       if (!application.applicants.some(({ id }) => id === params.applicant_id)) return notFound();
       const applicants = application.applicants.map((applicant) =>
-        applicant.id === params.applicant_id ? { ...applicant, ...body } : applicant,
+        applicant.id === params.applicant_id ? changed(applicant, body) : applicant,
       );
       return save(request, { ...application, applicants }, 'Saved');
     },

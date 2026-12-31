@@ -12,9 +12,7 @@ import type { LeadCardProps, QuickActionDialog } from '../../lead-profile.types'
 const AppointmentDialog = dynamic(() =>
   import('../detail/appointment-dialog').then((file) => file.AppointmentDialog),
 );
-const NextActionDialog = dynamic(() =>
-  import('../detail/next-action-dialog').then((file) => file.NextActionDialog),
-);
+const AddTaskDialog = dynamic(() => import('@/modules/tasks').then((file) => file.AddTaskDialog));
 const RequestItemsDialog = dynamic(() =>
   import('./request-items-dialog').then((file) => file.RequestItemsDialog),
 );
@@ -60,9 +58,7 @@ export function QuickActionsCard({ lead }: LeadCardProps) {
         </button>
       </div>
       {dialog === 'appointment' && <AppointmentDialog lead={lead} onClose={close} />}
-      {dialog === 'task' && (
-        <NextActionDialog lead={lead} mode={lead.next_action ? 'edit' : 'new'} onClose={close} />
-      )}
+      {dialog === 'task' && <AddTaskDialog leadId={lead.id} onClose={close} />}
       {dialog === 'items' && <RequestItemsDialog lead={lead} onClose={close} />}
     </Card>
   );

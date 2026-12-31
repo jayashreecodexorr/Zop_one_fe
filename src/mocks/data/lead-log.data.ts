@@ -1,7 +1,8 @@
-import { JOURNEY_STEPS, type LeadLogEntry } from '@/modules/leads';
+import type { LeadLogEntry } from '@/modules/leads';
 import { localDateTime } from '@/shared/utils/format-date';
 import { activityAt, december } from '../mock-utils';
 import type { MockLead } from '../mocks.types';
+import { DEMO_STEPS, stepIndex } from './journey.data';
 import { DEALERSHIP, USERS } from './users.data';
 
 const HOUR_MS = 3_600_000;
@@ -13,26 +14,33 @@ const STEP_HOURS = 20;
  * the first contact and booked the appointment; the owner did the rest.
  */
 export const seedLogOf = (lead: MockLead): LeadLogEntry[] => {
-  const reached = JOURNEY_STEPS.findIndex(({ value }) => value === lead.journey_stage);
+  const reached = stepIndex(lead.journey_stage);
   const end = new Date(activityAt(lead)).getTime();
   const at = (stepsBack: number) => localDateTime(new Date(end - stepsBack * STEP_HOURS * HOUR_MS));
   const owner = lead.owner?.name ?? DEALERSHIP;
   return [
-    { id: 'log-1', type: 'status', from: null, status: 'open', author: owner, at: at(reached) },
-    ...JOURNEY_STEPS.slice(1, reached + 1).map(({ value }, index): LeadLogEntry => ({
+    {
+      id: 'log-1',
+      type: 'status',
+      from: null,
+      status: 'not_contacted',
+      author: owner,
+      at: at(reached),
+    },
+    ...DEMO_STEPS.slice(1, reached + 1).map(({ code }, index): LeadLogEntry => ({
       id: `log-step-${index + 1}`,
       type: 'journey',
-      stage: value,
-      author: value === 'contacted' || value === 'appointment' ? USERS.sam.name : owner,
+      stage: code,
+      author: code === 'contacted' || code === 'appointment' ? USERS.sam.name : owner,
       at: at(reached - 1 - index),
     })),
-    ...(lead.status_code === 'open'
+    ...(lead.status_code === 'not_contacted'
       ? []
       : [
           {
             id: 'log-status',
             type: 'status' as const,
-            from: 'open' as const,
+            from: 'not_contacted' as const,
             status: lead.status_code,
             author: owner,
             at: at(0),
@@ -47,7 +55,7 @@ export const createdLogOf = (author: string): LeadLogEntry[] => [
     id: 'log-1',
     type: 'status',
     from: null,
-    status: 'open',
+    status: 'not_contacted',
     author,
     at: localDateTime(new Date()),
   },
@@ -59,7 +67,7 @@ export const MICHAEL_LOG: LeadLogEntry[] = [
     id: 'log-1',
     type: 'status',
     from: null,
-    status: 'open',
+    status: 'not_contacted',
     author: 'System',
     at: december(8, '10:02'),
   },

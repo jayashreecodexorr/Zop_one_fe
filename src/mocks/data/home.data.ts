@@ -6,7 +6,7 @@ import type {
   SalesHomeData,
   TeamHomeData,
 } from '@/modules/home';
-import { STAGE_ORDER, type OpportunityStage, type StageCount } from '@/modules/opportunities';
+import type { PipelineStage, StageCount } from '@/modules/opportunities';
 import { activityAt, TODAY_DATE } from '../mock-utils';
 import type { UserSummary } from '@/shared/types/user.types';
 import type { MockDeal, MockLead } from '../mocks.types';
@@ -14,6 +14,7 @@ import { appointmentsOf } from './appointments.data';
 import { QUEUE } from './bdc-queue.data';
 import { DEALS, isSoldIn } from './deals.data';
 import { LEADS } from './leads.data';
+import { demoColumnsOf } from './journey.data';
 import { boardStageOf } from './pipeline.data';
 import { TARGETS, THIS_MONTH } from './targets.data';
 import { TASKS } from './tasks.data';
@@ -29,7 +30,11 @@ const FIRST_RESPONSE: Readonly<Record<string, number>> = {
 
 const SALES_TEAM: UserSummary[] = [USERS.laura, USERS.devin, USERS.vivek, USERS.sam];
 
-const OPEN_STATUSES = new Set<MockLead['status_code']>(['open', 'working', 'nurture']);
+const OPEN_STATUSES = new Set<MockLead['status_code']>([
+  'not_contacted',
+  'working',
+  'returning_later',
+]);
 
 /** Deals, targets, tasks and appointments of the locations in view, from the same data as their pages. */
 const scopeOf = (leads: MockLead[], locationIds: string[]) => {
@@ -79,13 +84,10 @@ const dealPipelineOf = (open: MockDeal[], deliveredToday: number): StageCount<Ho
 ];
 
 /** Live counts of the board, so Home and Opportunities always agree. */
-const pipelineOf = (leads: MockLead[]): StageCount<OpportunityStage>[] =>
-  STAGE_ORDER.map((stage) => ({
-    stage,
-    count: leads.filter((lead) => boardStageOf(lead) === stage).length,
-  }));
+const pipelineOf = (leads: MockLead[]): PipelineStage[] =>
+  demoColumnsOf((stage) => leads.filter((lead) => boardStageOf(lead) === stage).length);
 
-const total = (stages: StageCount<OpportunityStage>[]): number =>
+const total = (stages: PipelineStage[]): number =>
   stages.reduce((sum, { count }) => sum + count, 0);
 
 const scheduleOf = (userId: string): SalesHomeData['schedule'] =>
@@ -156,7 +158,7 @@ export const buildSalesHome = (
     },
     action_plan: {
       overdue: scope.overdue(userId),
-      newLeads: pipeline.find(({ stage }) => stage === 'new')?.count ?? 0,
+      newLeads: pipeline.find(({ stage }) => stage === 'created')?.count ?? 0,
       confirmAppointments: appointments.filter(({ state }) => state === 'not_confirmed').length,
       noNextAction: scope.openLeads(userId).filter(({ next_action: nextAction }) => !nextAction)
         .length,
@@ -177,13 +179,13 @@ const unassignedOf = (leads: MockLead[]): TeamHomeData['unassigned'] =>
   leads
     .filter(
       ({ owner, status_code: status }) =>
-        owner === null && !['sold', 'lost', 'junk'].includes(status),
+        owner === null && !['sold', 'bought_elsewhere', 'junk_lead'].includes(status),
     )
     // The seeded leads keep no creation time; the last activity stands in for it
     .map((lead) => ({
       id: lead.id,
       name: lead.name,
-      source: lead.source,
+      source_id: lead.source_id,
       vehicle: lead.vehicles[0] ?? '',
       created_at: activityAt(lead),
     }));

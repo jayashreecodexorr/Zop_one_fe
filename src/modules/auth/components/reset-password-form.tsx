@@ -26,12 +26,7 @@ export function ResetPasswordForm({ token, otp, onBack }: ResetPasswordFormProps
 
   return (
     <>
-      <Form
-        submitLabel={AUTH_TEXT.RESET}
-        error={error}
-        isDisabled={isLoading}
-        onSubmit={handleSubmit}
-      >
+      <Form submitLabel={AUTH_TEXT.RESET} error={error} isBusy={isLoading} onSubmit={handleSubmit}>
         <NewPasswordFields field={form.field} />
       </Form>
       <Button variant="ghost" className="mt-3 w-full" onClick={onBack}>

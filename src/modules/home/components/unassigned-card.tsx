@@ -2,7 +2,7 @@ import { UserPlus } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LEAD_SOURCES } from '@/modules/leads';
+import { useLeadOptions } from '@/modules/leads';
 import { Button } from '@/shared/components/ui/button';
 import { leadPath } from '@/shared/constants/routes.constants';
 import { formatShort } from '@/shared/utils/format-date';
@@ -15,6 +15,7 @@ const AssignLeadDialog = dynamic(() =>
 );
 
 export function UnassignedCard({ leads }: UnassignedCardProps) {
+  const { labelOf } = useLeadOptions();
   const [assigning, setAssigning] = useState<UnassignedLead>();
 
   return (
@@ -32,7 +33,11 @@ export function UnassignedCard({ leads }: UnassignedCardProps) {
             <Link href={leadPath(lead.id)} className="min-w-0 flex-1">
               <span className="block truncate font-medium">{lead.name}</span>
               <span className="text-muted block truncate text-xs">
-                {[LEAD_SOURCES[lead.source], lead.vehicle, formatShort(lead.created_at)]
+                {[
+                  labelOf('lead_source', lead.source_id),
+                  lead.vehicle,
+                  formatShort(lead.created_at),
+                ]
                   .filter(Boolean)
                   .join(' · ')}
               </span>

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { FormDialog } from '@/shared/components/ui/form';
-import { SelectField } from '@/shared/components/ui/select';
+import { SearchSelectField } from '@/shared/components/ui/search-select';
 import { VALIDATION_TEXT } from '@/shared/constants/validation.constants';
 import { notify } from '@/shared/utils/notify';
+import { useAddOption, useLeadOptions } from '../../hooks/use-lead-options';
 import { useUpdateLeadMutation } from '../../leads.api';
 import { CLOSE_LEAD, DETAIL_TEXT } from './lead-detail.constants';
 import type { CloseLeadDialogProps } from './lead-detail.types';
@@ -11,6 +12,8 @@ import type { CloseLeadDialogProps } from './lead-detail.types';
 export function CloseLeadDialog({ lead, status, onClose }: CloseLeadDialogProps) {
   const { title, text, reasons, done } = CLOSE_LEAD[status];
   const [reason, setReason] = useState('');
+  const { labelOf, optionsOf } = useLeadOptions();
+  const addReason = useAddOption(reasons);
   const [isChecked, setIsChecked] = useState(false);
   const [updateLead, { isLoading, error }] = useUpdateLeadMutation();
 
@@ -19,30 +22,31 @@ export function CloseLeadDialog({ lead, status, onClose }: CloseLeadDialogProps)
       title={title}
       submitLabel={title}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);
         if (!reason) return;
-        void updateLead({ id: lead.id, body: { status_code: status, status_reason: reason } }).then(
-          ({ data }) => {
-            if (!data) return;
-            notify.success(done);
-            onClose();
-          },
-        );
+        // The lead keeps the text, so its history does not change with the list
+        const body = { status_code: status, status_reason: labelOf(reasons, reason) };
+        void updateLead({ id: lead.id, body }).then(({ data }) => {
+          if (!data) return;
+          notify.success(done);
+          onClose();
+        });
       }}
       onClose={onClose}
     >
       <p className="text-muted">{text}</p>
-      <SelectField
+      <SearchSelectField
         label={DETAIL_TEXT.REASON}
         placeholder={DETAIL_TEXT.REASON}
-        options={reasons.map((value) => ({ value, label: value }))}
+        options={optionsOf(reasons)}
         value={reason}
         onChange={setReason}
+        onAdd={addReason}
+        error={isChecked && !reason ? VALIDATION_TEXT.REQUIRED : undefined}
       />
-      {isChecked && !reason && <p className="text-danger text-xs">{VALIDATION_TEXT.REQUIRED}</p>}
     </FormDialog>
   );
 }

@@ -24,8 +24,9 @@ export type Relationship =
 export type MaritalStatus =
   'single' | 'married' | 'common_law' | 'separated' | 'divorced' | 'widowed' | 'other';
 export type HousingStatus = 'rent' | 'own' | 'mortgage' | 'live_with_family' | 'other';
-export type AddressType = 'current_home' | 'previous_home' | 'employer';
-type EmploymentPeriod = 'current' | 'previous';
+export type HomeType = 'current_home' | 'previous_home';
+export type AddressType = HomeType | 'employer';
+export type EmploymentPeriod = 'current' | 'previous';
 export type EmploymentType =
   | 'full_time'
   | 'part_time'
@@ -43,10 +44,12 @@ export type CreditCondition =
 /** The two fields a user with credit.viewSensitive can show in full. */
 export type SensitiveField = 'licence_number' | 'sin';
 
-/** One home of the applicant; employer addresses come later. */
-interface ApplicantAddress {
+/** One home of the applicant, or the address of an employer. */
+export interface ApplicantAddress {
   id: string;
   address_type: AddressType;
+  /** Two letters; missing means Canada. */
+  country_code?: string;
   street_address: string;
   unit_number: string | null;
   city: string;
@@ -56,9 +59,14 @@ interface ApplicantAddress {
   postal_code: string | null;
   /** Years and months as total months. */
   duration_months: number;
+  /** The housing fields are of homes only. */
+  housing_status?: HousingStatus | null;
+  landlord_name?: string | null;
+  /** 0 is no payment, null is not known. */
+  monthly_housing_payment?: number | null;
 }
 
-interface Employment {
+export interface Employment {
   id: string;
   period: EmploymentPeriod;
   /** Null for someone who works for nobody, for example retired. */
@@ -67,6 +75,32 @@ interface Employment {
   employment_type: EmploymentType;
   duration_months: number | null;
   employer_phone: string | null;
+  /** The employer's row in `addresses`. */
+  address_id?: string | null;
+}
+
+/** An address as it is saved; Canada needs a province and an A1A 1A1 postal code. */
+export interface PlaceDto {
+  country_code: string;
+  street_address: string;
+  unit_number: string | null;
+  city: string;
+  province: string | null;
+  postal_code: string | null;
+}
+
+export interface HomeDto {
+  address_type: HomeType;
+  duration_months: number;
+  /** Required for the current home. */
+  housing_status: HousingStatus | null;
+  landlord_name: string | null;
+  monthly_housing_payment: number | null;
+  place: PlaceDto;
+}
+
+export interface JobDto extends Omit<Employment, 'id' | 'address_id'> {
+  employer_address: PlaceDto | null;
 }
 
 /** The fields of an applicant that Edit application changes. */
@@ -79,9 +113,6 @@ interface ApplicantFields {
   marital_status: MaritalStatus | null;
   licence_province: string | null;
   licence_expiry: string | null;
-  housing_status: HousingStatus | null;
-  /** Current home only; 0 is no payment, null is not known. */
-  monthly_housing_payment: number | null;
   gross_monthly_income: number | null;
   pay_frequency: PayFrequency | null;
   other_monthly_income: number | null;
@@ -174,6 +205,14 @@ export interface UpdateCreditDto extends Partial<Omit<CreditDecision, 'lender_na
 export interface ApplicantDto extends Partial<ApplicantFields> {
   role?: Exclude<ApplicantRole, 'primary'>;
   relationship?: Relationship;
+  /** Sent only when typed: the full number replaces the saved one. */
+  licence_number?: string;
+  /** Nine digits. */
+  sin?: string;
+  /** The whole list; it replaces the saved homes. */
+  addresses?: HomeDto[];
+  /** The whole list; it replaces the saved jobs with their addresses. */
+  employment?: JobDto[];
 }
 
 export interface CreditArgs {

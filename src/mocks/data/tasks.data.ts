@@ -76,7 +76,7 @@ const taskOf = (
 const teamTasks = (): MockTask[] =>
   TEAM_COUNTS.flatMap(([owner, total]) => {
     const leads = LEADS.filter(
-      (lead) => lead.owner?.id === owner.id && lead.status_code !== 'lost',
+      (lead) => lead.owner?.id === owner.id && lead.status_code !== 'bought_elsewhere',
     );
     return Array.from({ length: total }, (_, index) => {
       const [type, title] = TEAM_STEPS[index % TEAM_STEPS.length] ?? ['call', 'Follow-up call'];

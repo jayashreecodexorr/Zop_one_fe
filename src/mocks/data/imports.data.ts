@@ -1,6 +1,6 @@
 import type { ImportPreview, ImportPreviewRow, ImportType } from '@/modules/imports';
 import type { Vehicle } from '@/modules/inventory';
-import type { ImportSample } from '../mocks.types';
+import type { ImportSample } from '../static.types';
 import { INVENTORY } from './vehicles.data';
 
 /** The message of a row by its result: errors have their own; a repeat names the first row. */

@@ -24,7 +24,7 @@ const SAM_QUEUE: QueueSeed[] = [
   ['Hannah Baker', 'today', 5, 1, null],
 ];
 
-const INQUIRIES: Readonly<Record<MockLead['source'], string>> = {
+const INQUIRIES: Readonly<Record<MockLead['source_id'], string>> = {
   website: 'Is this vehicle still available? I would like to book a test drive this week.',
   meta_ads: 'Interested in the December finance offer. What would the payments be?',
   google_ads: 'Do you have this model in another colour? Looking to buy soon.',
@@ -47,8 +47,8 @@ const entryOf = (
 ): MockQueueEntry[] => {
   const isFree = (item: MockLead) =>
     item.store_id === LOCATIONS.brampton.id &&
-    item.status_code !== 'lost' &&
-    item.status_code !== 'junk' &&
+    item.status_code !== 'bought_elsewhere' &&
+    item.status_code !== 'junk_lead' &&
     !taken.has(item.id);
   // A name the seed does not have takes another open lead of the BDC
   const lead =
@@ -74,8 +74,8 @@ const devinQueue = (taken: MockQueueEntry[]): MockQueueEntry[] => {
   const mine = LEADS.filter(
     (lead) =>
       lead.owner?.id === USERS.devin.id &&
-      lead.status_code !== 'lost' &&
-      lead.status_code !== 'junk' &&
+      lead.status_code !== 'bought_elsewhere' &&
+      lead.status_code !== 'junk_lead' &&
       !taken.some(({ lead_id: leadId }) => leadId === lead.id),
   );
   const fresh = mine.filter((lead) => lead.journey_stage === 'created').slice(0, 3);
@@ -122,7 +122,7 @@ export const queueItemOf = (entry: MockQueueEntry): QueueItem[] => {
       customer: lead.name,
       phone: lead.phone,
       email: lead.email,
-      source: lead.source,
+      source_id: lead.source_id,
       location: location?.name ?? '',
       vehicle: vehicleName
         ? {
@@ -131,7 +131,7 @@ export const queueItemOf = (entry: MockQueueEntry): QueueItem[] => {
             price: vehicle?.advertised_price ?? null,
           }
         : null,
-      inquiry: INQUIRIES[lead.source],
+      inquiry: INQUIRIES[lead.source_id] ?? '',
       owner: lead.owner,
       max_attempts: MAX_ATTEMPTS,
     },

@@ -2,9 +2,10 @@ import { http } from 'msw';
 import { createdLogOf } from '../data/lead-log.data';
 import { crmUserOf } from '../data/users.data';
 import type { ImportPreview, ImportResult, ImportType, ValidateImportDto } from '@/modules/imports';
-import { LEAD_SOURCES, type LeadSource } from '@/modules/leads';
+import type { LeadSource } from '@/modules/leads';
 import { INTEGRATIONS } from '../data/integrations.data';
 import { importedVehicles, importPreviewOf, PREVIEWS } from '../data/imports.data';
+import { LEAD_OPTIONS } from '../data/lead-options.data';
 import { LEADS } from '../data/leads.data';
 import { locationIdOf } from '../data/scope.data';
 import { INVENTORY } from '../data/vehicles.data';
@@ -13,13 +14,9 @@ import { buildNewLead } from './leads.handlers';
 
 const TYPES: readonly ImportType[] = ['leads', 'customers', 'inventory'];
 
-const SOURCE_KEYS = Object.keys(LEAD_SOURCES).filter(
-  (key): key is LeadSource => key in LEAD_SOURCES,
-);
-
 /** The source whose label the file has; Website when it is not known. */
 const sourceOf = (label: string | undefined): LeadSource =>
-  SOURCE_KEYS.find((key) => LEAD_SOURCES[key] === label) ?? 'website';
+  LEAD_OPTIONS.lead_source.find((source) => source.label === label)?.code ?? 'website';
 
 const GONE = 'The file is no longer there; upload it again';
 
@@ -73,10 +70,11 @@ export const importsHandlers = [
               last_name: values.last_name ?? '',
               phone: values.phone ?? '',
               email: values.email ?? '',
-              source: sourceOf(values.source),
-              campaign: '',
-              owner_id: null,
-              journey_stage: 'created',
+              source_id: sourceOf(values.source),
+              subsource_id: null,
+              campaign_id: null,
+              lead_type: 'retail',
+              is_in_showroom: false,
               purchase_type: 'finance',
               vehicles: [],
               note: '',

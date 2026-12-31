@@ -53,7 +53,11 @@ const leadAppointment = (
 /** Booked appointments of open leads, visits that ended, and deliveries of open deals. */
 export const appointmentsOf = (leads: MockLead[], deals: MockDeal[]): Appointment[] => [
   ...leads.flatMap((lead) => {
-    if (lead.status_code === 'sold' || lead.status_code === 'lost' || lead.status_code === 'junk')
+    if (
+      lead.status_code === 'sold' ||
+      lead.status_code === 'bought_elsewhere' ||
+      lead.status_code === 'junk_lead'
+    )
       return [];
     const { appointment, last_visit: lastVisit } = lead;
     const sameTime = appointment && lastVisit?.starts_at === appointment.starts_at;
@@ -111,7 +115,7 @@ export const showroomOf = (leads: MockLead[], today: string): ShowroomVisit[] =>
         customer: lead.name,
         vehicle: lead.vehicles[0] ?? '',
         owner: lead.owner,
-        is_walk_in: !lead.appointment && lead.source === 'walk_in',
+        is_walk_in: !lead.appointment && lead.source_id === 'walk_in',
       };
       const visit = lead.appointment ?? lead.last_visit;
       const timing = {
@@ -124,8 +128,8 @@ export const showroomOf = (leads: MockLead[], today: string): ShowroomVisit[] =>
         return [{ ...base, ...timing, column: 'left', state: lead.last_visit.outcome }];
       }
       if (
-        lead.status_code !== 'lost' &&
-        lead.status_code !== 'junk' &&
+        lead.status_code !== 'bought_elsewhere' &&
+        lead.status_code !== 'junk_lead' &&
         lead.appointment?.starts_at.startsWith(today)
       ) {
         return [{ ...base, ...timing, column: 'expected', state: stateOf(lead) }];

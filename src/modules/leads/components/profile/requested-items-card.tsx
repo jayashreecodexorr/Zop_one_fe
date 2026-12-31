@@ -1,17 +1,11 @@
-import { Check, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { useState } from 'react';
-import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
-import { TypingDots } from '@/shared/components/ui/typing-dots';
-import { cn } from '@/shared/utils/cn';
 import { notify } from '@/shared/utils/notify';
 import { useUpdateLeadMutation } from '../../leads.api';
-import { PROFILE_TEXT, REQUESTED_ITEMS, REQUESTED_STATUSES } from '../../lead-profile.constants';
-import type {
-  LeadCardProps,
-  RequestedItemKey,
-  RequestedItemStatus,
-} from '../../lead-profile.types';
+import { FULFILLED_ITEMS, PROFILE_TEXT } from '../../lead-profile.constants';
+import type { LeadCardProps, RequestedItemDto, RequestedItemKey } from '../../lead-profile.types';
+import { RequestedItemRow } from './requested-item-row';
 
 /** The dots stay at least this long, so a quick answer does not make them flash. */
 const MIN_DOTS_MS = 1200;
@@ -21,9 +15,11 @@ export function RequestedItemsCard({ lead }: LeadCardProps) {
   const [updateLead, { isLoading }] = useUpdateLeadMutation();
   const [asking, setAsking] = useState<RequestedItemKey>();
   const items = lead.requested_items;
-  const received = items.filter(({ status }) => status === 'received').length;
+  // A waived document is not needed any more
+  const needed = items.filter(({ status }) => status !== 'waived');
+  const received = needed.filter(({ status }) => FULFILLED_ITEMS.includes(status)).length;
 
-  const setItem = (key: RequestedItemKey, status: RequestedItemStatus) =>
+  const setItem = (key: RequestedItemKey, status: RequestedItemDto['status']) =>
     updateLead({ id: lead.id, body: { requested_items: [{ document_type: key, status }] } });
 
   const request = async (key: RequestedItemKey) => {
@@ -51,53 +47,21 @@ export function RequestedItemsCard({ lead }: LeadCardProps) {
       icon={FileText}
       action={
         <span className="text-xs font-semibold">
-          {received} / {items.length}
+          {received} / {needed.length}
         </span>
       }
     >
       <ul className="flex flex-col gap-1.5 text-xs">
-        {items.map(({ document_type: key, status }) => (
-          <li key={key} className="flex min-h-6 items-center gap-2">
-            <span
-              className={cn(
-                'flex size-4 shrink-0 items-center justify-center rounded-full',
-                status === 'received' ? 'bg-success text-white' : 'border border-slate-300',
-              )}
-            >
-              {status === 'received' && <Check size={11} strokeWidth={3} />}
-            </span>
-            <span className="min-w-0 flex-1">{REQUESTED_ITEMS[key]}</span>
-            {asking === key && (
-              <span className="bg-tint text-primary flex h-5.5 items-center rounded-md px-3">
-                <TypingDots label={PROFILE_TEXT.REQUESTING} />
-              </span>
-            )}
-            {status === 'requested' && asking !== key && (
-              <>
-                <Badge tone="warning">{REQUESTED_STATUSES.requested}</Badge>
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => markReceived(key)}
-                  title={PROFILE_TEXT.MARK_RECEIVED}
-                  aria-label={`${PROFILE_TEXT.MARK_RECEIVED}: ${REQUESTED_ITEMS[key]}`}
-                  className="text-success hover:bg-success-soft rounded-md px-1.5 py-0.5 font-medium"
-                >
-                  {PROFILE_TEXT.RECEIVED}
-                </button>
-              </>
-            )}
-            {status === 'missing' && asking !== key && (
-              <button
-                type="button"
-                disabled={isLoading || asking !== undefined}
-                onClick={() => void request(key)}
-                className="bg-tint text-primary rounded-md px-2 py-0.5 font-medium hover:opacity-80"
-              >
-                {REQUESTED_STATUSES.missing}
-              </button>
-            )}
-          </li>
+        {items.map((item) => (
+          <RequestedItemRow
+            key={item.document_type}
+            lead={lead}
+            item={item}
+            isAsking={asking === item.document_type}
+            isDisabled={isLoading || asking !== undefined}
+            onRequest={() => void request(item.document_type)}
+            onReceived={() => markReceived(item.document_type)}
+          />
         ))}
       </ul>
     </Card>

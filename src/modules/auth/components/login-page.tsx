@@ -5,7 +5,6 @@ import { Form, FormError } from '@/shared/components/ui/form';
 import { TextField } from '@/shared/components/ui/text-field';
 import { ENV } from '@/shared/constants/env.constants';
 import { ROUTES } from '@/shared/constants/routes.constants';
-import { COMMON_TEXT } from '@/shared/constants/text.constants';
 import { useForm } from '@/shared/hooks/use-form';
 import { clearEndedMessage, readEndedMessage } from '@/shared/utils/session-ended';
 import { email, required } from '@/shared/utils/validation';
@@ -43,12 +42,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout title={AUTH_TEXT.LOGIN_TITLE} footer={ENV.IS_STATIC && <DemoAccountList />}>
-      <Form
-        submitLabel={isBusy ? COMMON_TEXT.BUSY : AUTH_TEXT.LOG_IN}
-        error={error}
-        isDisabled={isBusy}
-        onSubmit={handleSubmit}
-      >
+      <Form submitLabel={AUTH_TEXT.LOG_IN} error={error} isBusy={isBusy} onSubmit={handleSubmit}>
         {/* Why the last session ended: disabled, or another role */}
         {!error && <FormError message={endedMessage ?? undefined} />}
         <TextField

@@ -1,67 +1,151 @@
-import type { SelectOption } from '@/shared/types/common.types';
-import type { PaymentFrequency, QuoteChannel, QuoteField } from './quote.types';
+import type { InstallmentFrequency, WorksheetStatus } from '@/modules/vehicle-interest';
+import type { LineForm, OptionForm } from './quote.types';
 
 export const QUOTE_TEXT = {
   BACK: 'Back to the lead',
   VEHICLE: 'Vehicle',
+  VERSION: 'Version',
   STOCK: 'Stock #',
-  NO_VEHICLE: 'The lead has no vehicle in stock. Enter the price by hand.',
+  ADVERTISED: 'Advertised price',
+  NO_VEHICLE: 'No vehicle on this lead yet',
+  NO_VEHICLE_HINT: 'Add the vehicle on the Vehicles tab first, then make its worksheet.',
+  OPEN_LEAD: 'Open the lead',
+  NO_WORKSHEET: 'No worksheet yet',
+  NO_WORKSHEET_HINT: 'Version 1 starts with the price of the vehicle.',
+  START: 'Start worksheet',
+  STARTED: 'Worksheet started',
+  LOCKED: 'This version is saved for good. Make a new version to change the numbers.',
+  OLD_VERSION: 'This is an earlier version. Open the newest one to change the numbers.',
+  HAS_DEAL: 'The deal is made. The worksheet no longer changes.',
+  NEW_VERSION: 'New version',
+  VERSION_ADDED: 'New version started',
   PRICE: 'Price',
+  PURCHASE: 'Purchase type',
+  SELLING_PRICE: 'Selling price ($)',
+  LICENSING: 'Licensing ($)',
+  EXPIRES: 'Quote valid until',
+  TAX_PROFILE: 'Tax',
+  NO_TAX: 'Choose the tax',
+  ADD_TAX: 'Add tax',
+  TAX_NAME: 'Name of the tax',
+  TAX_RATE: 'Rate (%)',
+  TRADE_CREDIT: 'Tax only the difference after the trade-in',
+  TAX_ADDED: 'Tax added',
+  TAX_MISSING: 'No tax is set up yet. Ask your admin to add it.',
+  LINES: 'Products & fees',
+  NO_LINES: 'No products or fees yet.',
+  ADD_PRODUCT: 'Add product',
+  ADD_FEE: 'Add fee',
+  CATEGORY: 'Category',
+  PRODUCT: 'Product',
+  FEE: 'Fee',
+  AMOUNT: 'Amount ($)',
+  LINE_TAX: 'Tax',
+  INCLUDED: 'Customer takes it',
+  REMOVE: 'Remove',
   TRADE_IN: 'Trade-in',
-  TRADE_IN_NAME: 'Trade-in vehicle',
-  TRADE_IN_HINT: 'Year, make and model',
+  NO_TRADE: 'No trade-in',
+  TRADE_HINT: 'Only a trade-in with an accepted offer can be used.',
+  TRADE_PAYOFF: 'Its payoff is not verified yet, so the equity is not known.',
   FINANCE: 'Finance',
+  DOWN_PAYMENT: 'Down payment ($)',
+  ADD_OPTION: 'Add payment option',
+  NO_OPTIONS: 'No payment option yet.',
+  CHOSEN: 'Chosen option',
+  LENDER: 'Lender',
+  NO_LENDER: 'Not chosen',
+  RATE: 'Interest rate (%)',
+  TERM: 'Term (months)',
   FREQUENCY: 'Payments',
+  TERMS_SOURCE: 'Terms from',
+  SAVE: 'Save draft',
+  SAVED: 'Worksheet saved',
+  INCOMPLETE: 'Fill in the price, and the name and amount of every chosen line and option.',
+  DIRTY: 'Save to update the totals.',
   PREVIEW: 'What the customer sees',
   HELLO: 'Hi',
-  INTRO: 'here is your quote from Cardora Brampton:',
-  SUBTOTAL: 'Price after discount',
-  TAXABLE: 'Taxable amount',
-  TAX: 'HST',
+  INTRO: 'here is your quote from',
+  DISCOUNT: 'Discount',
+  SUBTOTAL: 'Subtotal',
+  TAX: 'Tax',
+  LICENSE: 'Licensing',
   TOTAL: 'Total',
+  TRADE_VALUE: 'Trade-in value',
+  PAYOFF: 'Trade-in payoff',
+  AFTER_TRADE: 'Price after trade-in',
   DOWN: 'Down payment',
   FINANCED: 'Amount financed',
+  RECEIVED: 'Already paid',
+  BALANCE: 'Balance due',
+  DOWN_DUE: 'Down payment to pay',
+  PAYOFF_OPEN: 'The total after the trade-in shows once its payoff is verified.',
   PER: 'per',
-  FOR: 'for',
   MONTHS: 'months at',
-  APR: 'APR',
-  SEND_BY: 'Send by',
-  SAVE: 'Save draft',
-  SAVED: 'Quote saved as a draft',
-  PDF: 'Download PDF',
-  SEND: 'Send quote',
-  SENT: 'Quote sent by',
-  LAST_SENT: 'Last sent',
+  VALID: 'Valid until',
   NOTE: 'Estimate only. Taxes and payments are confirmed by the finance office.',
+  PDF: 'Download PDF',
+  STATUS: 'Status',
+  STATUS_SAVED: 'Status saved',
+  APPROVED_BY: 'Approved by',
+  ANSWER: 'Customer answer',
+  ANSWER_NOTES: 'What did the customer say?',
 } as const;
 
-export const PRICE_FIELDS: readonly QuoteField[] = [
-  { key: 'price', label: 'Vehicle price', unit: '$' },
-  { key: 'admin_fee', label: 'Admin fee', unit: '$' },
-  { key: 'discount', label: 'Discount', unit: '$' },
-  { key: 'tax_rate', label: 'HST', unit: '%' },
-];
+/** What a person can do next; the backend refuses every other step. */
+export const NEXT_STATUSES: Readonly<Record<WorksheetStatus, readonly WorksheetStatus[]>> = {
+  draft: ['pending_approval', 'presented'],
+  pending_approval: ['approved', 'draft'],
+  approved: ['presented', 'expired'],
+  presented: ['negotiating', 'accepted', 'declined', 'expired'],
+  negotiating: ['accepted', 'declined', 'expired'],
+  accepted: [],
+  declined: [],
+  expired: [],
+  superseded: [],
+  converted: [],
+};
 
-export const FINANCE_FIELDS: readonly QuoteField[] = [
-  { key: 'down_payment', label: 'Down payment', unit: '$' },
-  { key: 'term_months', label: 'Term', unit: 'mo' },
-  { key: 'apr_percent', label: 'Interest rate', unit: '%' },
-];
+export const STATUS_ACTIONS: Readonly<Record<WorksheetStatus, string>> = {
+  draft: 'Back to draft',
+  pending_approval: 'Send for approval',
+  approved: 'Approve',
+  presented: 'Mark as presented',
+  negotiating: 'Negotiating',
+  accepted: 'Accepted',
+  declined: 'Declined',
+  expired: 'Expired',
+  superseded: 'Revised',
+  converted: 'Converted',
+};
 
-export const FREQUENCY_OPTIONS: readonly SelectOption<PaymentFrequency>[] = [
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'bi_weekly', label: 'Bi-weekly' },
-  { value: 'weekly', label: 'Weekly' },
-];
-
-export const FREQUENCY_UNITS: Readonly<Record<PaymentFrequency, string>> = {
+export const FREQUENCY_UNITS: Readonly<Record<InstallmentFrequency, string>> = {
   monthly: 'month',
+  semi_monthly: 'half month',
   bi_weekly: 'two weeks',
   weekly: 'week',
 };
 
-export const CHANNEL_OPTIONS: readonly SelectOption<QuoteChannel>[] = [
-  { value: 'sms', label: 'SMS' },
-  { value: 'email', label: 'Email' },
-  { value: 'whatsapp', label: 'WhatsApp' },
-];
+export const NEW_PRODUCT: LineForm = {
+  charge_type: 'product',
+  category: '',
+  product_id: null,
+  label: '',
+  is_selected: true,
+  amount: '',
+  tax_code: 'taxable',
+};
+
+export const NEW_FEE: LineForm = { ...NEW_PRODUCT, charge_type: 'other_fees' };
+
+export const NEW_OPTION: OptionForm = {
+  lender_id: '',
+  terms_source: 'estimate',
+  rate_percent: '',
+  term_months: '60',
+  frequency: 'monthly',
+};
+
+export const MAX_TERM = 120;
+export const MAX_LINES = 50;
+export const MAX_OPTIONS = 10;
+export const NOTES_MAX = 1000;

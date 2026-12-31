@@ -17,3 +17,7 @@ export const movedCard = (
   }
   return board;
 };
+
+/** The name of a column, as the dealership calls it. */
+export const stageLabel = (board: OpportunityBoard | undefined, stage: OpportunityStage): string =>
+  board?.stages.find((column) => column.stage === stage)?.label ?? '';

@@ -34,7 +34,7 @@ export function TeamDialog({ team, editing, onClose }: TeamDialogProps) {
       submitLabel={SETTINGS_TEXT.SAVE}
       size="drawer"
       error={creating.error ?? updating.error}
-      isDisabled={creating.isLoading || updating.isLoading}
+      isBusy={creating.isLoading || updating.isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

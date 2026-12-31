@@ -74,17 +74,14 @@ function TenantFormDialog({ tenant, onClose }: TenantFormDialogProps) {
       },
     );
 
-  const busyLabel = tenant ? TENANTS_TEXT.SAVING : TENANTS_TEXT.CREATING;
-
   return (
     <FormDialog
       title={tenant ? TENANTS_TEXT.EDIT : TENANTS_TEXT.ADD}
       submitLabel={tenant ? TENANTS_TEXT.SAVE : TENANTS_TEXT.CREATE_ONLY}
-      busyLabel={isLoading ? busyLabel : undefined}
       size="lg"
       leading={<LogoField name={form.values.name} value={logoUrl} onChange={setLogoUrl} />}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={save(false)}
       // "Create and invite" button: hidden for now, uncomment these lines to show it again
       // extraAction={

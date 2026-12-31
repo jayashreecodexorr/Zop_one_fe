@@ -84,7 +84,7 @@ export function EventFormDialog({ dialog, settings, day, now, onClose }: EventFo
         ]
       }
       error={creating.error ?? updating.error}
-      isDisabled={isBusy}
+      isBusy={isBusy}
       onSubmit={submit(save)}
       onClose={onClose}
     >

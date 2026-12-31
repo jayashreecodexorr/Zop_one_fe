@@ -23,7 +23,7 @@ export function AddPlatformUserDialog({ onClose }: AddPlatformUserDialogProps) {
       title={PLATFORM_USERS_TEXT.ADD}
       submitLabel={PLATFORM_USERS_TEXT.INVITE}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

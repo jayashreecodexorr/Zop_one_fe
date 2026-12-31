@@ -6,7 +6,8 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
 import { editLeadPath } from '@/shared/constants/routes.constants';
 import { cn } from '@/shared/utils/cn';
-import { formatCurrency, formatNumber } from '@/shared/utils/format-currency';
+import { kmOrDash } from '@/shared/utils/display-value';
+import { formatCurrency } from '@/shared/utils/format-currency';
 import { DETAIL_TEXT } from './lead-detail.constants';
 import type { VehicleInterestCardProps } from './lead-detail.types';
 
@@ -57,7 +58,7 @@ export function VehicleInterestCard({ leadId, vehicles, onOpenTab }: VehicleInte
                   </span>
                   <span className="text-muted block truncate">
                     {inventory
-                      ? `${DETAIL_TEXT.STOCK}${inventory.stock_number} • ${formatNumber(inventory.odometer_km)} ${DETAIL_TEXT.KILOMETRES}`
+                      ? `${DETAIL_TEXT.STOCK}${inventory.stock_number} • ${kmOrDash(inventory.odometer_km)}`
                       : DETAIL_TEXT.NOT_IN_STOCK}
                   </span>
                 </span>

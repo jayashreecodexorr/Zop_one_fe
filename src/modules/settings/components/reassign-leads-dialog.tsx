@@ -18,7 +18,7 @@ export function ReassignLeadsDialog({ team, member, onClose }: MemberDialogProps
       title={`${SETTINGS_TEXT.REASSIGN_TITLE} · ${member.name}`}
       submitLabel={SETTINGS_TEXT.REASSIGN}
       error={error}
-      isDisabled={isLoading}
+      isBusy={isLoading}
       onSubmit={(event) => {
         event.preventDefault();
         setIsChecked(true);

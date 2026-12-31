@@ -4,18 +4,29 @@ import type {
   AppraisalNoteDto,
   CreateAppraisalDto,
   OfferDto,
+  PhotoView,
   UpdateAppraisalDto,
 } from '@/modules/appraisals';
 import { localDateTime } from '@/shared/utils/format-date';
 import { APPRAISALS, blankAppraisal, withAppraisalTotals } from '../data/appraisals.data';
 import { can, leadsInView } from '../data/scope.data';
 import { crmUserOf } from '../data/users.data';
-import { apiUrl, created, failure, notFound, success } from '../mock-utils';
-import type { DocumentParams, IdParams } from '../mocks.types';
+import { apiUrl, created, failure, notFound, success, TODAY_DATE } from '../mock-utils';
+import type { IdParams } from '../mocks.types';
+import type { DocumentParams } from '../static.types';
 
 const APPRAISAL_URL = apiUrl('/appraisals/:id');
 const NOTE_MAX_LENGTH = 1000;
 const REFERENCE_BASE = 1042;
+const VIEWS: readonly PhotoView[] = [
+  'front',
+  'driver_side',
+  'passenger_side',
+  'back',
+  'dash',
+  'interior',
+  'damage',
+];
 
 /** The appraisal of a lead the user can see and change; a Response otherwise. */
 const found = (request: Request, id: string) => {
@@ -69,7 +80,16 @@ export const appraisalsHandlers = [
     if (body.status_code === 'accepted' && !hasAccepted) {
       return failure('VALIDATION_FAILED', 'Add the accepted offer first');
     }
-    return save({ ...appraisal, ...body }, 'Saved');
+    const { liens, ...fields } = body;
+    const next = { ...appraisal, ...fields };
+    if (liens) {
+      next.liens = liens.map((lien) => ({
+        ...lien,
+        id: lien.id ?? crypto.randomUUID(),
+        is_payoff_expired: Boolean(lien.payoff_valid_until && lien.payoff_valid_until < TODAY_DATE),
+      }));
+    }
+    return save(next, 'Saved');
   }),
   http.post<IdParams, OfferDto>(`${APPRAISAL_URL}/offers`, async ({ params, request }) => {
     const appraisal = found(request, params.id);
@@ -103,8 +123,20 @@ export const appraisalsHandlers = [
     if (appraisal instanceof Response) return appraisal;
     const file = await fileOf(request);
     if (!file) return failure('VALIDATION_FAILED', 'Choose a photo');
+    const code = new URL(request.url).searchParams.get('view_code');
+    const items = appraisal.photo_items;
+    const photo = {
+      id: crypto.randomUUID(),
+      view_code: VIEWS.find((view) => view === code) ?? 'front',
+      position: items.length,
+      url: URL.createObjectURL(file),
+    };
     return save(
-      { ...appraisal, photos: [...appraisal.photos, URL.createObjectURL(file)] },
+      {
+        ...appraisal,
+        photos: [...appraisal.photos, photo.url],
+        photo_items: [...items, photo],
+      },
       'Photo added',
     );
   }),
@@ -115,6 +147,7 @@ export const appraisalsHandlers = [
     if (!file) return failure('VALIDATION_FAILED', 'Choose a file');
     const document = {
       id: crypto.randomUUID(),
+      category: new URL(request.url).searchParams.get('category') ?? 'other',
       name: file.name,
       size: file.size,
       uploaded_by: crmUserOf(request).name,

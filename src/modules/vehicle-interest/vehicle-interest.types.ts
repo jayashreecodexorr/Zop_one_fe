@@ -24,10 +24,11 @@ export type WorksheetStatus =
   | 'expired'
   | 'superseded'
   | 'converted';
-export type PaymentFrequency = 'monthly' | 'semi_monthly' | 'bi_weekly' | 'weekly';
+/** How often a payment of a loan is made. */
+export type InstallmentFrequency = 'monthly' | 'semi_monthly' | 'bi_weekly' | 'weekly';
 
 /** One visit; a drive without an appointment is allowed. */
-interface TestDrive {
+export interface TestDrive {
   id: string;
   appointment_id: string | null;
   status: TestDriveStatus;
@@ -65,7 +66,7 @@ export interface Worksheet {
   total: number | null;
   /** The payment of the chosen option; all four are null until one is chosen, or when paid in cash. */
   payment_amount: number | null;
-  payment_frequency: PaymentFrequency | null;
+  payment_frequency: InstallmentFrequency | null;
   apr_percent: number | null;
   term_months: number | null;
   created_by: string;
@@ -124,12 +125,16 @@ export interface UpdateInterestDto {
   is_primary?: true;
   feedback?: string | null;
   end_reason?: string | null;
+  /** The inquiry it came from; null when added by hand. */
+  inquiry_id?: string | null;
 }
 
-/** Body of POST /vehicle-interests/:id/test-drives: a booked drive with the current user. */
+/** Body of POST /vehicle-interests/:id/test-drives: a booked drive. */
 export interface TestDriveDto {
   /** ISO date-time with its time zone. */
   scheduled_at: string;
+  /** Who goes along; the current user when it is not sent. */
+  employee_id?: string;
 }
 
 export interface UpdateInterestArgs {
@@ -140,4 +145,43 @@ export interface UpdateInterestArgs {
 export interface TestDriveArgs {
   id: string;
   body: TestDriveDto;
+}
+
+/** Body of PATCH /test-drives/:id; the appointment booked with the drive follows it. */
+export interface UpdateTestDriveDto {
+  scheduled_at?: string;
+  employee_id?: string;
+  status?: TestDriveStatus;
+  /** Both are required to complete it. */
+  started_at?: string;
+  completed_at?: string;
+  feedback?: string | null;
+}
+
+export interface UpdateTestDriveArgs {
+  id: string;
+  body: UpdateTestDriveDto;
+}
+
+/** The vehicle a customer looks for before a stock unit is chosen; at least one field is set. */
+export interface VehiclePreferenceDto {
+  model_year: number | null;
+  /** Codes of the lists of the dealership; a model needs its make. */
+  make_id: string | null;
+  model_id: string | null;
+  body_style: string | null;
+}
+
+/** GET /leads/:id/vehicle-preferences. */
+export interface VehiclePreference extends VehiclePreferenceDto {
+  id: string;
+  /** Sent back with a change, so nobody overwrites the change of someone else. */
+  row_version: number;
+}
+
+/** Adds a preferred vehicle, or changes the one of `id`. */
+export interface SavePreferenceArgs {
+  lead_id: string;
+  id?: string;
+  body: VehiclePreferenceDto & { row_version?: number };
 }

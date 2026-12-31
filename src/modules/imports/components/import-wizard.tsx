@@ -67,7 +67,8 @@ export function ImportWizard({ type, onClose }: ImportWizardProps) {
 
   return (
     <Dialog title={look.title} size="lg" onClose={onClose}>
-      <div className="flex flex-col gap-4">
+      {/* Only the table scrolls, so the buttons below it always stay visible */}
+      <div className="flex min-h-0 flex-col gap-4">
         <Stepper steps={IMPORT_STEPS} current={step} />
         {step === 'upload' && (
           <label className="border-line hover:border-primary hover:bg-tint/40 flex cursor-pointer flex-col items-center gap-1 rounded-md border border-dashed px-4 py-9 text-center">

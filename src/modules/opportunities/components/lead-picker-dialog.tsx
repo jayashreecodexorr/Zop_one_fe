@@ -5,8 +5,9 @@ import { SearchInput } from '@/shared/components/ui/search-input';
 import { RowsSkeleton } from '@/shared/components/ui/skeletons';
 import { formatCurrency } from '@/shared/utils/format-currency';
 import { useGetOpportunitiesQuery } from '../opportunities.api';
-import { PICKER_TEXT, STAGES } from '../opportunities.constants';
+import { PICKER_TEXT } from '../opportunities.constants';
 import type { LeadPickerDialogProps } from '../opportunities.types';
+import { stageLabel } from '../opportunities.utils';
 import { LeadActionDialog } from './lead-action-dialog';
 
 const MAX_ROWS = 30;
@@ -54,7 +55,7 @@ export function LeadPickerDialog({ kind, onClose }: LeadPickerDialogProps) {
               </span>
               <span className="text-muted text-xs">
                 {card.quote_total === null
-                  ? STAGES[card.stage].label
+                  ? stageLabel(board, card.stage)
                   : formatCurrency(card.quote_total)}
               </span>
             </button>

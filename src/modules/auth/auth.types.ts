@@ -88,6 +88,8 @@ export type Permission =
   | 'leads.markSold'
   /** Shows the full SIN and driver's licence number of a credit applicant. */
   | 'credit.viewSensitive'
+  /** Approves a worksheet before it goes to the customer. */
+  | 'quotes.approve'
   | 'opportunities.view'
   | 'deals.view'
   | 'customers.view'

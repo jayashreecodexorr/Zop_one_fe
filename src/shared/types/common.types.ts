@@ -16,6 +16,8 @@ export type PanelKey = 'crm' | 'admin';
 export interface SelectOption<T extends string> {
   value: T;
   label: string;
+  /** Class of the coloured dot before the label, for a status. */
+  dot?: string | undefined;
 }
 
 export interface LabelledTone {

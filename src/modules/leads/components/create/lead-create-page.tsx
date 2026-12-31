@@ -11,6 +11,7 @@ import type { CreateLeadValues, LinkedCustomer } from './lead-create.types';
 import { LeadForm } from './lead-form';
 import { LeadFormSkeleton } from './lead-form-skeleton';
 import { CREATE_LEAD_TEXT } from './lead-create.constants';
+import { customerValuesOf } from './lead-form.utils';
 
 /** `?from=<lead id>` starts a new lead for the customer of that (closed) lead. */
 export function CreateLeadPage() {
@@ -24,8 +25,7 @@ export function CreateLeadPage() {
       ? {
           id: fromLead.customer_id,
           name: fromLead.name,
-          phone: fromLead.phone,
-          email: fromLead.email,
+          values: customerValuesOf(fromLead),
         }
       : undefined;
 

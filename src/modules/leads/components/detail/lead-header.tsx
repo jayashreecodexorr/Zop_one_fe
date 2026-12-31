@@ -4,26 +4,33 @@ import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button, ButtonLink } from '@/shared/components/ui/button';
 import { Select } from '@/shared/components/ui/select';
-import { Stepper } from '@/shared/components/ui/stepper';
 import { newLeadPath } from '@/shared/constants/routes.constants';
+import { leadDotOf } from '@/shared/constants/status-colors.constants';
+import { useLeadOptions } from '../../hooks/use-lead-options';
 import { useLeadStatuses } from '../../hooks/use-lead-statuses';
-import { JOURNEY_STEPS, LEAD_SOURCES, LEAD_STATUS_TONES } from '../../leads.constants';
+import { JourneyLine } from '../journey-line';
 import { EngagementBadge } from '../profile/engagement-badge';
 import { LeadContact } from './lead-contact';
 import { CLOSED_LEAD_ACTIONS, DETAIL_TEXT, LEAD_ACTIONS } from './lead-detail.constants';
 import type { LeadHeaderProps } from './lead-detail.types';
 import { isOpenLead } from './lead-flow.constants';
+import { useTickStep } from './use-tick-step';
 
 export function LeadHeader({ lead, onStatusChange, onAction }: LeadHeaderProps) {
   const { status_code: status } = lead;
   const isOpen = isOpenLead(status);
   const { labelOf, openOptionsOf } = useLeadStatuses();
+  const { labelOf: nameOf } = useLeadOptions();
   const label = labelOf(status);
+  const { tick, isSaving } = useTickStep(lead.id);
 
+  const subsource = lead.fields?.subsource_id;
   const origin = [
+    lead.lead_number && `${DETAIL_TEXT.LEAD} ${lead.lead_number}`,
     lead.dealership,
-    `${DETAIL_TEXT.SOURCE}: ${LEAD_SOURCES[lead.source]}`,
-    lead.campaign && `${DETAIL_TEXT.CAMPAIGN}: ${lead.campaign}`,
+    `${DETAIL_TEXT.SOURCE}: ${nameOf('lead_source', lead.source_id)}`,
+    subsource && `${DETAIL_TEXT.SUBSOURCE}: ${nameOf('lead_subsource', subsource)}`,
+    lead.campaign_id && `${DETAIL_TEXT.CAMPAIGN}: ${nameOf('campaign', lead.campaign_id)}`,
   ];
 
   return (
@@ -43,7 +50,11 @@ export function LeadHeader({ lead, onStatusChange, onAction }: LeadHeaderProps) 
         </div>
       </div>
       <div className="max-xl:order-last max-xl:w-full xl:w-80 2xl:w-96">
-        <Stepper steps={JOURNEY_STEPS} current={lead.journey_stage} />
+        <JourneyLine
+          journey={lead.journey}
+          milestones={lead.milestones}
+          onTick={isOpen && !isSaving ? tick : undefined}
+        />
       </div>
       <div className="flex items-center gap-2">
         {isOpen ? (
@@ -60,7 +71,7 @@ export function LeadHeader({ lead, onStatusChange, onAction }: LeadHeaderProps) 
           </>
         ) : (
           <>
-            <Badge tone={LEAD_STATUS_TONES[status]}>
+            <Badge tone="neutral" dot={leadDotOf(status)}>
               {status === 'junk_lead' ? label : `${label} ${DETAIL_TEXT.LEAD}`}
             </Badge>
             <ButtonLink href={newLeadPath(lead.id)} variant="outline">

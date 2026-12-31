@@ -1,68 +1,22 @@
-import type { InterestVehicle, Worksheet } from '@/modules/vehicle-interest';
+import type { InterestVehicle, VehiclePreference } from '@/modules/vehicle-interest';
 import { APPRAISALS } from './appraisals.data';
 import type { MockLead } from '../mocks.types';
+import { interestIdOf } from './lead-labels.data';
+import { worksheetsOf } from './quotes.data';
 import { USERS } from './users.data';
 import { vehicleByName } from './vehicles.data';
 
 const ADDED_AT = '2026-12-02T10:30';
 const MIN_PHOTOS = 1;
 
-const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-/** The Civic worksheet of the brief: the Corolla's equity and the $5,000 down payment. */
-const CIVIC_WORKSHEETS: Worksheet[] = [
-  {
-    id: 'worksheet-2',
-    worksheet_number: 'WS-2207',
-    version_number: 2,
-    status: 'presented',
-    lines: [
-      { label: 'Selling price', amount: 27_995 },
-      { label: 'Trade value', amount: 13_500 },
-      { label: 'Lien payoff', amount: 8200 },
-      { label: 'Net trade equity', amount: 5300 },
-      { label: 'Down payment', amount: 5000 },
-      { label: 'Taxes & licensing', amount: 1943.35 },
-    ],
-    total: 19_638.35,
-    payment_amount: 353.89,
-    payment_frequency: 'monthly',
-    apr_percent: 8.99,
-    term_months: 72,
-    created_by: USERS.devin.name,
-    created_at: '2026-12-19T16:00',
-  },
-  {
-    id: 'worksheet-1',
-    worksheet_number: 'WS-2207',
-    version_number: 1,
-    status: 'declined',
-    lines: [
-      { label: 'Selling price', amount: 27_995 },
-      { label: 'Trade value', amount: 12_500 },
-      { label: 'Lien payoff', amount: 8200 },
-      { label: 'Net trade equity', amount: 4300 },
-      { label: 'Down payment', amount: 5000 },
-      { label: 'Taxes & licensing', amount: 2458 },
-    ],
-    total: 21_153,
-    payment_amount: 381.2,
-    payment_frequency: 'monthly',
-    apr_percent: 8.99,
-    term_months: 72,
-    created_by: USERS.devin.name,
-    created_at: '2026-12-18T11:15',
-  },
-];
-
 const [COROLLA] = APPRAISALS;
 
-/** A vehicle of a lead; Michael's Civic carries the brief's test drive and worksheets. */
+/** A vehicle of a lead; Michael's Civic carries the brief's test drive and trade-in. */
 const interestOf = (lead: MockLead, name: string, index: number): InterestVehicle => {
   const inventory = vehicleByName(name);
   const isBrief = lead.id === 'lead-1' && index === 0;
   return {
-    id: `${lead.id}-vehicle-${slugOf(name)}`,
+    id: interestIdOf(lead.id, name),
     lead_id: lead.id,
     is_primary: index === 0,
     name,
@@ -100,7 +54,7 @@ const interestOf = (lead: MockLead, name: string, index: number): InterestVehicl
           },
         ]
       : [],
-    worksheets: isBrief ? CIVIC_WORKSHEETS : [],
+    worksheets: [],
     trade_in:
       isBrief && COROLLA
         ? {
@@ -119,9 +73,26 @@ export const VEHICLE_INTERESTS: InterestVehicle[] = [];
 /** The vehicles of a lead, kept in step with the lead's own list; the primary comes first. */
 export const interestsOf = (lead: MockLead): InterestVehicle[] =>
   lead.vehicles.map((name, index) => {
-    const id = `${lead.id}-vehicle-${slugOf(name)}`;
+    const id = interestIdOf(lead.id, name);
     const saved = VEHICLE_INTERESTS.find((item) => item.id === id);
     const vehicle = { ...(saved ?? interestOf(lead, name, index)), is_primary: index === 0 };
     if (!saved) VEHICLE_INTERESTS.push(vehicle);
-    return vehicle;
+    return { ...vehicle, worksheets: worksheetsOf(id) };
   });
+
+/** The vehicles a customer looks for before one in stock is chosen, by lead. */
+export const VEHICLE_PREFERENCES = new Map<string, VehiclePreference[]>([
+  [
+    'lead-1',
+    [
+      {
+        id: 'preference-1',
+        model_year: 2024,
+        make_id: 'honda',
+        model_id: 'honda-civic',
+        body_style: 'sedan',
+        row_version: 1,
+      },
+    ],
+  ],
+]);

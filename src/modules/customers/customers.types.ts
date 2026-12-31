@@ -1,4 +1,4 @@
-import type { JourneyStage, LeadSource, LeadStatus } from '@/modules/leads';
+import type { JourneyStage, LeadSource, LeadStatus, PreferredChannel } from '@/modules/leads';
 import type { PageArgs, PaginatedList } from '@/shared/types/pagination.types';
 import type { UserSummary } from '@/shared/types/user.types';
 
@@ -6,8 +6,17 @@ import type { UserSummary } from '@/shared/types/user.types';
 export interface Customer {
   id: string;
   name: string;
+  first_name: string;
+  last_name: string;
   phone: string;
+  mobile: string;
   email: string;
+  preferred_channel: PreferredChannel | null;
+  language_code: string | null;
+  /** True stops marketing on every lead of the customer. */
+  email_opt_out: boolean;
+  sms_opt_out: boolean;
+  row_version: number;
   leads_count: number;
   open_leads_count: number;
   last_activity_at: string;
@@ -35,7 +44,7 @@ interface CustomerLead {
   id: string;
   status_code: LeadStatus;
   journey_stage: JourneyStage;
-  source: LeadSource;
+  source_id: LeadSource;
   /** The primary vehicle; null when none was named. */
   vehicle: string | null;
   owner: UserSummary | null;
@@ -49,6 +58,20 @@ export interface CustomerDetail extends Customer {
 
 export interface CustomerTableProps {
   customers: Customer[];
+}
+
+/** The text fields of the edit dialog. */
+export interface CustomerForm {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  mobile: string;
+  email: string;
+}
+
+export interface CustomerDialogProps {
+  customer: Customer;
+  onClose: () => void;
 }
 
 export interface CustomerDetailPageProps {

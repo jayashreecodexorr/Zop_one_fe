@@ -1,7 +1,7 @@
 import { ChevronDown, X } from 'lucide-react';
-import { useId, useRef, type KeyboardEvent } from 'react';
+import { useId, useRef } from 'react';
 import { COMMON_TEXT } from '../../constants/text.constants';
-import { useDropdown } from '../../hooks/use-dropdown';
+import { useCombobox } from '../../hooks/use-combobox';
 import { cn } from '../../utils/cn';
 import { DropdownList } from './dropdown-list';
 import type { ComboboxProps, DropdownOption } from './dropdown.types';
@@ -41,38 +41,10 @@ export function Combobox({
       ? [{ value: text, label: `${COMMON_TEXT.ADD} "${text}"`, isNew: true }]
       : []),
   ];
-  const {
-    listId,
-    optionId,
-    anchorRef,
-    listRef,
-    isOpen,
-    setIsOpen,
-    activeIndex,
-    setActiveIndex,
-    open,
-    close,
-    handleArrows,
-  } = useDropdown<HTMLDivElement>(items.length);
-
-  const pick = (option: DropdownOption) => {
-    onChange(option.value);
-    close();
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (handleArrows(event) || !isOpen) return;
-    const option = items[activeIndex];
-    if (event.key === 'Enter' && option) {
-      // Picks the option instead of sending the form
-      event.preventDefault();
-      pick(option);
-    } else if (event.key === 'Escape') {
-      // Closes only the list, not the dialog around it
-      event.preventDefault();
-      close();
-    }
-  };
+  const { anchorRef, open, close, setActiveIndex, inputProps, listProps } = useCombobox(
+    items,
+    (option) => onChange(option.value),
+  );
 
   return (
     <div className="flex flex-col gap-1.5 text-xs">
@@ -84,23 +56,15 @@ export function Combobox({
         <input
           ref={inputRef}
           id={inputId}
-          role="combobox"
-          autoComplete="off"
-          aria-expanded={isOpen}
-          aria-controls={listId}
-          aria-autocomplete="list"
+          {...inputProps}
           aria-invalid={error !== undefined}
-          aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           value={value}
-          onFocus={open}
-          onClick={open}
           onBlur={close}
           onChange={({ target }) => {
             onChange(target.value);
             setActiveIndex(target.value.trim() ? 0 : -1);
             open();
           }}
-          onKeyDown={handleKeyDown}
           className={cn(
             'h-10 w-full rounded-xl border bg-white pr-14 pl-3 text-sm',
             error ? 'border-danger' : 'border-line',
@@ -131,19 +95,7 @@ export function Combobox({
       ) : (
         hint && <p className="text-muted">{hint}</p>
       )}
-      <DropdownList
-        id={listId}
-        optionId={optionId}
-        anchorRef={anchorRef}
-        listRef={listRef}
-        mode="manual"
-        options={items}
-        value={text}
-        isOpen={isOpen}
-        activeIndex={activeIndex}
-        onPick={pick}
-        onOpenChange={setIsOpen}
-      />
+      <DropdownList {...listProps} value={text} />
     </div>
   );
 }
